@@ -62,10 +62,13 @@ The `SessionStart` hook may be affected by upstream Claude Code bugs ([#10373](h
 
 | Skill | Scope | Description |
 |-------|-------|-------------|
-| `/vcp-security-check [path]` | Security + compliance standards | Finds vulnerabilities, traces data flow, reports by severity |
-| `/vcp-quality-check [path]` | Architecture + code quality + structure standards | Finds SRP violations, duplication, dead code, naming issues |
+| `/vcp-audit [path]` | ALL applicable standards | Full audit against security, architecture, quality, and compliance. Supports `compliance` and `quick` modes |
 | `/vcp-dependency-check` | Dependency management standard | Checks lockfiles, version ranges, package existence, typosquatting |
 | `/vcp-pre-commit-review` | ALL applicable standards | Reviews all changed files, produces PASS/BLOCK verdict |
+| `/vcp-root-cause-check` | Root cause analysis standard | Analyzes bug fixes for root cause vs symptom patching |
+| `/vcp-review-tests [path]` | Testing standard | Checks for 8 test anti-patterns, rates files GOOD/NEEDS WORK/REWRITE |
+| `/vcp-coverage-gaps [path]` | Testing + error handling standards | Maps source to test files, finds untested functions and edge case gaps |
+| `/vcp-test-plan <path>` | Testing + error handling standards | Generates test plans with unit/integration tests, edge cases, and mock guidance |
 
 ### How Scanning Works
 
@@ -120,9 +123,9 @@ The security gate reads `.vcp.json` and respects CWE-level ignore entries. If `"
 | Scenario | Layer 1 | Layer 2 | Layer 3 |
 |----------|---------|---------|---------|
 | Developer about to write SQL concatenation | AI knows the rule and uses parameterized queries instead | — | Would block it if written |
-| Hidden XSS in complex component | AI writes safer code from awareness | `/vcp-security-check` finds it | `innerHTML` pattern blocked |
-| Architecture violation (service layer bypass) | AI knows to use service layer | `/vcp-quality-check` catches it | Not detectable by regex |
-| Hardcoded API key | AI knows not to hardcode secrets | `/vcp-security-check` flags it | Blocked before written to disk |
+| Hidden XSS in complex component | AI writes safer code from awareness | `/vcp-audit` finds it | `innerHTML` pattern blocked |
+| Architecture violation (service layer bypass) | AI knows to use service layer | `/vcp-audit` catches it | Not detectable by regex |
+| Hardcoded API key | AI knows not to hardcode secrets | `/vcp-audit` flags it | Blocked before written to disk |
 | Hallucinated npm package in code | — | `/vcp-dependency-check` verifies it doesn't exist | — |
 | Pre-commit review | — | `/vcp-pre-commit-review` checks all changed files | — |
 

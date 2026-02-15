@@ -79,20 +79,12 @@ Once the plugin is installed:
 
 ## Run Your First Scan
 
-### Security Check
+### Full Audit
 
-Scan a directory for security vulnerabilities:
-
-```
-/vcp-security-check src/
-```
-
-### Quality Check
-
-Check for architecture violations, SRP issues, and dead code:
+Scan a directory against all applicable standards (security, architecture, quality):
 
 ```
-/vcp-quality-check src/
+/vcp-audit src/
 ```
 
 ### Dependency Check
@@ -128,5 +120,5 @@ If you already have a `.vcp.json` but it's missing the `pluginRoot` field (neede
 ## Next Steps
 
 - **[[Configuration]]** — Customize scopes, compliance, severity, and ignore rules
-- **[[Skills Reference]]** — Detailed documentation for all 6 skills
+- **[[Skills Reference]]** — Detailed documentation for all 9 skills
 - **[[Three‐Layer Enforcement Model]]** — Understand how the layers work together

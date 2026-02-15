@@ -8,7 +8,7 @@ The security gate uses regex pattern matching. It checks the content of individu
 
 **Example it misses:** A SQL query built in a variable on line 10, then passed to `.query()` on line 50. The regex sees `.query(variable)` but doesn't know the variable contains concatenated SQL.
 
-**Mitigation:** Use `/vcp-security-check` or `/vcp-pre-commit-review` for AI-driven analysis that can trace data flow.
+**Mitigation:** Use `/vcp-audit` or `/vcp-pre-commit-review` for AI-driven analysis that can trace data flow.
 
 ### Bash obfuscation via uncommon techniques
 

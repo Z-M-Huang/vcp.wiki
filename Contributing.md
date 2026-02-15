@@ -63,8 +63,7 @@ Skills are AI-driven and tested by running them in Claude Code:
 /vcp-context
 
 # Test scanning skills
-/vcp-security-check src/
-/vcp-quality-check src/
+/vcp-audit src/
 /vcp-dependency-check
 /vcp-pre-commit-review
 ```
@@ -89,9 +88,10 @@ vcp/
 │   └── compliance/      # Regulatory: GDPR, PCI DSS, HIPAA
 ├── plugins/             # Claude Code plugins
 │   └── vcp/             # All VCP skills, hooks, and agents
-│       ├── hooks/       # 3 hooks (security-gate, security-context, stop-reminder)
+│       ├── agents/      # 1 agent (migration-planner)
+│       ├── hooks/       # 4 hooks (security-gate, security-context, test-quality-warning, stop-reminder)
 │       ├── lib/         # Shared TypeScript modules
-│       └── skills/      # 6 skills
+│       └── skills/      # 9 skills
 ├── schemas/             # JSON schemas (vcp.schema.json)
 └── .claude-plugin/      # Marketplace manifest
 ```

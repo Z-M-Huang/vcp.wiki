@@ -1,6 +1,6 @@
 # Hooks Reference
 
-VCP registers 3 hooks via `plugins/vcp/hooks/hooks.json`. All hooks are TypeScript files executed by Bun.
+VCP registers **4 hooks** via `plugins/vcp/hooks/hooks.json`. All hooks are TypeScript files executed by Bun.
 
 ## security-context.ts
 
@@ -26,7 +26,7 @@ VCP registers 3 hooks via `plugins/vcp/hooks/hooks.json`. All hooks are TypeScri
 If the manifest cannot be fetched or any error occurs:
 
 ```
-VCP active. Run /vcp-security-check, /vcp-quality-check before committing.
+VCP active. Run /vcp-audit, /vcp-pre-commit-review before committing.
 ```
 
 ### Known Issues
@@ -85,6 +85,62 @@ See [[Security Gate Patterns]] for the complete reference of all 14 patterns.
 
 ---
 
+## test-quality-warning.ts
+
+**Warns when AI-generated test code contains mock-abuse patterns.**
+
+| Property | Value |
+|----------|-------|
+| Event | `PostToolUse` |
+| Trigger | `Write\|Edit` (test files only) |
+| Timeout | 10 seconds |
+| Exit code | Always 0 (never blocks — informational only) |
+| Command | `bun ${CLAUDE_PLUGIN_ROOT}/hooks/test-quality-warning.ts` |
+
+### Input
+
+Reads JSON from stdin with the structure:
+
+```json
+{
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/path/to/test_file.py",
+    "content": "..."
+  }
+}
+```
+
+Only processes `Write` and `Edit` tool calls where the file path matches test file patterns (`*.test.*`, `*.spec.*`, `test_*.*`, `__tests__/`, `*_test.go`, `*Test.java`, `*_test.rb`, `*_spec.rb`, `*_test.rs`). Non-test files are silently skipped.
+
+### Patterns
+
+The hook detects 3 mock-abuse patterns:
+
+1. **Excessive mocking** — More than 3 mock/stub setup calls (`mock()`, `jest.fn()`, `vi.fn()`, `patch()`, `stub()`, `spyOn()`, `.mockReturnValue()`, `.mockResolvedValue()`, `.mockImplementation()`, `.return_value =`, `sinon.stub/mock/fake`). Maps to core-testing Rule 4.
+
+2. **Mock-only assertions** — Test contains mock assertions (`.assert_called`, `.toHaveBeenCalled`, `.calledWith`, etc.) but zero value assertions (`.toEqual`, `.toBe`, `assert`, `assertEqual`, etc.). Maps to core-testing Rule 5.
+
+3. **Tautological mock assertions** — Test asserts that a mock returns exactly what it was configured to return (e.g., `.mockReturnValue(42)` followed by `.toEqual(42)`). Maps to core-testing Rule 3.
+
+### Output
+
+Writes warnings to stderr (only when issues are found):
+
+```
+VCP Test Quality Warning — 2 issue(s) in tests/test_payments.py:
+  - Excessive mocking: 7 mock setup calls detected. VCP standard core-testing Rule 4: "Mock external services, not internal logic." Consider reducing mocks to external boundaries only.
+  - Mock-only assertions: 3 mock assertion(s) found but no value assertions. VCP standard core-testing Rule 5: "When you mock, verify the contract — not the call." Add assertions on return values or state changes.
+```
+
+### Notes
+
+- PostToolUse hooks cannot block tool calls — this hook always exits 0
+- Warnings are informational; the user can choose to address them or not
+- The hook runs quickly (regex-based, no I/O beyond stdin)
+
+---
+
 ## stop-reminder.ts
 
 **Reminder to run VCP checks before committing.**
@@ -102,7 +158,7 @@ See [[Security Gate Patterns]] for the complete reference of all 14 patterns.
 Writes to stderr:
 
 ```
-Reminder: Run /vcp-security-check, /vcp-quality-check, or /vcp-pre-commit-review before committing.
+Reminder: Run /vcp-audit, /vcp-review-tests, or /vcp-pre-commit-review before committing.
 ```
 
 ---
@@ -120,6 +176,12 @@ Reminder: Run /vcp-security-check, /vcp-quality-check, or /vcp-pre-commit-review
       {
         "matcher": "Bash",
         "hooks": [{ "type": "command", "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/security-gate.ts", "timeout": 10 }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [{ "type": "command", "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/test-quality-warning.ts", "timeout": 10 }]
       }
     ],
     "SessionStart": [

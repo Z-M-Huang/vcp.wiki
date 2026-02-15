@@ -1,6 +1,6 @@
 # Skills Reference
 
-VCP provides 6 skills — 1 for initialization, 1 for context injection, and 4 for code scanning.
+VCP provides **9 skills** — 1 for initialization, 1 for context injection, 2 for code scanning, 2 for auditing, and 3 for test quality.
 
 ## /vcp-init
 
@@ -75,7 +75,7 @@ Read, Write, Glob, Grep, Bash, WebFetch, AskUserQuestion
 **Security** (critical): Use parameterized queries for all database access. ...
 ...
 
-> Run /vcp-security-check for deep analysis.
+> Run /vcp-audit for deep analysis.
 ```
 
 ### When to Use
@@ -94,120 +94,6 @@ Read, Glob, Bash
 - Falls back to core rules only when no `.vcp.json` exists (in the hook path)
 - Token budget: ~700 tokens (core only), ~1,500 tokens (core + all scopes)
 - Critical-severity standards are prioritized when truncating
-
----
-
-## /vcp-security-check
-
-**Scan code for security vulnerabilities.**
-
-### Usage
-
-```
-/vcp-security-check [path]
-```
-
-If no path is provided, the skill asks which path to scan.
-
-### What It Does
-
-1. Resolves config via `resolve-config.ts`
-2. Fetches standards where `tags` include `"security"` or `scope` is `"compliance"`
-3. Reads code files in the target path (respecting exclude patterns)
-4. Checks each file against all loaded security rules
-5. Reports findings grouped by severity (critical, high, medium)
-
-### Output Format
-
-```
-### VCP Security Check
-
-**Scopes:** core, web-backend
-**Standards loaded:** 3 standards, 28 rules checked
-
-#### Critical
-
-- **[core-security] Rule 3** — SQL string concatenation
-  - **File:** src/db/queries.py:42
-  - **Issue:** User input concatenated into SQL query via f-string
-  - **Fix:** Use parameterized query: `cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))`
-
-#### High
-...
-
-**Summary:** 2 critical, 1 high, 3 medium findings.
-```
-
-### Applicable Standards
-
-- `core-security` (always)
-- `web-frontend-security` (if web-frontend scope active)
-- `web-backend-security` (if web-backend scope active)
-- `database-encryption` (if database scope active)
-- `database-schema-security` (if database scope active)
-- All compliance standards (if any configured)
-
-### Allowed Tools
-
-Read, Glob, Grep, Bash, WebFetch
-
----
-
-## /vcp-quality-check
-
-**Check code quality and architecture.**
-
-### Usage
-
-```
-/vcp-quality-check [path]
-```
-
-If no path is provided, the skill asks which path to scan.
-
-### What It Does
-
-1. Resolves config via `resolve-config.ts`
-2. Fetches standards matching `core-code-quality`, `core-architecture`, or `*-structure`
-3. Scans for:
-   - **SRP violations** — Files or functions doing too many unrelated things
-   - **Code duplication** — Similar logic repeated in multiple places
-   - **Dead code** — Unused functions, unreachable branches, commented-out code
-   - **Naming inconsistency** — Mixed conventions (camelCase vs snake_case in same file)
-   - **Layer boundary violations** — Direct database calls from route handlers, business logic in UI components
-4. Reports findings grouped by severity
-
-### Output Format
-
-```
-### VCP Quality Check
-
-**Scopes:** core, web-frontend
-**Standards loaded:** 3 standards, 24 rules checked
-
-#### High
-
-- **[core-architecture] Rule 2** — Layer boundary violation
-  - **File:** src/routes/users.ts:25
-  - **Issue:** Direct database query in route handler bypasses service layer
-  - **Fix:** Move query to a service function and call it from the route
-
-#### Medium
-...
-
-**Summary:** 1 high, 4 medium findings.
-```
-
-### Applicable Standards
-
-- `core-code-quality` (always)
-- `core-architecture` (always)
-- `web-frontend-structure` (if web-frontend scope active)
-- `web-backend-structure` (if web-backend scope active)
-
-### Allowed Tools
-
-Read, Glob, Grep, Bash, WebFetch
 
 ---
 
@@ -339,3 +225,389 @@ All files pass. No issues found.
 ### Allowed Tools
 
 Read, Glob, Grep, Bash, WebFetch
+
+---
+
+## /vcp-audit
+
+**Comprehensive codebase audit against all applicable VCP standards.**
+
+### Usage
+
+```
+/vcp-audit [path]
+/vcp-audit compliance [gdpr|pci-dss|hipaa]
+/vcp-audit quick
+```
+
+### Modes
+
+#### Full Audit (`/vcp-audit` or `/vcp-audit [path]`)
+
+1. Resolves config via `resolve-config.ts`
+2. Fetches ALL applicable standards (no tag filter)
+3. Scans the target path (or project root) scope-by-scope: core, then scope-specific, then compliance
+4. Reports per-standard pass/fail summary table and detailed findings by standard then severity
+
+**Output Format:**
+
+```
+### VCP Audit
+
+**Scopes:** core, web-backend
+**Standards loaded:** 8 standards, 72 rules checked
+**Target:** src/
+
+#### Standards Summary
+
+| Standard | Status | Critical | High | Medium |
+|----------|--------|----------|------|--------|
+| core-security | FAIL | 2 | 1 | 0 |
+| core-architecture | PASS | 0 | 0 | 0 |
+
+**Overall: 2 critical, 1 high, 0 medium findings across 8 standards.**
+```
+
+Status: **FAIL** = critical findings, **WARN** = high findings but no critical, **PASS** = no findings at or above threshold.
+
+#### Compliance Audit (`/vcp-audit compliance [framework]`)
+
+1. Resolves config via `resolve-config.ts`
+2. Maps framework argument to standard id (`gdpr` → `compliance-gdpr`, `pci-dss` → `compliance-pci-dss`, `hipaa` → `compliance-hipaa`)
+3. Fetches the compliance standard plus all security-tagged standards for cross-reference
+4. Checks compliance rules with regulation citations
+
+**Output Format:**
+
+```
+### VCP Compliance Audit — GDPR
+
+**Standards loaded:** compliance-gdpr + 3 security standards
+
+| Rule | Status | Regulation Ref | Finding |
+|------|--------|----------------|---------|
+| Rule 1 | FAIL | GDPR Art. 5(1)(f) | PII stored without encryption |
+| Rule 2 | PASS | GDPR Art. 17 | Data deletion endpoint exists |
+
+**Summary:** 1 FAIL, 0 WARN, 1 PASS out of 2 rules.
+```
+
+If the specified compliance framework is not configured, the skill asks the user to run `/vcp-init` to add it.
+
+#### Release Readiness (`/vcp-audit quick`)
+
+1. Resolves config via `resolve-config.ts`
+2. Fetches ALL applicable standards
+3. Checks only critical-severity rules (skips medium for speed)
+4. Produces a READY/NOT READY verdict
+
+**Output Format:**
+
+```
+### VCP Release Readiness
+
+**Standards loaded:** 8 standards
+**Rules checked:** 24 critical rules (non-critical skipped)
+
+| Standard | Verdict | Blocking Issues |
+|----------|---------|-----------------|
+| core-security | FAIL | 2 critical findings |
+| core-architecture | PASS | — |
+
+**Verdict: NOT READY — 2 critical issues must be resolved.**
+```
+
+Verdict: **FAIL** = critical findings, **WARN** = high findings, **PASS** = none. Overall **READY** if no FAIL standards, **NOT READY** otherwise.
+
+### Applicable Standards
+
+- **Full mode:** All standards from `applicableStandards`
+- **Compliance mode:** Mapped compliance standard + all security-tagged standards
+- **Quick mode:** All standards (critical rules only)
+
+### Allowed Tools
+
+Read, Glob, Grep, Bash, WebFetch
+
+---
+
+## /vcp-root-cause-check
+
+**Analyze a proposed bug fix to determine if it addresses the root cause or patches a symptom.**
+
+### Usage
+
+```
+/vcp-root-cause-check [bug description or file path]
+```
+
+If no argument is provided, the skill looks at the current conversation for bug context or asks the user.
+
+### What It Does
+
+1. Resolves config via `resolve-config.ts`
+2. Fetches the `core-root-cause-analysis` standard only
+3. Gathers bug context: reads the proposed fix (via `git diff` or specified files), reads surrounding code
+4. Traces data flow backward from where the bug manifests to where correct data first becomes incorrect
+5. Applies the 5-question decision framework from the standard
+6. Produces a ROOT-CAUSE FIX or SYMPTOM-PATCH verdict
+
+### Output Format
+
+```
+### VCP Root Cause Check
+
+**Bug:** Order total shows as $0 on confirmation page
+**Proposed fix:** Added recalculation in render function
+
+#### Data Flow Trace
+
+1. **Symptom:** confirmation_page.render() shows total = 0 — `src/views/confirm.py:15`
+2. **Intermediate:** order_service.get_order() returns order.total = 0 — `src/services/orders.py:42`
+3. **Origin:** cart-to-order mapping doesn't translate "unit_price" to "price" — `src/mappers/cart.py:8`
+
+#### Decision Framework
+
+- **Symptom location:** `src/views/confirm.py:15`
+- **Origin location:** `src/mappers/cart.py:8`
+- **Same location?** No
+- **Other data paths affected?** Yes — invoices, reports, refund calculations
+- **Survives refactor?** No — fix depends on render function existence
+
+**Verdict: SYMPTOM-PATCH** — The fix patches where the bug manifests, not where it originates.
+
+**Recommended fix location:** `src/mappers/cart.py:8` — Map "unit_price" to "price" in the cart-to-order mapping function.
+```
+
+### Applicable Standards
+
+- `core-root-cause-analysis` (always)
+
+### Allowed Tools
+
+Read, Glob, Grep, Bash, WebFetch
+
+### Notes
+
+- Verdicts: **ROOT-CAUSE FIX** (fix addresses the origin) or **SYMPTOM-PATCH** (fix patches the manifestation)
+- If analysis is inconclusive due to insufficient context, the skill says so and explains what additional information is needed
+
+---
+
+## /vcp-review-tests
+
+**Review test quality for anti-patterns against VCP testing standards.**
+
+### Usage
+
+```
+/vcp-review-tests [path]
+```
+
+If no path is provided, scans the entire project for test files.
+
+### What It Does
+
+1. Resolves config via `resolve-config.ts`
+2. Fetches the `core-testing` standard
+3. Finds test files matching framework-aware patterns (`*.test.*`, `*.spec.*`, `test_*.*`, `__tests__/`, `*_test.go`, `*Test.java`, `*_test.rb`, `*_spec.rb`, `*_test.rs`)
+4. Checks each test file for 8 anti-patterns:
+   - **Tautological tests** — asserts the code does what it does
+   - **Over-mocking** — more than 3 mock setups, mocking internal logic
+   - **Mock-only assertions** — no value assertions, only mock call verification
+   - **Missing edge cases** — no null/empty/boundary tests
+   - **Missing error paths** — no failure-case tests for failable operations
+   - **Implementation coupling** — assertions on internal method calls or execution order
+   - **Non-deterministic tests** — depends on time, randomness, or network
+   - **Shared mutable state** — tests modify shared variables without reset
+5. Rates each file and reports findings with line references
+
+### Output Format
+
+```
+### VCP Test Review
+
+**Standard:** core-testing (12 rules)
+**Test files found:** 5 files
+
+#### Summary
+
+| File | Rating | Issues |
+|------|--------|--------|
+| tests/test_orders.py | GOOD | 0 |
+| tests/test_payments.py | NEEDS WORK | 3 |
+| tests/test_auth.py | REWRITE | 5 |
+
+#### Findings
+
+##### tests/test_payments.py — NEEDS WORK
+
+- **Over-mocking** (Rule 4) — `test_process_payment` at line 42
+  - **Issue:** 5 mocks set up including internal PriceCalculator
+  - **Fix:** Only mock the external payment gateway
+```
+
+### Ratings
+
+- **GOOD** — No anti-patterns found
+- **NEEDS WORK** — 1-3 anti-patterns. Tests have value but need improvement.
+- **REWRITE** — 4+ anti-patterns, or tautological tests. False confidence, should be rewritten.
+
+### Applicable Standards
+
+- `core-testing` (always)
+
+### Allowed Tools
+
+Read, Glob, Grep, Bash, WebFetch
+
+---
+
+## /vcp-coverage-gaps
+
+**Map source files to test files and identify untested code.**
+
+### Usage
+
+```
+/vcp-coverage-gaps [path]
+```
+
+If no path is provided, scans the entire project.
+
+### What It Does
+
+1. Resolves config via `resolve-config.ts`
+2. Fetches `core-testing` and `core-error-handling` standards
+3. Maps source files to test files using naming conventions (e.g., `src/foo.ts` → `tests/foo.test.ts`, `src/foo.py` → `tests/test_foo.py`, `src/foo.go` → `src/foo_test.go`)
+4. Identifies public functions/exports in each source file
+5. Checks which functions have tests, which are untested
+6. Checks tested functions for edge case coverage
+7. Prioritizes gaps by risk: integration boundaries > error handlers > validation > business logic > utilities
+
+### Output Format
+
+```
+### VCP Coverage Gaps
+
+**Standards:** core-testing, core-error-handling
+**Source files scanned:** 12 files
+**Test files found:** 8 files
+
+#### Coverage Map
+
+| Source File | Test File | Tested Functions | Untested Functions | Priority |
+|-------------|-----------|------------------|--------------------|----------|
+| src/routes/users.ts | tests/users.test.ts | 3/5 | createUser, deleteUser | Critical |
+| src/utils/validation.ts | — | 0/6 | all | High |
+
+#### Untested Code (by priority)
+
+##### Critical — Integration Boundaries
+- **src/routes/users.ts** — `createUser` (line 25), `deleteUser` (line 78)
+
+##### High — Error Handling & Validation
+- **src/utils/validation.ts** — No test file exists
+
+#### Edge Case Gaps (tested but incomplete)
+- **tests/payment.test.ts** → `processPayment`:
+  - Missing: zero-amount test, currency mismatch test
+
+**Summary:** 8 untested functions across 3 files. 4 edge case gaps.
+```
+
+### Applicable Standards
+
+- `core-testing` (always)
+- `core-error-handling` (always)
+
+### Allowed Tools
+
+Read, Glob, Grep, Bash, WebFetch
+
+---
+
+## /vcp-test-plan
+
+**Generate a test plan for specific code.**
+
+### Usage
+
+```
+/vcp-test-plan <path>
+```
+
+A path argument is required. If not provided, the skill asks which file or module to plan tests for.
+
+### What It Does
+
+1. Resolves config via `resolve-config.ts`
+2. Fetches `core-testing` and `core-error-handling` standards
+3. Reads the target code and identifies:
+   - Entry points (exported functions, public methods, API endpoints)
+   - External dependencies (HTTP clients, databases, file system, third-party SDKs)
+   - Validation rules and error conditions
+   - State transitions
+4. Detects the testing framework in use
+5. Generates a structured test plan
+
+### Output Format
+
+```
+### VCP Test Plan — `src/services/payment.ts`
+
+**Standards:** core-testing, core-error-handling
+**Testing framework:** vitest
+
+#### Summary
+- **Entry points:** 4 functions
+- **External dependencies:** PaymentGateway, database
+- **Estimated tests:** 12 unit + 3 integration + 8 edge cases
+
+#### Mock Guidance
+
+**Mock these** (external boundaries):
+- `PaymentGateway.charge()` — External payment API
+- `db.query()` — Database connection
+
+**Do NOT mock these** (internal logic):
+- `PriceCalculator.calculate()` — Internal business logic
+- `OrderValidator.validate()` — Internal validation
+
+#### Unit Tests
+
+##### `processPayment(orderId)` — line 25
+
+| # | Test Case | Expected |
+|---|-----------|----------|
+| 1 | Valid payment | Returns success result |
+| 2 | Zero amount | Throws ValidationError |
+| 3 | Negative amount | Throws ValidationError |
+
+#### Integration Tests
+...
+
+#### Edge Cases Checklist
+- [ ] Null/undefined inputs
+- [ ] Empty strings and arrays
+- [ ] Network timeout on external calls
+
+#### Error Path Tests
+| # | Function | Error Condition | Expected |
+|---|----------|-----------------|----------|
+| 1 | processPayment | Gateway returns 500 | Throws PaymentError |
+```
+
+### Applicable Standards
+
+- `core-testing` (always)
+- `core-error-handling` (always)
+
+### Allowed Tools
+
+Read, Glob, Grep, Bash, WebFetch
+
+### Notes
+
+- Mock guidance follows VCP core-testing Rule 4: "Mock external services, not internal logic"
+- If the target file has no testable functions (types, config, constants), the skill says so

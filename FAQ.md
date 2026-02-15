@@ -102,12 +102,12 @@ The default `"medium"` is recommended for most projects. It reports critical, hi
 
 ## Skills
 
-### What's the difference between `/vcp-security-check` and `/vcp-pre-commit-review`?
+### What's the difference between `/vcp-audit` and `/vcp-pre-commit-review`?
 
-- `/vcp-security-check` scans a specific path against **security standards only**
-- `/vcp-pre-commit-review` scans **all changed files** against **all applicable standards** and produces a PASS/BLOCK verdict
+- `/vcp-audit` scans a specific path (or the whole project) against **all applicable standards** — use for comprehensive code audits
+- `/vcp-pre-commit-review` scans **only changed files** against all applicable standards and produces a PASS/BLOCK verdict
 
-Use `/vcp-security-check` for focused security analysis. Use `/vcp-pre-commit-review` as your final pre-commit gate.
+Use `/vcp-audit` for broad analysis. Use `/vcp-pre-commit-review` as your final pre-commit gate. Use `/vcp-audit quick` for a fast release readiness check.
 
 ### When should I use `/vcp-context`?
 
@@ -155,7 +155,7 @@ The security gate uses regex pattern matching, which can produce false positives
 1. Add the specific CWE to your ignore list
 2. Consider filing an issue to improve the pattern
 
-The scanning skills (`/vcp-security-check`) provide deeper, AI-driven analysis that better understands context and can distinguish safe patterns from dangerous ones.
+The scanning skills (`/vcp-audit`) provide deeper, AI-driven analysis that better understands context and can distinguish safe patterns from dangerous ones.
 
 ---
 

@@ -72,7 +72,7 @@ Formats the extracted rules as a markdown block:
 - Grouped by scope (Core first, then alphabetical)
 - Within each scope, ordered by severity (critical, high, medium, low)
 - Prefixed with `## VCP Standards Context`
-- Suffixed with `> Run /vcp-security-check for deep analysis.`
+- Suffixed with `> Run /vcp-audit for deep analysis.`
 - Applies token budget truncation if output exceeds limits
 
 **Token budget truncation algorithm:**
@@ -97,7 +97,7 @@ Wrapped in try/catch — returns `FALLBACK_MESSAGE` on any error.
 
 | Constant | Value |
 |----------|-------|
-| `FALLBACK_MESSAGE` | `"VCP active. Run /vcp-security-check, /vcp-quality-check before committing."` |
+| `FALLBACK_MESSAGE` | `"VCP active. Run /vcp-audit, /vcp-pre-commit-review before committing."` |
 | `MANIFEST_URL` | `"https://raw.githubusercontent.com/.../standards/manifest.json"` |
 | `SEVERITY_ORDER` | `{ critical: 0, high: 1, medium: 2, low: 3 }` |
 

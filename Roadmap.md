@@ -38,21 +38,18 @@ VCP is in early development (v0.1.0). The standards and plugin are functional bu
 - [x] [Standards Manifest](https://github.com/Z-M-Huang/vcp/issues/32) — manifest.json for AI skill discovery and routing
 - [x] [Skill Routing Design](https://github.com/Z-M-Huang/vcp/issues/33) — Context detection, .vcp.json config, standard loading
 
-### Phase 6: Plugins (partial)
+### Phase 6: Plugins
 
 - [x] [Guard skills](https://github.com/Z-M-Huang/vcp/issues/22) — Enforcement hooks and skills (4 skills, 2 hooks)
 - [x] [Proactive security context](https://github.com/Z-M-Huang/vcp/issues/34) — SessionStart hook and `/vcp-context` skill for standards injection
+- [x] [Audit skills](https://github.com/Z-M-Huang/vcp/issues/23) — Codebase assessment (2 skills, 1 agent)
+- [x] [Testing skills](https://github.com/Z-M-Huang/vcp/issues/24) — Test quality enforcement (3 skills, 1 hook)
 
 ## In Progress
 
 ### Phase 3: GitHub Actions
 
 - [ ] [Issue Triage Pipeline](https://github.com/Z-M-Huang/vcp/issues/18) — Auto-label and deduplicate community issues
-
-### Phase 6: Plugins (remaining)
-
-- [ ] [Audit skills](https://github.com/Z-M-Huang/vcp/issues/23) — Codebase assessment (6 skills, 1 agent)
-- [ ] [Testing skills](https://github.com/Z-M-Huang/vcp/issues/24) — Test quality enforcement (3 skills, 1 hook)
 
 ## Future
 
@@ -66,6 +63,5 @@ VCP is in early development (v0.1.0). The standards and plugin are functional bu
 
 | Version | Target | Key Deliverables |
 |---------|--------|-----------------|
-| 0.1.0 | Current | 18 standards, 6 skills, 3 hooks, security gate |
-| 0.2.0 | TBD | Audit skills, testing skills |
+| 0.1.0 | Current | 18 standards, 9 skills, 1 agent, 4 hooks, security gate |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |
