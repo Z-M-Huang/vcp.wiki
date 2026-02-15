@@ -140,11 +140,11 @@ Patterns can be suppressed by adding CWE entries to the `ignore` array in `.vcp.
 
 This disables all patterns under that CWE. Individual patterns within a CWE cannot be selectively disabled.
 
-When CWE patterns are suppressed, the security gate silently skips those checks. The warning about suppressed security findings only appears in scanning skills, not in the real-time gate.
+When CWE patterns are suppressed, the security gate prints a warning (`VCP Security Gate — WARNING: Suppressed ...`) to stderr so the user knows a finding was matched but ignored. The tool call is allowed through (exit 0).
 
 ## Test Coverage
 
-The security gate has 30+ tests in `security-gate.test.ts` covering:
+The security gate has 27 tests in `security-gate.test.ts` covering:
 - Baseline detection for all 14 patterns
 - Bash-specific pattern scoping
 - CWE ignore behavior (suppression and warnings)
