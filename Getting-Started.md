@@ -1,0 +1,132 @@
+# Getting Started
+
+## Prerequisites
+
+- **[Claude Code](https://code.claude.com/)** — Anthropic's CLI for Claude
+- **[Bun](https://bun.sh/)** — Required for cross-platform hook execution. VCP hooks are TypeScript files run directly via `bun`.
+
+## Installation
+
+### From Marketplace (when published)
+
+```
+claude plugin add vcp
+```
+
+### From Source
+
+Clone the repository and add the plugin source directly:
+
+```bash
+git clone https://github.com/Z-M-Huang/vcp.git
+# Then add plugins/vcp as a plugin source in your Claude Code configuration
+```
+
+## Initialize Your Project
+
+Run the initialization skill in your project directory:
+
+```
+/vcp-init
+```
+
+This will:
+
+1. **Scan your project** — Detect frameworks, languages, and tools from dependency manifests (`package.json`, `requirements.txt`, `pyproject.toml`, etc.)
+2. **Determine scopes** — Identify which VCP scopes apply:
+   - `web-frontend` — Client-side web code
+   - `web-backend` — Server-side web code
+   - `database` — Database interactions
+3. **Ask for confirmation** — Present the proposed configuration and let you adjust scopes, frameworks, compliance, exclude patterns, and severity threshold
+4. **Discover plugin path** — Locate the VCP plugin installation directory
+5. **Write `.vcp.json`** — Save the configuration to your project root
+
+### Example `.vcp.json`
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/schemas/vcp.schema.json",
+  "version": "1.0",
+  "scopes": {
+    "web-frontend": true,
+    "web-backend": true,
+    "database": false
+  },
+  "compliance": [],
+  "frameworks": ["react", "express", "postgresql"],
+  "exclude": [
+    "node_modules/**",
+    "dist/**",
+    "build/**"
+  ],
+  "severity": "medium",
+  "ignore": [],
+  "pluginRoot": "/home/user/.claude/plugins/vcp"
+}
+```
+
+See [[Configuration]] for full schema documentation.
+
+## What Activates Automatically
+
+Once the plugin is installed:
+
+| Feature | When | What It Does |
+|---------|------|--------------|
+| **Standards injection** | Session start | Injects VCP rule summaries into the AI's context so it writes better code from the start |
+| **Security gate** | Every Write/Edit/Bash | Blocks hardcoded secrets, SQL injection, eval injection, and other dangerous patterns in real time |
+| **Stop reminder** | When Claude finishes a task | Reminds you to run VCP checks before committing |
+
+## Run Your First Scan
+
+### Security Check
+
+Scan a directory for security vulnerabilities:
+
+```
+/vcp-security-check src/
+```
+
+### Quality Check
+
+Check for architecture violations, SRP issues, and dead code:
+
+```
+/vcp-quality-check src/
+```
+
+### Dependency Check
+
+Verify lockfile hygiene, version ranges, and suspicious packages:
+
+```
+/vcp-dependency-check
+```
+
+### Pre-Commit Review
+
+Review all staged and changed files before committing:
+
+```
+/vcp-pre-commit-review
+```
+
+This produces a **PASS** or **BLOCK** verdict.
+
+## Re-Inject Standards Context
+
+If you're in a long session and want to refresh the AI's awareness of VCP rules (e.g., after context compaction):
+
+```
+/vcp-context
+```
+
+## Updating an Existing Config
+
+If you already have a `.vcp.json` but it's missing the `pluginRoot` field (needed for the shared TypeScript modules), run `/vcp-init` again. It will detect the missing field and patch it in without changing your other settings.
+
+## Next Steps
+
+- **[[Configuration]]** — Customize scopes, compliance, severity, and ignore rules
+- **[[Skills Reference]]** — Detailed documentation for all 6 skills
+- **[[Three‐Layer Enforcement Model]]** — Understand how the layers work together

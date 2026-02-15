@@ -1,0 +1,95 @@
+# Known Limitations
+
+## Security Gate
+
+### Regex cannot do taint tracking
+
+The security gate uses regex pattern matching. It checks the content of individual tool calls but cannot follow data flow across variables.
+
+**Example it misses:** A SQL query built in a variable on line 10, then passed to `.query()` on line 50. The regex sees `.query(variable)` but doesn't know the variable contains concatenated SQL.
+
+**Mitigation:** Use `/vcp-security-check` or `/vcp-pre-commit-review` for AI-driven analysis that can trace data flow.
+
+### Bash obfuscation via uncommon techniques
+
+The Bash obfuscation check (CWE-116) catches decode-to-execution patterns:
+- Base64/xxd decoded content piped to sh/bash
+- `sh -c` combined with decode subshells
+- `$SHELL` with decoded input
+
+**What it misses:**
+- `python -c "..."` with encoded payloads
+- `perl -e "..."` with encoded payloads
+- Variable indirection (`${!var}`)
+- `$'\x...'` hex escaping
+- Multi-stage obfuscation across multiple commands
+
+### Prisma tagged templates intentionally not flagged
+
+Prisma's `$queryRaw` with tagged template literals is parameterized and safe. Only `$queryRawUnsafe()` and `$executeRawUnsafe()` with parentheses are flagged. This is by design, not a limitation.
+
+## Standards
+
+### Fetched from mutable main branch
+
+Skills fetch standards from `https://raw.githubusercontent.com/.../main/...`, which is mutable. A force-push or repository compromise could change what all users receive.
+
+**Mitigation:** At v1.0, standards will be pinned to tagged releases.
+
+**Current risk:** Low — the repository is maintained by the VCP author, and force-pushes to main are not part of the workflow.
+
+## Hooks
+
+### SessionStart hook may not inject context
+
+Three upstream Claude Code bugs may prevent the SessionStart hook's output from being injected into the model context:
+
+| Bug | Impact |
+|-----|--------|
+| [#10373](https://github.com/anthropics/claude-code/issues/10373) | Hook output silently dropped for new sessions |
+| [#11509](https://github.com/anthropics/claude-code/issues/11509) | Plugin hooks not discovered when installed from local path |
+| [#12151](https://github.com/anthropics/claude-code/issues/12151) | Plugin hook stdout silently dropped even when discovered |
+
+**Mitigation:** Run `/vcp-context` manually to inject rules. This skill bypasses all three bugs because skills use a different execution path than hooks.
+
+## Skills
+
+### AI-driven analysis is non-deterministic
+
+Scanning skills use AI analysis, not static rules. The same code may produce slightly different findings across runs. This is inherent to AI-driven analysis — the AI may notice different patterns depending on context.
+
+**Mitigation:** Use `/vcp-pre-commit-review` as a gate — its PASS/BLOCK verdict provides a clear go/no-go decision. Run it multiple times if you want higher confidence.
+
+### Skills require Bun for config resolution
+
+All scanning skills call `resolve-config.ts` via Bash, which requires Bun. If Bun is not installed, the Bash command will fail and the skill will not be able to resolve the project configuration.
+
+### pluginRoot is a repo-controlled execution path
+
+The `pluginRoot` field in `.vcp.json` is committed to the repository. A malicious PR could theoretically change it to redirect execution to unintended scripts.
+
+**Mitigations applied:**
+1. Skills validate `pluginRoot` is an absolute path under `~/.claude/`
+2. Skills reject paths containing shell metacharacters
+3. Skills verify the marker file `lib/vcp-context-core.ts` exists at the path
+4. Shell commands use double-quoted arguments
+
+## Configuration
+
+### No auto-detection fallback for scanning skills
+
+Before Issue #34, scanning skills would auto-detect scopes if `.vcp.json` was missing. Now they require `.vcp.json` with a `pluginRoot` field. This is a deliberate "fail fast" design — unclear configuration should surface immediately rather than silently degrading.
+
+### pluginRoot differs per machine
+
+The `pluginRoot` field contains an absolute path that differs between machines. While `.vcp.json` should be committed to version control, the `pluginRoot` value will need to be updated per machine by running `/vcp-init`.
+
+## Platform
+
+### Windows path handling
+
+VCP runs on Windows via WSL or native Bun. The `pluginRoot` validation accepts both `/` and `\` path separators and checks for `/.claude/` or `\.claude\`. However, edge cases with mixed path separators in Windows environments may exist.
+
+### No support for non-Claude tools (yet)
+
+VCP currently targets Claude Code only. Support for OpenAI Codex CLI ([#19](https://github.com/Z-M-Huang/vcp/issues/19)) and Google Gemini CLI ([#20](https://github.com/Z-M-Huang/vcp/issues/20)) is planned but not yet implemented.

@@ -1,0 +1,108 @@
+# Contributing
+
+## Ways to Contribute
+
+### Report a Vibe Coding Problem
+
+Encountered a real problem caused by AI-generated code? Your experience directly informs which standards we prioritize.
+
+[Open a problem report](https://github.com/Z-M-Huang/vcp/issues/new?template=vibe-coding-problem.yml)
+
+The template asks for:
+- Description of the problem
+- Which AI tool was used
+- Problem category (security, architecture, quality, etc.)
+- How it manifested
+- Root cause (if known)
+- Whether an existing VCP standard would have caught it
+
+### Propose a New Standard
+
+Have an idea for a standard that would prevent a class of AI coding problems?
+
+[Propose a standard](https://github.com/Z-M-Huang/vcp/issues/new?template=standard-proposal.yml)
+
+Review the [[Standards Format Specification]] first to understand the required structure.
+
+### Contribute to Existing Standards
+
+1. Pick an open issue from the [[Roadmap]]
+2. Read the issue requirements
+3. Review the [[Standards Format Specification]]
+4. Submit a PR
+
+## Development Setup
+
+### Prerequisites
+
+- [Bun](https://bun.sh/) — for running TypeScript hooks and tests
+- [Claude Code](https://code.claude.com/) — for testing skills
+
+### Running Tests
+
+```bash
+# Run all tests
+bun test plugins/vcp/
+
+# Run security gate tests only
+bun test plugins/vcp/hooks/security-gate.test.ts
+
+# Run context core tests only
+bun test plugins/vcp/lib/vcp-context-core.test.ts
+```
+
+### Testing Skills
+
+Skills are AI-driven and tested by running them in Claude Code:
+
+```
+# Initialize VCP for the test project
+/vcp-init
+
+# Test context injection
+/vcp-context
+
+# Test scanning skills
+/vcp-security-check src/
+/vcp-quality-check src/
+/vcp-dependency-check
+/vcp-pre-commit-review
+```
+
+### Project Conventions
+
+- Standards use YAML frontmatter + markdown (see [[Standards Format Specification]])
+- Every planned work item is tracked as a GitHub issue
+- README.md roadmap links to issues
+- Every folder has a README.md that indexes its contents
+
+## Repository Structure
+
+```
+vcp/
+├── standards/           # AI-optimized principled standards (canonical source)
+│   ├── manifest.json    # Machine-readable index for AI skill routing
+│   ├── core/            # Universal: security, architecture, testing, etc.
+│   ├── web-frontend/    # Browser-side: components, XSS, performance
+│   ├── web-backend/     # Server-side: APIs, injection, data access
+│   ├── database/        # Database-layer: encryption, schema security
+│   └── compliance/      # Regulatory: GDPR, PCI DSS, HIPAA
+├── plugins/             # Claude Code plugins
+│   └── vcp/             # All VCP skills, hooks, and agents
+│       ├── hooks/       # 3 hooks (security-gate, security-context, stop-reminder)
+│       ├── lib/         # Shared TypeScript modules
+│       └── skills/      # 6 skills
+├── schemas/             # JSON schemas (vcp.schema.json)
+└── .claude-plugin/      # Marketplace manifest
+```
+
+## Code of Conduct
+
+- Be specific with technical feedback
+- Push back on ideas with reasoning, not just "no"
+- Prioritize security over convenience
+- Test your changes before submitting
+
+## License
+
+All contributions are under the [MIT License](https://github.com/Z-M-Huang/vcp/blob/main/LICENSE).

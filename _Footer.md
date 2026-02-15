@@ -1,0 +1,1 @@
+[VCP Repository](https://github.com/Z-M-Huang/vcp) | [Report a Problem](https://github.com/Z-M-Huang/vcp/issues/new?template=vibe-coding-problem.yml) | [Propose a Standard](https://github.com/Z-M-Huang/vcp/issues/new?template=standard-proposal.yml) | [MIT License](https://github.com/Z-M-Huang/vcp/blob/main/LICENSE)
