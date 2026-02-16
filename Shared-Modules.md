@@ -7,7 +7,7 @@ VCP's TypeScript modules live in `plugins/vcp/lib/`. They provide shared logic u
 ```
 plugins/vcp/lib/
 ├── vcp-context-core.ts         # Core extraction logic (shared by hooks + CLI entrypoints)
-├── vcp-context-core.test.ts    # 28 tests
+├── vcp-context-core.test.ts    # 34 tests
 ├── resolve-config.ts           # CLI entrypoint for scanning skills
 └── generate-context.ts         # CLI entrypoint for /vcp-context skill
 ```
@@ -41,7 +41,7 @@ Categorizes ignore entries into three sets:
 
 #### `fetchManifest(): Promise<Manifest>`
 
-Fetches `standards/manifest.json` from the hardcoded GitHub raw URL. No caching.
+Fetches `standards/manifest.json` from the hardcoded GitHub raw URL. Detects manifest version: v1 manifests are returned as-is, v2 manifests trigger parallel fetching of all scope manifest files which are flattened into the same `Manifest` shape. Throws on any fetch failure (including individual scope manifests). No caching.
 
 #### `resolveApplicableStandards(manifest, config): StandardEntry[]`
 
@@ -135,7 +135,7 @@ bun resolve-config.ts [project-root]
   "applicableStandards": [
     {
       "id": "core-security",
-      "path": "core/security.md",
+      "path": "core-security.md",
       "scope": "core",
       "severity": "critical",
       "tags": ["security", "owasp", "cwe"]
@@ -188,12 +188,13 @@ Both environments need the same logic (config loading, manifest fetch, standard 
 
 ## Test Coverage
 
-`vcp-context-core.test.ts` contains 28 tests:
+`vcp-context-core.test.ts` contains 34 tests:
 
 | Category | Tests | What's Tested |
 |----------|-------|---------------|
 | `parseIgnoreList` | 3 | Categorization into standards/rules/cwes, empty input |
 | `resolveApplicableStandards` | 8 | Core-only, scope matching, compliance matching, no-config fallback, ignore filtering |
 | `extractRuleSummaries` | 8 | Basic extraction, scope grouping, no-rules handling, rule-level ignore, multi-standard |
-| `formatContext` | 5 | Output structure, scope grouping, severity ordering, token budget truncation |
-| Integration: security-context.ts | 4 | Hook exit codes, output format, no-config behavior |
+| `formatContext` | 6 | Output structure, scope grouping, severity ordering, token budget truncation, core-before-non-core ordering |
+| `flattenV2Manifest` | 6 | Multi-scope flattening, applies/scope field preservation, all entry fields, empty input, integration with resolveApplicableStandards |
+| Integration: security-context.ts | 3 | Hook exit codes, output format, no-config behavior |

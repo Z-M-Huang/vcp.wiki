@@ -60,6 +60,10 @@ Enable scopes that match your project's technology:
 | React, Vue, Svelte, or other frontend frameworks | `web-frontend` |
 | Express, Django, FastAPI, or other server frameworks | `web-backend` |
 | Direct database interactions (SQL, ORM, migrations) | `database` |
+| React Native, Flutter, Swift, or Kotlin mobile apps | `mobile` |
+| Electron or Tauri desktop apps | `desktop` |
+| CLI tools (commander, yargs, argparse, click, cobra) | `cli` |
+| Dockerfiles, CI/CD workflows, Terraform, Kubernetes | `devops` |
 
 Core standards are always active regardless of scope settings.
 

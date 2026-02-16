@@ -35,8 +35,8 @@ See [[Three‐Layer Enforcement Model]] for details.
 
 ## At a Glance
 
-- **18 standards** across security, architecture, quality, data access, and compliance
-- **9 skills** — `/vcp-init`, `/vcp-context`, `/vcp-audit`, `/vcp-dependency-check`, `/vcp-pre-commit-review`, `/vcp-root-cause-check`, `/vcp-review-tests`, `/vcp-coverage-gaps`, `/vcp-test-plan`
+- **30 standards** across 9 scopes — security, architecture, quality, data access, mobile, desktop, CLI, DevOps, and compliance
+- **10 skills** — `/vcp-init`, `/vcp-context`, `/vcp-config`, `/vcp-audit`, `/vcp-dependency-check`, `/vcp-pre-commit-review`, `/vcp-root-cause-check`, `/vcp-review-tests`, `/vcp-coverage-gaps`, `/vcp-test-plan`
 - **1 agent** — `migration-planner` (phased remediation planning)
 - **4 hooks** — `security-context.ts` (SessionStart), `security-gate.ts` (PreToolUse), `test-quality-warning.ts` (PostToolUse), `stop-reminder.ts` (Stop)
 - **14 regex patterns** blocking 6 CWE categories in real time
@@ -47,7 +47,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 ### User Guide
 - **[[Getting Started]]** — Installation, initialization, first scan
 - **[[Configuration]]** — `.vcp.json` schema, scopes, compliance, ignore rules
-- **[[Skills Reference]]** — All 9 skills with usage, options, and output formats
+- **[[Skills Reference]]** — All 10 skills with usage, options, and output formats
 - **[[FAQ]]** — Common questions and troubleshooting
 
 ### Architecture
@@ -57,7 +57,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 - **[[Shared Modules]]** — `vcp-context-core.ts`, `resolve-config.ts`, `generate-context.ts`
 
 ### Standards
-- **[[Standards Overview]]** — All 18 standards organized by scope
+- **[[Standards Overview]]** — All 30 standards organized by scope
 - **[[Standards Format Specification]]** — How to write VCP-compliant standards
 
 ### Project

@@ -4,14 +4,19 @@ Every VCP standard follows a consistent structure designed to be both human-read
 
 ## File Location
 
-Standards live in `standards/{scope}/{topic}.md`:
+Standards live in the `standards/` root directory with a `{scope}-{topic}.md` naming convention:
 
 ```
 standards/
-├── core/security.md
-├── core/architecture.md
-├── web-frontend/security.md
-├── compliance/gdpr.md
+├── manifest.json
+├── scopes/
+│   ├── core.json
+│   ├── web-backend.json
+│   └── ...
+├── core-security.md
+├── core-architecture.md
+├── web-frontend-security.md
+├── compliance-gdpr.md
 └── ...
 ```
 
@@ -46,7 +51,7 @@ references:
 |-------|------|-------------|
 | `id` | string | Unique identifier in `{scope}-{topic}` format |
 | `title` | string | Human-readable name |
-| `scope` | string | One of: `core`, `web-frontend`, `web-backend`, `database`, `compliance` |
+| `scope` | string | One of: `core`, `web-frontend`, `web-backend`, `database`, `mobile`, `desktop`, `cli`, `devops`, `compliance` |
 | `severity` | string | One of: `critical`, `high`, `medium`, `low` |
 | `tags` | string[] | Searchable tags — include CWE IDs, OWASP references, and topic keywords |
 
@@ -105,7 +110,7 @@ Each pattern section should:
 - Explain **WHY** the incorrect approach is dangerous
 - Use realistic, recognizable code snippets
 
-See any existing standard in [`standards/core/`](https://github.com/Z-M-Huang/vcp/tree/main/standards/core) for examples of the pattern format.
+See any existing standard in [`standards/`](https://github.com/Z-M-Huang/vcp/tree/main/standards) (e.g., `core-security.md`) for examples of the pattern format.
 
 ### 4. Exceptions
 
@@ -127,9 +132,9 @@ Links to related VCP standards and external resources.
 ```markdown
 ## Cross-References
 
-- [VCP Architecture Standard](core/architecture.md) — Layer boundaries
+- [VCP Architecture Standard](core-architecture.md) — Layer boundaries
   determine where validation occurs
-- [VCP Error Handling Standard](core/error-handling.md) — How to handle
+- [VCP Error Handling Standard](core-error-handling.md) — How to handle
   validation failures
 ```
 
@@ -162,28 +167,32 @@ Links to related VCP standards and external resources.
 
 ## Manifest Registration
 
-After creating a standard, add it to `standards/manifest.json`:
+After creating a standard, add it to the appropriate scope manifest in `standards/scopes/`. For example, to add a standard to the `core` scope, edit `standards/scopes/core.json`:
 
 ```json
 {
-  "id": "core-security",
-  "title": "Security",
-  "path": "core/security.md",
   "scope": "core",
-  "severity": "critical",
-  "tags": ["security", "owasp", "cwe"],
-  "applies": "always"
+  "standards": [
+    { "id": "core-security", "path": "core-security.md", "severity": "critical", "tags": ["security", "owasp", "cwe"] },
+    { "id": "core-new-standard", "path": "core-new-standard.md", "severity": "high", "tags": ["topic"] }
+  ]
 }
 ```
 
-### `applies` Field
+The root `standards/manifest.json` (v2) maps scope names to scope manifest files and their `applies` conditions. You only need to edit the root manifest when adding a new scope.
 
-| Value | When Standard Is Loaded |
-|-------|------------------------|
+### `applies` Field (in root manifest)
+
+| Value | When Scope's Standards Are Loaded |
+|-------|----------------------------------|
 | `"always"` | Every project (core standards) |
 | `"web-frontend"` | When `scopes.web-frontend` is true |
 | `"web-backend"` | When `scopes.web-backend` is true |
 | `"database"` | When `scopes.database` is true |
+| `"mobile"` | When `scopes.mobile` is true |
+| `"desktop"` | When `scopes.desktop` is true |
+| `"cli"` | When `scopes.cli` is true |
+| `"devops"` | When `scopes.devops` is true |
 | `"compliance:gdpr"` | When `"gdpr"` is in `compliance` array |
 | `"compliance:pci-dss"` | When `"pci-dss"` is in `compliance` array |
 | `"compliance:hipaa"` | When `"hipaa"` is in `compliance` array |

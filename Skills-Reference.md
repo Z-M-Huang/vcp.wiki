@@ -80,7 +80,7 @@ Read, Write, Glob, Grep, Bash, WebFetch, AskUserQuestion
 | **Show config** | Display current configuration (default when no arguments) |
 | **Show standards** | List all available standards from the manifest |
 | **Add/remove ignore** | Manage the `ignore` array (standards, rules, or CWEs) |
-| **Enable/disable scope** | Toggle `web-frontend`, `web-backend`, or `database` |
+| **Enable/disable scope** | Toggle `web-frontend`, `web-backend`, `database`, `mobile`, `desktop`, `cli`, or `devops` |
 | **Add/remove compliance** | Manage `gdpr`, `pci-dss`, or `hipaa` in the compliance array |
 | **Set severity** | Change the minimum severity threshold (`critical`, `high`, `medium`, `low`) |
 | **Add/remove exclude** | Manage glob patterns in the exclude array |
@@ -316,11 +316,15 @@ Uses team mode to parallelize scanning across domains, then validates each findi
 1. Resolves config via `resolve-config.ts`
 2. Fetches ALL applicable standards
 3. Creates a `vcp-audit` team and partitions standards into scanning domains:
-   - `backend` — core-security, web-backend-security, web-backend-structure, web-backend-data-access
-   - `frontend` — web-frontend-security, web-frontend-structure, web-frontend-performance
+   - `backend` — core-security, web-backend-security, web-backend-structure, web-backend-data-access, web-backend-api-design, web-backend-realtime, web-backend-caching
+   - `frontend` — web-frontend-security, web-frontend-structure, web-frontend-performance, web-frontend-accessibility
    - `architecture` — core-architecture, core-code-quality, core-error-handling, core-testing, core-root-cause-analysis
    - `database` — database-encryption, database-schema-security, core-dependency-management
    - `compliance` — compliance-gdpr, compliance-pci-dss, compliance-hipaa (whichever are applicable)
+   - `mobile` — mobile-security, mobile-platform-configuration
+   - `desktop` — desktop-security
+   - `cli` — cli-security-and-quality
+   - `devops` — devops-container-security, devops-cicd-security, devops-iac-security, devops-kubernetes-security
 4. Spawns scanner agents (Explore type) in parallel, each scanning their domain
 5. Collects findings from all agents
 6. **Validates each finding** (see Validation below)

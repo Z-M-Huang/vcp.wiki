@@ -35,9 +35,13 @@ Object declaring which VCP scopes apply to your project. Each scope enables addi
 
 | Scope | Standards Enabled | When to Use |
 |-------|-------------------|-------------|
-| `web-frontend` | Frontend security, structure, performance | Project has client-side web code (React, Vue, Svelte, etc.) |
-| `web-backend` | Backend security, structure, data access | Project has server-side web code (Express, Django, FastAPI, etc.) |
+| `web-frontend` | Frontend security, structure, performance, accessibility | Project has client-side web code (React, Vue, Svelte, etc.) |
+| `web-backend` | Backend security, structure, data access, API design, realtime, caching | Project has server-side web code (Express, Django, FastAPI, etc.) |
 | `database` | Database encryption, schema security | Project interacts directly with databases |
+| `mobile` | Mobile security, platform configuration | Project targets mobile platforms (React Native, Flutter, Swift, Kotlin) |
+| `desktop` | Desktop application security | Project builds desktop apps (Electron, Tauri) |
+| `cli` | CLI security and quality | Project is a command-line tool |
+| `devops` | Container, CI/CD, IaC, Kubernetes security | Project has infrastructure/deployment config |
 
 Core standards (security, architecture, quality, error handling, testing, dependency management, root cause analysis) are **always active** regardless of scope settings.
 

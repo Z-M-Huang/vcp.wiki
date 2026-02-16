@@ -1,14 +1,15 @@
 # Standards Overview
 
-VCP includes 18 standards organized into 5 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
+VCP includes 30 standards organized into 9 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
 
 ## How Standards Are Loaded
 
-1. Skills (or the shared TypeScript module) fetch `manifest.json` from GitHub
-2. The manifest's `standards` array lists all available standards with metadata
-3. Standards are filtered based on the project's `.vcp.json` scopes and compliance settings
-4. Each applicable standard is fetched individually from `{standards_base_url}{path}`
-5. The `## Rules` section is extracted from each standard
+1. Skills (or the shared TypeScript module) fetch `manifest.json` (v2) from GitHub
+2. The v2 manifest's `scopes` object maps scope names to per-scope manifest files in `standards/scopes/`
+3. Each scope manifest is fetched and its standards are flattened into a unified list
+4. Standards are filtered based on the project's `.vcp.json` scopes and compliance settings
+5. Each applicable standard is fetched individually from `{standards_base_url}{path}`
+6. The `## Rules` section is extracted from each standard
 
 ## Standards by Scope
 
@@ -26,21 +27,25 @@ These standards apply to **every** VCP-configured project regardless of scope se
 | `core-error-handling` | high | Error Handling | Edge cases, boundary validation, structured errors, never swallow errors |
 | `core-testing` | high | Testing | Test real behavior, meaningful assertions, edge cases, no mock-only tests |
 
-### Web Frontend (3 standards, applies: web-frontend)
+### Web Frontend (4 standards, applies: web-frontend)
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
 | `web-frontend-security` | critical | Frontend Security | XSS prevention, CSP, CORS, auth token handling, iframe sandboxing |
 | `web-frontend-structure` | high | Frontend Structure | Component organization, state management, folder conventions |
+| `web-frontend-accessibility` | high | Web Accessibility | WCAG 2.2, semantic HTML, keyboard navigation, ARIA, color contrast, focus management |
 | `web-frontend-performance` | medium | Frontend Performance | Bundle discipline, lazy loading, code splitting, rendering optimization |
 
-### Web Backend (3 standards, applies: web-backend)
+### Web Backend (6 standards, applies: web-backend)
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
-| `web-backend-security` | critical | Backend Security | Injection prevention, authentication, authorization, secrets management, rate limiting, SSRF |
+| `web-backend-security` | critical | Backend Security | Injection prevention, authentication, authorization, secrets management, rate limiting, SSRF, path traversal, file upload |
 | `web-backend-structure` | high | Backend Structure | HTTP/business logic separation, service layers, middleware conventions |
 | `web-backend-data-access` | high | Backend Data Access | Query safety, migration patterns, connection management, ORM usage |
+| `web-backend-api-design` | high | API Design and Security | REST pagination, RFC 9457 errors, GraphQL depth limiting, gRPC auth, idempotency |
+| `web-backend-realtime` | high | Realtime Communication | WebSocket auth, origin validation, message schema validation, SSE resumption |
+| `web-backend-caching` | high | Caching Security | Cache poisoning, cache deception, sensitive data in caches, Redis ACLs |
 
 ### Database (2 standards, applies: database)
 
@@ -48,6 +53,34 @@ These standards apply to **every** VCP-configured project regardless of scope se
 |----|----------|-------|-------------|
 | `database-encryption` | critical | Database Encryption | TDE, column-level encryption, key management, PII protection |
 | `database-schema-security` | high | Database Schema Security | Row-level security, data classification, audit triggers, masking |
+
+### Mobile (2 standards, applies: mobile)
+
+| ID | Severity | Title | Description |
+|----|----------|-------|-------------|
+| `mobile-security` | critical | Mobile Security | Keychain/KeyStore, certificate pinning, deep links, biometrics, IPC, background data |
+| `mobile-platform-configuration` | high | Mobile Platform Configuration | ATS, Network Security Config, permissions, WebView, cross-platform frameworks |
+
+### Desktop (1 standard, applies: desktop)
+
+| ID | Severity | Title | Description |
+|----|----------|-------|-------------|
+| `desktop-security` | critical | Desktop Application Security | Electron context isolation, Tauri capabilities, IPC validation, CSP, auto-update verification |
+
+### CLI (1 standard, applies: cli)
+
+| ID | Severity | Title | Description |
+|----|----------|-------|-------------|
+| `cli-security-and-quality` | high | CLI Security and Quality | Shell injection, argument injection, secure temp files, exit codes, signals, XDG compliance |
+
+### DevOps (4 standards, applies: devops)
+
+| ID | Severity | Title | Description |
+|----|----------|-------|-------------|
+| `devops-container-security` | critical | Container Security | Non-root containers, multi-stage builds, pinned digests, capability dropping, image scanning |
+| `devops-cicd-security` | critical | CI/CD Pipeline Security | SHA-pinned actions, minimum permissions, script injection prevention, OIDC auth |
+| `devops-iac-security` | high | Infrastructure as Code Security | No hardcoded creds, least-privilege IAM, encrypted storage, locked state files |
+| `devops-kubernetes-security` | high | Kubernetes Security | Pod security, RBAC, network policies, external secret managers |
 
 ### Compliance (3 standards, applies: compliance:{framework})
 
@@ -73,17 +106,14 @@ These are only loaded when the corresponding compliance framework is configured 
 Standards reference each other and external resources:
 - **OWASP Top 10:2025** — Web application security risks
 - **OWASP ASVS v5.0** — Application security verification
+- **OWASP Mobile Top 10** — Mobile application security risks
+- **OWASP API Security Top 10** — API security risks
 - **CWE (Common Weakness Enumeration)** — Vulnerability taxonomy
+- **WCAG 2.2** — Web accessibility guidelines
 - **OpenSSF** — Open source security guidance
 
 ## Viewing Standards
 
-All standards are in the [`standards/`](https://github.com/Z-M-Huang/vcp/tree/main/standards) directory of the repository:
-
-- [`standards/core/`](https://github.com/Z-M-Huang/vcp/tree/main/standards/core)
-- [`standards/web-frontend/`](https://github.com/Z-M-Huang/vcp/tree/main/standards/web-frontend)
-- [`standards/web-backend/`](https://github.com/Z-M-Huang/vcp/tree/main/standards/web-backend)
-- [`standards/database/`](https://github.com/Z-M-Huang/vcp/tree/main/standards/database)
-- [`standards/compliance/`](https://github.com/Z-M-Huang/vcp/tree/main/standards/compliance)
+All standards are in the [`standards/`](https://github.com/Z-M-Huang/vcp/tree/main/standards) directory with flat `{scope}-{topic}.md` naming. Scope manifests are in [`standards/scopes/`](https://github.com/Z-M-Huang/vcp/tree/main/standards/scopes).
 
 See [[Standards Format Specification]] for the structure and writing guidelines.

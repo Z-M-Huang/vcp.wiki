@@ -30,6 +30,16 @@ VCP is in early development (v0.1.0). The standards and plugin are functional bu
 - [x] [Standards Manifest](https://github.com/Z-M-Huang/vcp/issues/32) — manifest.json for AI skill discovery and routing
 - [x] [Skill Routing Design](https://github.com/Z-M-Huang/vcp/issues/33) — Context detection, .vcp.json config, standard loading
 - [x] [Proactive security context](https://github.com/Z-M-Huang/vcp/issues/34) — SessionStart hook and `/vcp-context` skill for standards injection
+- [x] [CWE-22 Path Traversal](https://github.com/Z-M-Huang/vcp/issues/35) — Path canonicalization, traversal sequence blocking, allowlists
+- [x] [CWE-434 File Upload](https://github.com/Z-M-Huang/vcp/issues/36) — Magic byte validation, size limits, storage outside webroot
+- [x] [Mobile Security](https://github.com/Z-M-Huang/vcp/issues/37) — Keychain/KeyStore, certificate pinning, deep links, biometrics, platform config
+- [x] [DevOps Security](https://github.com/Z-M-Huang/vcp/issues/38) — Containers, CI/CD pipelines, IaC, Kubernetes
+- [x] [Web Accessibility](https://github.com/Z-M-Huang/vcp/issues/39) — WCAG 2.2, semantic HTML, keyboard nav, ARIA, color contrast
+- [x] [API Design & Security](https://github.com/Z-M-Huang/vcp/issues/40) — REST pagination, RFC 9457 errors, GraphQL depth limiting, gRPC auth
+- [x] [Realtime Communication](https://github.com/Z-M-Huang/vcp/issues/41) — WebSocket auth, origin validation, SSE resumption
+- [x] [Caching Security](https://github.com/Z-M-Huang/vcp/issues/43) — Cache poisoning, cache deception, sensitive data in caches
+- [x] [Desktop Security](https://github.com/Z-M-Huang/vcp/issues/44) — Electron context isolation, Tauri capabilities, IPC validation
+- [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell injection, argument injection, exit codes, signals, XDG
 
 ## Up Next
 
@@ -45,5 +55,5 @@ VCP is in early development (v0.1.0). The standards and plugin are functional bu
 
 | Version | Target | Key Deliverables |
 |---------|--------|-----------------|
-| 0.1.0 | Current | 18 standards, 10 skills, 1 agent, 4 hooks, security gate |
+| 0.1.0 | Current | 30 standards across 9 scopes, 10 skills, 1 agent, 4 hooks, security gate |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

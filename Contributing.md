@@ -79,19 +79,18 @@ Skills are AI-driven and tested by running them in Claude Code:
 
 ```
 vcp/
-├── standards/           # AI-optimized principled standards (canonical source)
-│   ├── manifest.json    # Machine-readable index for AI skill routing
-│   ├── core/            # Universal: security, architecture, testing, etc.
-│   ├── web-frontend/    # Browser-side: components, XSS, performance
-│   ├── web-backend/     # Server-side: APIs, injection, data access
-│   ├── database/        # Database-layer: encryption, schema security
-│   └── compliance/      # Regulatory: GDPR, PCI DSS, HIPAA
+├── standards/           # AI-optimized principled standards (30 across 9 scopes)
+│   ├── manifest.json    # v2 manifest — indexes scope manifests
+│   ├── scopes/          # Per-scope manifest files (core.json, web-backend.json, etc.)
+│   ├── core-security.md # Flat: all .md files in root with {scope}-{topic}.md naming
+│   ├── core-architecture.md
+│   └── ...              # (30 total standard files)
 ├── plugins/             # Claude Code plugins
 │   └── vcp/             # All VCP skills, hooks, and agents
 │       ├── agents/      # 1 agent (migration-planner)
 │       ├── hooks/       # 4 hooks (security-gate, security-context, test-quality-warning, stop-reminder)
 │       ├── lib/         # Shared TypeScript modules
-│       └── skills/      # 9 skills
+│       └── skills/      # 10 skills
 ├── schemas/             # JSON schemas (vcp.schema.json)
 └── .claude-plugin/      # Marketplace manifest
 ```

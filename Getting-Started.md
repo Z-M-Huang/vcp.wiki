@@ -37,6 +37,10 @@ This will:
    - `web-frontend` — Client-side web code
    - `web-backend` — Server-side web code
    - `database` — Database interactions
+   - `mobile` — Mobile platforms (React Native, Flutter, Swift, Kotlin)
+   - `desktop` — Desktop apps (Electron, Tauri)
+   - `cli` — Command-line tools
+   - `devops` — Containers, CI/CD, IaC, Kubernetes
 3. **Ask for confirmation** — Present the proposed configuration and let you adjust scopes, frameworks, compliance, exclude patterns, and severity threshold
 4. **Discover plugin path** — Locate the VCP plugin installation directory
 5. **Write `.vcp.json`** — Save the configuration to your project root
@@ -120,5 +124,5 @@ If you already have a `.vcp.json` but it's missing the `pluginRoot` field (neede
 ## Next Steps
 
 - **[[Configuration]]** — Customize scopes, compliance, severity, and ignore rules
-- **[[Skills Reference]]** — Detailed documentation for all 9 skills
+- **[[Skills Reference]]** — Detailed documentation for all 10 skills
 - **[[Three‐Layer Enforcement Model]]** — Understand how the layers work together
