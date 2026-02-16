@@ -2,6 +2,8 @@
 
 VCP is configured via a `.vcp.json` file in your project root. This file is created by `/vcp-init` and read by all VCP skills and hooks.
 
+Use `/vcp-config` to view and modify your configuration via natural language commands (e.g., `/vcp-config ignore core-architecture`, `/vcp-config enable database scope`). See the [[Skills Reference]] for the full list of supported commands.
+
 ## Schema
 
 The configuration conforms to the JSON schema at:

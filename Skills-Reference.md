@@ -1,6 +1,6 @@
 # Skills Reference
 
-VCP provides **9 skills** — 1 for initialization, 1 for context injection, 2 for code scanning, 2 for auditing, and 3 for test quality.
+VCP provides **10 skills** — 1 for initialization, 1 for configuration management, 1 for context injection, 2 for code scanning, 2 for auditing, and 3 for test quality.
 
 ## /vcp-init
 
@@ -34,6 +34,73 @@ Read, Write, Glob, Grep, Bash, WebFetch, AskUserQuestion
 - Detects frameworks from dependency manifests (`package.json`, `requirements.txt`, `pyproject.toml`, `pom.xml`, `build.gradle`, `Gemfile`, `go.mod`, `Cargo.toml`)
 - The `ignore` array starts empty — add entries later as needed
 - Compliance frameworks are only included if you explicitly confirm them
+
+---
+
+## /vcp-config
+
+**View and modify VCP configuration via natural language.**
+
+### Usage
+
+```
+/vcp-config <natural language command>
+```
+
+### Examples
+
+```
+/vcp-config show me the current config
+/vcp-config ignore core-architecture
+/vcp-config stop ignoring core-architecture
+/vcp-config ignore rule 3 from core-security
+/vcp-config remove the ignore for CWE-798
+/vcp-config enable database scope
+/vcp-config disable web-frontend
+/vcp-config add gdpr compliance
+/vcp-config remove pci-dss compliance
+/vcp-config set severity to high
+/vcp-config exclude "migrations/**"
+/vcp-config stop excluding "dist/**"
+/vcp-config what standards are available
+```
+
+### What It Does
+
+1. Reads `.vcp.json` from the project root
+2. Interprets your natural language command to determine the action
+3. Validates the change (checks standard IDs against the manifest, verifies scope/compliance/severity values)
+4. If the change suppresses security or compliance findings, asks for explicit confirmation
+5. Applies the change and writes the updated config
+
+### Supported Actions
+
+| Action | Description |
+|--------|-------------|
+| **Show config** | Display current configuration (default when no arguments) |
+| **Show standards** | List all available standards from the manifest |
+| **Add/remove ignore** | Manage the `ignore` array (standards, rules, or CWEs) |
+| **Enable/disable scope** | Toggle `web-frontend`, `web-backend`, or `database` |
+| **Add/remove compliance** | Manage `gdpr`, `pci-dss`, or `hipaa` in the compliance array |
+| **Set severity** | Change the minimum severity threshold (`critical`, `high`, `medium`, `low`) |
+| **Add/remove exclude** | Manage glob patterns in the exclude array |
+
+### Security Confirmation
+
+When you add an ignore for security-tagged standards, security rules, CWE patterns, or compliance standards, the skill requires explicit confirmation:
+
+> **This will suppress security/compliance findings.** Suppressed vulnerabilities will not be detected by VCP skills or the security gate. Are you sure?
+
+### Allowed Tools
+
+Read, Write, WebFetch, AskUserQuestion
+
+### Notes
+
+- Requires `.vcp.json` to exist — run `/vcp-init` first
+- Validates standard IDs against the manifest to prevent typos
+- Detects duplicates before adding and missing entries before removing
+- Preserves all existing config fields when modifying
 
 ---
 
