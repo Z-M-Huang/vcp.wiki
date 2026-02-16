@@ -8,6 +8,8 @@ VCP's TypeScript modules live in `plugins/vcp/lib/`. They provide shared logic u
 plugins/vcp/lib/
 ├── vcp-context-core.ts         # Core extraction logic (shared by hooks + CLI entrypoints)
 ├── vcp-context-core.test.ts    # 34 tests
+├── vcp-logger.ts               # Shared diagnostic logging (hooks + lib modules)
+├── vcp-logger.test.ts          # 7 tests
 ├── resolve-config.ts           # CLI entrypoint for scanning skills
 └── generate-context.ts         # CLI entrypoint for /vcp-context skill
 ```
@@ -173,6 +175,56 @@ Skills can't import TypeScript modules directly — they execute via AI instruct
 
 ---
 
+## vcp-logger.ts
+
+Shared diagnostic logging utility used by all hooks and available to lib modules.
+
+### Exported Function
+
+#### `vcpLog(projectRoot: string, entry: LogEntry): Promise<void>`
+
+Appends a timestamped log entry to `.vcp-log` in the project root.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `projectRoot` | `string` | Absolute path to the project root |
+| `entry.source` | `string` | Hook or module name (e.g., `"security-gate"`, `"stop-reminder"`) |
+| `entry.event` | `string` | Hook event (e.g., `"PreToolUse"`, `"SessionStart"`, `"Stop"`) |
+| `entry.decision` | `"allow" \| "block" \| "warn" \| "info" \| "error"` | What the hook decided |
+| `entry.details` | `string?` | Optional — additional context (CWE IDs, char counts, etc.) |
+
+**Behavior:**
+
+- Validates `projectRoot` is non-empty and an absolute path; silently returns if not
+- Appends to `.vcp-log` (creates the file if it doesn't exist)
+- Never throws — logging failures are silently caught to avoid breaking hook execution
+
+**Log format:**
+
+```
+ISO_TIMESTAMP [event] source: decision — details
+```
+
+Example:
+```
+2026-02-16T10:31:05.789Z [PreToolUse] security-gate: block — CWE-798
+```
+
+### Integration
+
+All 4 hooks import `vcpLog` and log at every exit path:
+
+| Hook | Events Logged |
+|------|--------------|
+| `security-context.ts` | `info` with context character count |
+| `security-gate.ts` | `allow` (no findings / empty content), `block` (CWE IDs), `warn` (suppressed CWEs) |
+| `test-quality-warning.ts` | `warn` (issue count + file path), `allow` (no issues) |
+| `stop-reminder.ts` | `info` (reminder shown) |
+
+---
+
 ## Design: Why Hooks and Skills Share a Module
 
 | Aspect | Hooks | Skills |
@@ -188,7 +240,7 @@ Both environments need the same logic (config loading, manifest fetch, standard 
 
 ## Test Coverage
 
-`vcp-context-core.test.ts` contains 34 tests:
+### `vcp-context-core.test.ts` — 34 tests
 
 | Category | Tests | What's Tested |
 |----------|-------|---------------|
@@ -198,3 +250,15 @@ Both environments need the same logic (config loading, manifest fetch, standard 
 | `formatContext` | 6 | Output structure, scope grouping, severity ordering, token budget truncation, core-before-non-core ordering |
 | `flattenV2Manifest` | 6 | Multi-scope flattening, applies/scope field preservation, all entry fields, empty input, integration with resolveApplicableStandards |
 | Integration: security-context.ts | 3 | Hook exit codes, output format, no-config behavior |
+
+### `vcp-logger.test.ts` — 7 tests
+
+| Category | Tests | What's Tested |
+|----------|-------|---------------|
+| File creation | 1 | Creates `.vcp-log` in project root |
+| Append behavior | 1 | Multiple entries appended correctly |
+| Format validation | 1 | ISO timestamp, event, source, decision, details pattern |
+| Error handling | 1 | Nonexistent directory does not throw |
+| Guard: empty root | 1 | Empty `projectRoot` silently no-ops |
+| Guard: relative root | 1 | Relative path silently no-ops |
+| Optional details | 1 | Omits ` — ` separator when details undefined |

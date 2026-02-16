@@ -64,20 +64,24 @@ Reads JSON from stdin with the structure:
 For `Edit`: checks `old_string` and `new_string` fields.
 For `Bash`: checks the `command` field. Bash-specific patterns (CWE-95 shell eval, CWE-116 obfuscation) only apply to Bash tool calls.
 
-### Output (when blocking)
+### Output
 
-Writes to stderr:
+**When blocking (exit 2):** Writes to stderr (fed to Claude as error message):
 
 ```
-🚫 VCP Security Gate: BLOCKED
-   CWE-798 (Hardcoded Secrets): Possible hardcoded password or API key
-   Matched in: file content
-   Action: Use environment variables or a secrets manager instead.
+VCP Security Gate — BLOCKED:
+  CWE-798: Hardcoded secret detected. Use environment variables or a secret manager.
+```
+
+**When suppressing (exit 0):** Outputs JSON to stdout (shown to user via `systemMessage`):
+
+```json
+{"systemMessage":"VCP Security Gate — WARNING: Suppressed 1 finding(s) via .vcp.json ignore (CWE-798)."}
 ```
 
 ### CWE Ignore
 
-Reads `.vcp.json` from `CLAUDE_PROJECT_DIR` (or the `cwd` field from stdin). Filters patterns by CWE entries in the `ignore` array. For example, `"CWE-798"` in the ignore list disables all hardcoded secret patterns.
+Reads `.vcp.json` from `CLAUDE_PROJECT_DIR` (or the `cwd` field from stdin). Filters patterns by CWE entries in the `ignore` array. For example, `"CWE-798"` in the ignore list disables all hardcoded secret patterns. Suppressed findings emit a warning via stdout JSON so the user is aware.
 
 ### Patterns
 
@@ -125,17 +129,15 @@ The hook detects 3 mock-abuse patterns:
 
 ### Output
 
-Writes warnings to stderr (only when issues are found):
+Outputs warnings as JSON to stdout (shown to user via `systemMessage`):
 
-```
-VCP Test Quality Warning — 2 issue(s) in tests/test_payments.py:
-  - Excessive mocking: 7 mock setup calls detected. VCP standard core-testing Rule 4: "Mock external services, not internal logic." Consider reducing mocks to external boundaries only.
-  - Mock-only assertions: 3 mock assertion(s) found but no value assertions. VCP standard core-testing Rule 5: "When you mock, verify the contract — not the call." Add assertions on return values or state changes.
+```json
+{"systemMessage":"VCP Test Quality Warning — 2 issue(s) in tests/test_payments.py:\n  - Excessive mocking: 7 mock setup calls detected. VCP standard core-testing Rule 4: \"Mock external services, not internal logic.\" Consider reducing mocks to external boundaries only.\n  - Mock-only assertions: 3 mock assertion(s) found but no value assertions. VCP standard core-testing Rule 5: \"When you mock, verify the contract — not the call.\" Add assertions on return values or state changes."}
 ```
 
 ### Notes
 
-- PostToolUse hooks cannot block tool calls — this hook always exits 0
+- PostToolUse hooks signal issues via JSON stdout with `systemMessage` — this is how Claude Code surfaces hook output to the user
 - Warnings are informational; the user can choose to address them or not
 - The hook runs quickly (regex-based, no I/O beyond stdin)
 
@@ -155,11 +157,36 @@ VCP Test Quality Warning — 2 issue(s) in tests/test_payments.py:
 
 ### Output
 
-Writes to stderr:
+Outputs JSON to stdout (shown to user via `systemMessage`):
+
+```json
+{"systemMessage":"Reminder: Run /vcp-audit, /vcp-review-tests, or /vcp-pre-commit-review before committing."}
+```
+
+---
+
+## Diagnostic Log
+
+All hooks write diagnostic entries to `.vcp-log` in the project root. This log records what each hook checked and decided, useful for verifying hooks are running and diagnosing issues.
+
+### Log Format
 
 ```
-Reminder: Run /vcp-audit, /vcp-review-tests, or /vcp-pre-commit-review before committing.
+2026-02-16T10:30:45.123Z [SessionStart] security-context: info — Generated context (1234 chars)
+2026-02-16T10:31:02.456Z [PreToolUse] security-gate: allow — No findings
+2026-02-16T10:31:05.789Z [PreToolUse] security-gate: block — CWE-798
+2026-02-16T10:31:10.012Z [PreToolUse] security-gate: warn — Suppressed 1 finding(s) (CWE-798)
+2026-02-16T10:32:00.345Z [PostToolUse] test-quality-warning: warn — 2 issue(s) in /src/foo.test.ts
+2026-02-16T10:35:00.890Z [Stop] stop-reminder: info — Reminder shown
 ```
+
+Each line: `ISO_TIMESTAMP [event] source: decision — details`
+
+### Notes
+
+- `.vcp-log` should be added to `.gitignore` (VCP's own `.gitignore` already includes it)
+- Logging is best-effort — if the project root is unavailable or not an absolute path, logging is silently skipped
+- The logger is shared by hooks and lib modules via `vcp-logger.ts`
 
 ---
 

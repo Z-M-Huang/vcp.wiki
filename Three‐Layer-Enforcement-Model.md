@@ -98,8 +98,9 @@ The `security-gate.ts` hook runs on every `Write`, `Edit`, and `Bash` tool call 
 1. Reads tool input JSON from stdin
 2. Extracts the content being written or the command being executed
 3. Checks against 14 regex patterns across 6 CWEs
-4. If any pattern matches: exits with code 2 (block) and prints the finding to stderr
-5. If no match: exits with code 0 (allow)
+4. If any pattern matches: exits with code 2 (block) and prints the finding to stderr (fed to Claude as error message)
+5. If patterns are suppressed via CWE ignore: exits 0 and outputs a JSON warning to stdout (shown to user via `systemMessage`)
+6. If no match: exits with code 0 (allow)
 
 ### What It Blocks
 
