@@ -299,6 +299,8 @@ Read, Glob, Grep, Bash, WebFetch
 
 **Comprehensive codebase audit against all applicable VCP standards.**
 
+Uses team mode to parallelize scanning across domains, then validates each finding to eliminate false positives before reporting.
+
 ### Usage
 
 ```
@@ -307,16 +309,51 @@ Read, Glob, Grep, Bash, WebFetch
 /vcp-audit quick
 ```
 
-### Modes
+### How It Works
 
-#### Full Audit (`/vcp-audit` or `/vcp-audit [path]`)
+#### Full Audit & Compliance Audit (Team Mode)
 
 1. Resolves config via `resolve-config.ts`
-2. Fetches ALL applicable standards (no tag filter)
-3. Scans the target path (or project root) scope-by-scope: core, then scope-specific, then compliance
-4. Reports per-standard pass/fail summary table and detailed findings by standard then severity
+2. Fetches ALL applicable standards
+3. Creates a `vcp-audit` team and partitions standards into scanning domains:
+   - `backend` — core-security, web-backend-security, web-backend-structure, web-backend-data-access
+   - `frontend` — web-frontend-security, web-frontend-structure, web-frontend-performance
+   - `architecture` — core-architecture, core-code-quality, core-error-handling, core-testing, core-root-cause-analysis
+   - `database` — database-encryption, database-schema-security, core-dependency-management
+   - `compliance` — compliance-gdpr, compliance-pci-dss, compliance-hipaa (whichever are applicable)
+4. Spawns scanner agents (Explore type) in parallel, each scanning their domain
+5. Collects findings from all agents
+6. **Validates each finding** (see Validation below)
+7. Reports only confirmed and likely findings
 
-**Output Format:**
+#### Release Readiness (`/vcp-audit quick`)
+
+Quick mode scans directly without team mode for speed:
+1. Resolves config, fetches standards
+2. Checks critical and high severity rules (skips medium)
+3. No validation pass — reports raw findings
+4. Produces a READY/NOT READY verdict
+
+### Validation
+
+After collecting raw findings from scanner agents, the orchestrator validates each one to eliminate false positives. For each finding, these checks run in order:
+
+1. **Verify evidence** — Re-read the flagged file. Does the code match what was reported?
+2. **Trace data flow** — For injection/redirect/XSS findings: is the input actually user-controlled, or internally constructed?
+3. **Verify rule scope** — Does the flagged code match what the rule actually targets? (e.g., a rule about auth tokens in localStorage doesn't apply to user content)
+4. **Check mitigating factors** — Are there lockfiles, proxy-level security headers, framework defaults, or deployment models that address the concern?
+5. **Check technology context** — Does the tech stack already handle this? (e.g., PostgreSQL 11+ nullable column additions are non-locking)
+
+Each finding gets a verdict:
+- **CONFIRMED** — Verified, no mitigating factors
+- **LIKELY** — Plausible but ambiguous context. Included in report, flagged for manual review (marked with ⚠)
+- **FALSE-POSITIVE** — Removed from report
+
+Severity can also be adjusted downward when mitigating factors partially address the concern.
+
+### Output Format
+
+**Full mode:**
 
 ```
 ### VCP Audit
@@ -324,6 +361,7 @@ Read, Glob, Grep, Bash, WebFetch
 **Scopes:** core, web-backend
 **Standards loaded:** 8 standards, 72 rules checked
 **Target:** src/
+**Validation:** 24 findings scanned → 15 confirmed, 4 likely, 5 false positives removed
 
 #### Standards Summary
 
@@ -337,44 +375,16 @@ Read, Glob, Grep, Bash, WebFetch
 
 Status: **FAIL** = critical findings, **WARN** = high findings but no critical, **PASS** = no findings at or above threshold.
 
-#### Compliance Audit (`/vcp-audit compliance [framework]`)
+LIKELY findings are marked with ⚠ and include a **Note** explaining what the user should verify.
 
-1. Resolves config via `resolve-config.ts`
-2. Maps framework argument to standard id (`gdpr` → `compliance-gdpr`, `pci-dss` → `compliance-pci-dss`, `hipaa` → `compliance-hipaa`)
-3. Fetches the compliance standard plus all security-tagged standards for cross-reference
-4. Checks compliance rules with regulation citations
-
-**Output Format:**
-
-```
-### VCP Compliance Audit — GDPR
-
-**Standards loaded:** compliance-gdpr + 3 security standards
-
-| Rule | Status | Regulation Ref | Finding |
-|------|--------|----------------|---------|
-| Rule 1 | FAIL | GDPR Art. 5(1)(f) | PII stored without encryption |
-| Rule 2 | PASS | GDPR Art. 17 | Data deletion endpoint exists |
-
-**Summary:** 1 FAIL, 0 WARN, 1 PASS out of 2 rules.
-```
-
-If the specified compliance framework is not configured, the skill asks the user to run `/vcp-init` to add it.
-
-#### Release Readiness (`/vcp-audit quick`)
-
-1. Resolves config via `resolve-config.ts`
-2. Fetches ALL applicable standards
-3. Checks only critical-severity rules (skips medium for speed)
-4. Produces a READY/NOT READY verdict
-
-**Output Format:**
+**Quick mode:**
 
 ```
 ### VCP Release Readiness
 
 **Standards loaded:** 8 standards
-**Rules checked:** 24 critical rules (non-critical skipped)
+**Rules checked:** 24 critical/high rules (medium skipped)
+**Note:** Quick mode does not validate findings. Run `/vcp-audit` for validated results.
 
 | Standard | Verdict | Blocking Issues |
 |----------|---------|-----------------|
@@ -390,11 +400,11 @@ Verdict: **FAIL** = critical findings, **WARN** = high findings, **PASS** = none
 
 - **Full mode:** All standards from `applicableStandards`
 - **Compliance mode:** Mapped compliance standard + all security-tagged standards
-- **Quick mode:** All standards (critical rules only)
+- **Quick mode:** All standards (critical and high rules, medium skipped)
 
 ### Allowed Tools
 
-Read, Glob, Grep, Bash, WebFetch
+Read, Glob, Grep, Bash, WebFetch, Task, TeamCreate, TaskCreate, TaskUpdate, TaskList, SendMessage, TeamDelete
 
 ---
 
