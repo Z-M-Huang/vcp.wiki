@@ -17,7 +17,7 @@ VCP registers **4 hooks** via `plugins/vcp/hooks/hooks.json`. All hooks are Type
 ### Behavior
 
 1. Reads `CLAUDE_PROJECT_DIR` environment variable (falls back to `cwd()`)
-2. Calls `generateContext(projectRoot)` from `vcp-context-core.ts`
+2. Calls `generateContext(projectRoot)` from `vcp-context-core.ts`, which loads global config (`~/.vcp/config.json`) to resolve the standards URL and applies global defaults
 3. Outputs formatted VCP rule summaries to stdout
 4. On any error (network failure, missing config), outputs a fallback message
 
@@ -26,7 +26,13 @@ VCP registers **4 hooks** via `plugins/vcp/hooks/hooks.json`. All hooks are Type
 If the manifest cannot be fetched or any error occurs:
 
 ```
-VCP active. Run /vcp-audit, /vcp-pre-commit-review before committing.
+VCP active but not fully initialized. Run /vcp-init to configure, then /vcp-audit before committing.
+```
+
+If no global config exists, outputs:
+
+```
+VCP active but not initialized. Run /vcp-init to configure.
 ```
 
 ### Known Issues
@@ -81,7 +87,9 @@ VCP Security Gate — BLOCKED:
 
 ### CWE Ignore
 
-Reads `.vcp.json` from `CLAUDE_PROJECT_DIR` (or the `cwd` field from stdin). Filters patterns by CWE entries in the `ignore` array. For example, `"CWE-798"` in the ignore list disables all hardcoded secret patterns. Suppressed findings emit a warning via stdout JSON so the user is aware.
+Reads both `~/.vcp/config.json` (global) and `.vcp.json` (project) from `CLAUDE_PROJECT_DIR`. Merges ignore arrays from both configs (union). Filters patterns by CWE entries in the merged ignore list. For example, `"CWE-798"` in either config's ignore list disables all hardcoded secret patterns. Suppressed findings emit a warning via stdout JSON so the user is aware.
+
+The hook gracefully handles missing global config — if `~/.vcp/config.json` doesn't exist, only project ignores are used.
 
 ### Patterns
 
@@ -167,7 +175,9 @@ Outputs JSON to stdout (shown to user via `systemMessage`):
 
 ## Diagnostic Log
 
-All hooks write diagnostic entries to `.vcp-log` in the project root. This log records what each hook checked and decided, useful for verifying hooks are running and diagnosing issues.
+When `debug` is enabled in the global config (`~/.vcp/config.json`), all hooks write diagnostic entries to `.vcp-log` in the project root. This log records what each hook checked and decided, useful for verifying hooks are running and diagnosing issues. By default, `debug` is `false` and no log file is generated.
+
+To enable: `/vcp-config global set debug true` or set `"debug": true` in `~/.vcp/config.json`.
 
 ### Log Format
 

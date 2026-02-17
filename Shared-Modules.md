@@ -6,13 +6,45 @@ VCP's TypeScript modules live in `plugins/vcp/lib/`. They provide shared logic u
 
 ```
 plugins/vcp/lib/
-├── vcp-context-core.ts         # Core extraction logic (shared by hooks + CLI entrypoints)
-├── vcp-context-core.test.ts    # 34 tests
-├── vcp-logger.ts               # Shared diagnostic logging (hooks + lib modules)
-├── vcp-logger.test.ts          # 7 tests
-├── resolve-config.ts           # CLI entrypoint for scanning skills
-└── generate-context.ts         # CLI entrypoint for /vcp-context skill
+├── global-config.ts               # Global config (~/.vcp/config.json) load/save/resolve
+├── global-config.test.ts          # 42 tests
+├── vcp-context-core.ts            # Core extraction logic (shared by hooks + CLI entrypoints)
+├── vcp-context-core.test.ts       # 34 tests
+├── vcp-logger.ts                  # Shared diagnostic logging (hooks + lib modules)
+├── vcp-logger.test.ts             # 7 tests
+├── resolve-config.ts              # CLI entrypoint for scanning skills
+└── generate-context.ts            # CLI entrypoint for /vcp-context skill
 ```
+
+## global-config.ts
+
+The module for loading, saving, and resolving global VCP configuration (`~/.vcp/config.json`).
+
+### Exported Types
+
+| Type | Description |
+|------|-------------|
+| `VcpGlobalConfig` | Parsed `~/.vcp/config.json`: `standards_url`, `pluginRoot`, `debug?`, `defaults?` |
+
+### Exported Constants
+
+| Constant | Value |
+|----------|-------|
+| `DEFAULT_MANIFEST_URL` | `"https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json"` |
+
+### Exported Functions
+
+- `globalConfigPath(): string` — Returns `path.join(os.homedir(), ".vcp", "config.json")`
+- `loadGlobalConfig(): Promise<VcpGlobalConfig | null>` — Reads `~/.vcp/config.json`. Returns parsed config or `null` on any error. Never throws.
+- `saveGlobalConfig(config: VcpGlobalConfig): Promise<void>` — Writes config. Creates `~/.vcp/` directory if needed.
+- `ensureGlobalConfig(projectConfig): Promise<VcpGlobalConfig | null>` — Returns existing global config, or auto-creates one from project config's `pluginRoot` + `DEFAULT_MANIFEST_URL`. Returns `null` if no config exists and project config lacks `pluginRoot`, or if the write fails. **Security:** Always uses `DEFAULT_MANIFEST_URL` — never promotes project config's `standards_url` to global config (project config is untrusted). Only used in the skills path (`resolve-config.ts`), never in hooks.
+- `validateStandardsUrl(url): string | null` — Validates a URL is safe to fetch. Rejects non-HTTPS, localhost, private/link-local IPs, IPv6 ULA, IPv4-mapped IPv6 loopback/private, trailing-dot localhost, and cloud metadata endpoints. Returns `null` if valid, error message string if not.
+- `resolveStandardsUrl(globalConfig, projectConfig): string | null` — Resolution: project → global → null. Validates the resolved URL via `validateStandardsUrl()`.
+- `resolvePluginRoot(globalConfig, projectConfig): string | null` — Resolution: project → global → null
+- `mergeIgnoreArrays(globalIgnore, projectIgnore): string[]` — Deduplicated union of both arrays
+- `applyGlobalDefaults(globalConfig, projectConfig): VcpConfig` — Applies global defaults. severity: project wins. scopes/compliance: project wins. ignore: union.
+
+---
 
 ## vcp-context-core.ts
 
@@ -24,8 +56,8 @@ The central module that all context generation and config resolution flows throu
 |------|-------------|
 | `VcpConfig` | Parsed `.vcp.json` with fields: `version`, `scopes`, `compliance`, `ignore?`, `frameworks?`, `exclude?`, `severity?`, `pluginRoot?` |
 | `ParsedIgnores` | Categorized ignore entries: `{ standards: Set, rules: Set, cwes: Set }` |
-| `StandardEntry` | Single entry from manifest: `{ id, path, scope, severity, tags, applies }` |
-| `Manifest` | Parsed manifest.json: `{ standards_base_url, standards: StandardEntry[] }` |
+| `StandardEntry` | Single entry from manifest: `{ id, url, scope, severity, tags, applies }` |
+| `Manifest` | Parsed manifest.json: `{ version, repository, scopes, standards: StandardEntry[] }` |
 | `ScopedRules` | Map of scope to array of `{ standardId, severity, rules: Array<{number, title}> }` |
 
 ### Exported Functions
@@ -41,9 +73,9 @@ Categorizes ignore entries into three sets:
 - **Rules:** Entries containing `/rule-` (e.g., `"core-security/rule-3"`)
 - **CWEs:** Entries matching `CWE-\d+` (e.g., `"CWE-798"`)
 
-#### `fetchManifest(): Promise<Manifest>`
+#### `fetchManifest(url: string): Promise<Manifest>`
 
-Fetches `standards/manifest.json` from the hardcoded GitHub raw URL. Detects manifest version: v1 manifests are returned as-is, v2 manifests trigger parallel fetching of all scope manifest files which are flattened into the same `Manifest` shape. Throws on any fetch failure (including individual scope manifests). No caching.
+Fetches `standards/manifest.json` from the provided URL. Detects manifest version: v1 manifests construct full URLs from `standards_base_url` + `path` for backward compatibility; v2 manifests use full HTTPS URLs directly. Each scope manifest URL is validated via `validateStandardsUrl()` before fetching — unsafe URLs cause the fetch to throw. Throws on any fetch failure (including individual scope manifests). No caching.
 
 #### `resolveApplicableStandards(manifest, config): StandardEntry[]`
 
@@ -56,9 +88,9 @@ Then removes any standard whose `id` appears in the parsed ignore list's `standa
 
 Without config: returns only core standards (applies === "always").
 
-#### `fetchStandards(entries, baseUrl): Promise<Map<string, string>>`
+#### `fetchStandards(entries): Promise<Map<string, string>>`
 
-Fetches each standard's markdown content from `{baseUrl}{entry.path}` in parallel via `Promise.all`. Returns a map of standard ID to markdown content.
+Fetches each standard's markdown content from `entry.url` in parallel via `Promise.all`. Each URL is validated via `validateStandardsUrl()` before fetching — unsafe URLs are skipped. Emits a `console.warn` to stderr listing any dropped standards (with reasons). Returns a map of standard ID to markdown content.
 
 #### `extractRuleSummaries(standards, entries, config?): ScopedRules`
 
@@ -86,12 +118,15 @@ Formats the extracted rules as a markdown block:
 #### `generateContext(projectRoot: string): Promise<string>`
 
 Orchestrator function — the single entry point for hook wrappers:
-1. `loadConfig()` → config or null
-2. `fetchManifest()`
-3. `resolveApplicableStandards()`
-4. `fetchStandards()`
-5. `extractRuleSummaries()`
-6. `formatContext()`
+1. `loadGlobalConfig()` → global config or null
+2. `loadConfig()` → project config or null
+3. `applyGlobalDefaults()` if global config exists
+4. `resolveStandardsUrl()` to determine manifest URL
+5. `fetchManifest(url)`
+6. `resolveApplicableStandards()`
+7. `fetchStandards()`
+8. `extractRuleSummaries()`
+9. `formatContext()`
 
 Wrapped in try/catch — returns `FALLBACK_MESSAGE` on any error.
 
@@ -99,8 +134,7 @@ Wrapped in try/catch — returns `FALLBACK_MESSAGE` on any error.
 
 | Constant | Value |
 |----------|-------|
-| `FALLBACK_MESSAGE` | `"VCP active. Run /vcp-audit, /vcp-pre-commit-review before committing."` |
-| `MANIFEST_URL` | `"https://raw.githubusercontent.com/.../standards/manifest.json"` |
+| `FALLBACK_MESSAGE` | `"VCP active but not fully initialized. Run /vcp-init to configure, then /vcp-audit before committing."` |
 | `SEVERITY_ORDER` | `{ critical: 0, high: 1, medium: 2, low: 3 }` |
 
 ---
@@ -117,10 +151,13 @@ bun resolve-config.ts [project-root]
 
 ### Process
 
-1. Reads `.vcp.json` from the project root
-2. Fetches the standards manifest
-3. Resolves applicable standards (with ignore filtering)
-4. Outputs JSON to stdout
+1. Reads `~/.vcp/config.json` (global config)
+2. If global config is missing, auto-creates it via `ensureGlobalConfig()` (uses `DEFAULT_MANIFEST_URL` + project's `pluginRoot`)
+3. Reads `.vcp.json` from the project root
+4. Merges ignore arrays from both configs
+5. Fetches the standards manifest
+6. Resolves applicable standards (with ignore filtering)
+7. Outputs JSON to stdout
 
 ### Exit Codes
 
@@ -133,11 +170,11 @@ bun resolve-config.ts [project-root]
 
 ```json
 {
-  "standardsBaseUrl": "https://raw.githubusercontent.com/.../standards/",
+  "standardsUrl": "https://raw.githubusercontent.com/.../standards/manifest.json",
   "applicableStandards": [
     {
       "id": "core-security",
-      "path": "core-security.md",
+      "url": "https://raw.githubusercontent.com/.../standards/core-security.md",
       "scope": "core",
       "severity": "critical",
       "tags": ["security", "owasp", "cwe"]
@@ -181,9 +218,9 @@ Shared diagnostic logging utility used by all hooks and available to lib modules
 
 ### Exported Function
 
-#### `vcpLog(projectRoot: string, entry: LogEntry): Promise<void>`
+#### `vcpLog(projectRoot: string, entry: LogEntry, debug?: boolean): Promise<void>`
 
-Appends a timestamped log entry to `.vcp-log` in the project root.
+Appends a timestamped log entry to `.vcp-log` in the project root. Only writes when `debug` is `true` — otherwise returns immediately (no-op).
 
 **Parameters:**
 
@@ -194,9 +231,11 @@ Appends a timestamped log entry to `.vcp-log` in the project root.
 | `entry.event` | `string` | Hook event (e.g., `"PreToolUse"`, `"SessionStart"`, `"Stop"`) |
 | `entry.decision` | `"allow" \| "block" \| "warn" \| "info" \| "error"` | What the hook decided |
 | `entry.details` | `string?` | Optional — additional context (CWE IDs, char counts, etc.) |
+| `debug` | `boolean` | Whether to write the log entry. Defaults to `false`. Hooks read this from `globalConfig?.debug ?? false`. |
 
 **Behavior:**
 
+- If `debug` is `false` (or omitted), returns immediately — no file I/O
 - Validates `projectRoot` is non-empty and an absolute path; silently returns if not
 - Appends to `.vcp-log` (creates the file if it doesn't exist)
 - Never throws — logging failures are silently caught to avoid breaking hook execution
@@ -214,7 +253,7 @@ Example:
 
 ### Integration
 
-All 4 hooks import `vcpLog` and log at every exit path:
+All 4 hooks import `vcpLog` and `loadGlobalConfig`, read the `debug` flag from global config, and pass it to every `vcpLog` call. Logging only occurs when the user has set `debug: true` in `~/.vcp/config.json`:
 
 | Hook | Events Logged |
 |------|--------------|
@@ -251,14 +290,30 @@ Both environments need the same logic (config loading, manifest fetch, standard 
 | `flattenV2Manifest` | 6 | Multi-scope flattening, applies/scope field preservation, all entry fields, empty input, integration with resolveApplicableStandards |
 | Integration: security-context.ts | 3 | Hook exit codes, output format, no-config behavior |
 
-### `vcp-logger.test.ts` — 7 tests
+### `vcp-logger.test.ts` — 9 tests
 
 | Category | Tests | What's Tested |
 |----------|-------|---------------|
-| File creation | 1 | Creates `.vcp-log` in project root |
-| Append behavior | 1 | Multiple entries appended correctly |
+| File creation | 1 | Creates `.vcp-log` in project root (debug=true) |
+| Append behavior | 1 | Multiple entries appended correctly (debug=true) |
 | Format validation | 1 | ISO timestamp, event, source, decision, details pattern |
 | Error handling | 1 | Nonexistent directory does not throw |
 | Guard: empty root | 1 | Empty `projectRoot` silently no-ops |
 | Guard: relative root | 1 | Relative path silently no-ops |
 | Optional details | 1 | Omits ` — ` separator when details undefined |
+| Debug: false | 1 | No `.vcp-log` file created when debug=false |
+| Debug: default | 1 | No `.vcp-log` file created when debug omitted (defaults to false) |
+
+### `global-config.test.ts` — 42 tests
+
+| Category | Tests | What's Tested |
+|----------|-------|---------------|
+| `globalConfigPath` | 2 | Path ends in `.vcp/config.json`, starts with homedir |
+| `loadGlobalConfig` | 1 | Never throws (returns null or config) |
+| `validateStandardsUrl` | 16 | HTTPS enforcement, localhost, private IPs, link-local, cloud metadata, IPv6 ULA, IPv4-mapped IPv6, trailing-dot localhost, enterprise URLs |
+| `resolveStandardsUrl` | 7 | Project wins, global fallback, null when both null, invalid URL rejection, edge cases |
+| `resolvePluginRoot` | 3 | Project wins, global fallback, null when both null |
+| `mergeIgnoreArrays` | 3 | Union, deduplication, empty arrays |
+| `applyGlobalDefaults` | 7 | Severity override, ignore merge, scopes no-merge, compliance no-merge, null global, no mutation |
+| `ensureGlobalConfig` | 3 | Returns existing config, null without pluginRoot, always uses DEFAULT_MANIFEST_URL (never promotes project URL) |
+| `DEFAULT_MANIFEST_URL` | 1 | URL format validation |

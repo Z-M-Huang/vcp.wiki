@@ -4,6 +4,107 @@ VCP is configured via a `.vcp.json` file in your project root. This file is crea
 
 Use `/vcp-config` to view and modify your configuration via natural language commands (e.g., `/vcp-config ignore core-architecture`, `/vcp-config enable database scope`). See the [[Skills Reference]] for the full list of supported commands.
 
+## Global Configuration
+
+VCP supports a global configuration file at `~/.vcp/config.json` that provides machine-wide constants and defaults. This file is created by `/vcp-init` the first time you run it.
+
+### Location
+
+```
+~/.vcp/config.json
+```
+
+### Schema
+
+```
+https://raw.githubusercontent.com/Z-M-Huang/vcp/main/schemas/vcp-global.schema.json
+```
+
+### Fields
+
+#### `standards_url` (required)
+
+URL to the VCP standards manifest. Points to the root `manifest.json` file.
+
+```json
+"standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json"
+```
+
+#### `pluginRoot` (required)
+
+Absolute path to the VCP plugin installation directory.
+
+```json
+"pluginRoot": "/home/user/.claude/plugins/vcp"
+```
+
+#### `debug` (optional)
+
+Enable diagnostic logging to `.vcp-log` in the project root. When `true`, all hooks write timestamped log entries recording what they checked and decided. When `false` (the default), no log file is generated.
+
+```json
+"debug": false
+```
+
+Use `/vcp-config global set debug true` to enable, or edit `~/.vcp/config.json` directly.
+
+#### `defaults` (optional)
+
+Machine-wide defaults. At runtime, only `severity` and `ignore` are applied — `severity` is used when a project omits it, and `ignore` entries are merged (union) with the project's list. The `scopes` and `compliance` defaults are only used as starting points when `/vcp-init` creates a new project config — they are not applied at runtime because both are required fields in `.vcp.json`.
+
+```json
+"defaults": {
+  "severity": "medium",
+  "scopes": {
+    "web-frontend": false,
+    "web-backend": false,
+    "database": false
+  },
+  "compliance": [],
+  "ignore": []
+}
+```
+
+### Full Example
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/schemas/vcp-global.schema.json",
+  "standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json",
+  "pluginRoot": "/home/user/.claude/plugins/vcp",
+  "debug": false,
+  "defaults": {
+    "severity": "high",
+    "scopes": {
+      "web-frontend": true,
+      "web-backend": true,
+      "database": false,
+      "mobile": false,
+      "desktop": false,
+      "cli": false,
+      "devops": false
+    },
+    "compliance": ["gdpr"],
+    "ignore": ["CWE-117"]
+  }
+}
+```
+
+## Config Resolution
+
+VCP resolves configuration from two sources: the global config (`~/.vcp/config.json`) provides machine constants and defaults, while the project config (`.vcp.json`) provides per-project overrides.
+
+| Field | Resolution Order | Notes |
+|-------|-----------------|-------|
+| `standards_url` | Project → Global → Not available | Project config can override the global standards URL |
+| `pluginRoot` | Project → Global → Not available | Project config takes precedence (set by `/vcp-init`) |
+| `severity` | Project → Global default → `"medium"` | Falls back to hardcoded `"medium"` if neither config specifies |
+| `scopes` | Project wins entirely | No merge — project config replaces global defaults completely |
+| `compliance` | Project wins entirely | No merge — project config replaces global defaults completely |
+| `ignore` | **Union** of global default + project | Only field that merges — combines both lists |
+
+**Important:** The `ignore` field is the only field that merges. If the global config has `["CWE-117"]` and the project config has `["core-architecture"]`, the final ignore list is `["CWE-117", "core-architecture"]`.
+
 ## Schema
 
 The configuration conforms to the JSON schema at:
@@ -20,6 +121,16 @@ Always `"1.0"`.
 ```json
 "version": "1.0"
 ```
+
+### `standards_url` (optional)
+
+URL to the VCP standards manifest. Overrides the global config's `standards_url` if specified.
+
+```json
+"standards_url": "https://raw.githubusercontent.com/your-fork/vcp/custom-branch/standards/manifest.json"
+```
+
+**Rarely needed.** Most projects should rely on the global config's `standards_url` instead of setting this per-project. Only override this if you need to pin a specific project to a custom standards fork or branch.
 
 ### `scopes` (required)
 
@@ -164,7 +275,9 @@ This path is validated by all skills before use:
 
 ## How Ignore Filtering Works
 
-Ignore entries are processed at two levels:
+Before processing, ignore entries from the global config's `defaults.ignore` and the project's `.vcp.json` `ignore` field are merged (union) to create the final ignore list.
+
+Ignore entries are then processed at three levels:
 
 1. **Standard-level filtering** (in `resolve-config.ts`) — Entire standards matching an ignore entry are removed from the applicable standards list before skills fetch them. This means the standard's rules are never even loaded.
 

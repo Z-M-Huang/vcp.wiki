@@ -28,9 +28,11 @@ Session Start                    During Coding                    Before Commit
 
 At session start, the `security-context.ts` hook:
 
-1. Reads `.vcp.json` from the project root (falls back to core rules if not found)
-2. Fetches the standards manifest from GitHub
-3. Resolves which standards apply based on configured scopes and compliance
+1. Loads global config (`~/.vcp/config.json`) and project config (`.vcp.json`)
+2. Resolves the standards URL (project override → global config → not available)
+3. Fetches the standards manifest from the resolved URL
+4. Applies global defaults (severity, ignore merge) to the project config
+5. Resolves which standards apply based on configured scopes and compliance
 4. Extracts rule summaries (the bold imperative titles from each standard)
 5. Formats them as a compact, scope-grouped context block
 6. Outputs to stdout for injection into the AI's context
@@ -117,7 +119,7 @@ See [[Security Gate Patterns]] for the full pattern reference.
 
 ### CWE Ignore
 
-The security gate reads `.vcp.json` and respects CWE-level ignore entries. If `"CWE-798"` is in the ignore list, hardcoded secret patterns are not blocked.
+The security gate reads both `~/.vcp/config.json` (global) and `.vcp.json` (project), merging their ignore arrays. CWE-level entries from either config suppress the corresponding pattern. For example, if `"CWE-798"` is in the global `defaults.ignore` or the project `ignore` list, hardcoded secret patterns are not blocked.
 
 ## How the Layers Complement Each Other
 

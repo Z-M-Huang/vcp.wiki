@@ -173,13 +173,13 @@ After creating a standard, add it to the appropriate scope manifest in `standard
 {
   "scope": "core",
   "standards": [
-    { "id": "core-security", "path": "core-security.md", "severity": "critical", "tags": ["security", "owasp", "cwe"] },
-    { "id": "core-new-standard", "path": "core-new-standard.md", "severity": "high", "tags": ["topic"] }
+    { "id": "core-security", "url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/core-security.md", "severity": "critical", "tags": ["security", "owasp", "cwe"] },
+    { "id": "core-new-standard", "url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/core-new-standard.md", "severity": "high", "tags": ["topic"] }
   ]
 }
 ```
 
-The root `standards/manifest.json` (v2) maps scope names to scope manifest files and their `applies` conditions. You only need to edit the root manifest when adding a new scope.
+All standard URLs must be full HTTPS URLs — see [`schemas/vcp-scope-manifest.schema.json`](https://github.com/Z-M-Huang/vcp/blob/main/schemas/vcp-scope-manifest.schema.json) for the schema. The root `standards/manifest.json` (v2) maps scope names to scope manifest files (also full HTTPS URLs) and their `applies` conditions. You only need to edit the root manifest when adding a new scope.
 
 ### `applies` Field (in root manifest)
 

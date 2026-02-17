@@ -8,7 +8,7 @@ VCP includes 30 standards organized into 9 scopes. All standards are fetched at 
 2. The v2 manifest's `scopes` object maps scope names to per-scope manifest files in `standards/scopes/`
 3. Each scope manifest is fetched and its standards are flattened into a unified list
 4. Standards are filtered based on the project's `.vcp.json` scopes and compliance settings
-5. Each applicable standard is fetched individually from `{standards_base_url}{path}`
+5. Each applicable standard is fetched individually using its full HTTPS URL (validated before fetch)
 6. The `## Rules` section is extracted from each standard
 
 ## Standards by Scope

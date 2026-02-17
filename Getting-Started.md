@@ -32,8 +32,9 @@ Run the initialization skill in your project directory:
 
 This will:
 
-1. **Scan your project** — Detect frameworks, languages, and tools from dependency manifests (`package.json`, `requirements.txt`, `pyproject.toml`, etc.)
-2. **Determine scopes** — Identify which VCP scopes apply:
+1. **Create global config** (first time only) — Creates `~/.vcp/config.json` with the standards URL and plugin path. Asks if you want to use the default VCP public standards or a custom repository URL.
+2. **Scan your project** — Detect frameworks, languages, and tools from dependency manifests (`package.json`, `requirements.txt`, `pyproject.toml`, etc.)
+3. **Determine scopes** — Identify which VCP scopes apply:
    - `web-frontend` — Client-side web code
    - `web-backend` — Server-side web code
    - `database` — Database interactions
@@ -41,9 +42,21 @@ This will:
    - `desktop` — Desktop apps (Electron, Tauri)
    - `cli` — Command-line tools
    - `devops` — Containers, CI/CD, IaC, Kubernetes
-3. **Ask for confirmation** — Present the proposed configuration and let you adjust scopes, frameworks, compliance, exclude patterns, and severity threshold
-4. **Discover plugin path** — Locate the VCP plugin installation directory
-5. **Write `.vcp.json`** — Save the configuration to your project root
+4. **Ask for confirmation** — Present the proposed configuration and let you adjust scopes, frameworks, compliance, exclude patterns, and severity threshold. Shows the standards URL from global config.
+5. **Discover plugin path** — Locate the VCP plugin installation directory
+6. **Write `.vcp.json`** — Save the configuration to your project root
+
+### Example `~/.vcp/config.json`
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/schemas/vcp-global.schema.json",
+  "standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json",
+  "pluginRoot": "/home/user/.claude/plugins/vcp",
+  "debug": false,
+  "defaults": {}
+}
+```
 
 ### Example `.vcp.json`
 
@@ -68,6 +81,8 @@ This will:
   "pluginRoot": "/home/user/.claude/plugins/vcp"
 }
 ```
+
+**Note:** When initializing a second project, `/vcp-init` detects the existing global config and reuses the standards URL and plugin path — only asking about project-specific settings.
 
 See [[Configuration]] for full schema documentation.
 
@@ -119,7 +134,7 @@ If you're in a long session and want to refresh the AI's awareness of VCP rules 
 
 ## Updating an Existing Config
 
-If you already have a `.vcp.json` but it's missing the `pluginRoot` field (needed for the shared TypeScript modules), run `/vcp-init` again. It will detect the missing field and patch it in without changing your other settings.
+If you already have a `.vcp.json` but it's missing the `pluginRoot` field (needed for the shared TypeScript modules), run `/vcp-init` again. It will detect the missing field and patch it in without changing your other settings. Running `/vcp-init` also creates the global config (`~/.vcp/config.json`) if missing.
 
 ## Next Steps
 

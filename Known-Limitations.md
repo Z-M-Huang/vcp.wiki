@@ -32,9 +32,9 @@ Prisma's `$queryRaw` with tagged template literals is parameterized and safe. On
 
 ### Fetched from mutable main branch
 
-Skills fetch standards from `https://raw.githubusercontent.com/.../main/...`, which is mutable. A force-push or repository compromise could change what all users receive.
+By default, skills fetch standards from `https://raw.githubusercontent.com/.../main/...`, which is mutable. A force-push or repository compromise could change what all users receive.
 
-**Mitigation:** At v1.0, standards will be pinned to tagged releases.
+**Mitigation:** At v1.0, standards will be pinned to tagged releases. Organizations using custom rule repositories (`~/.vcp/config.json` → `standards_url`) can point to tagged releases or internal mirrors for stability.
 
 **Current risk:** Low — the repository is maintained by the VCP author, and force-pushes to main are not part of the workflow.
 

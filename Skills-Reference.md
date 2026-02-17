@@ -14,15 +14,16 @@ VCP provides **10 skills** — 1 for initialization, 1 for configuration managem
 
 ### What It Does
 
-1. Checks for an existing `.vcp.json`:
-   - **Has `pluginRoot`** — Asks if you want to reconfigure or keep it
-   - **Missing `pluginRoot`** — Patches it in without changing other fields
-   - **No config** — Runs full initialization
+1. Checks for existing configs (`~/.vcp/config.json` and `.vcp.json`):
+   - **Both exist with `pluginRoot`** — Asks if you want to reconfigure or keep them
+   - **Global exists, no project** — Skips to project setup, reuses global values
+   - **No global config** — Creates `~/.vcp/config.json` first (asks about custom standards URL)
+   - **No configs** — Runs full initialization
 2. Scans the project to detect frameworks, languages, and tools
 3. Determines applicable scopes and suggests exclude patterns
 4. Asks for your confirmation before writing
 5. Discovers the VCP plugin installation path
-6. Writes `.vcp.json` to the project root
+6. Writes `.vcp.json` to the project root (copies `pluginRoot` from global config)
 
 ### Allowed Tools
 
@@ -34,6 +35,7 @@ Read, Write, Glob, Grep, Bash, WebFetch, AskUserQuestion
 - Detects frameworks from dependency manifests (`package.json`, `requirements.txt`, `pyproject.toml`, `pom.xml`, `build.gradle`, `Gemfile`, `go.mod`, `Cargo.toml`)
 - The `ignore` array starts empty — add entries later as needed
 - Compliance frameworks are only included if you explicitly confirm them
+- On first run, creates `~/.vcp/config.json` with the standards repository URL and plugin path. Subsequent project initializations reuse the existing global config.
 
 ---
 
@@ -77,13 +79,28 @@ Read, Write, Glob, Grep, Bash, WebFetch, AskUserQuestion
 
 | Action | Description |
 |--------|-------------|
-| **Show config** | Display current configuration (default when no arguments) |
+| **Show config** | Display current configuration including a `Source` column showing where each value comes from (project, global, global default, merged) |
 | **Show standards** | List all available standards from the manifest |
 | **Add/remove ignore** | Manage the `ignore` array (standards, rules, or CWEs) |
 | **Enable/disable scope** | Toggle `web-frontend`, `web-backend`, `database`, `mobile`, `desktop`, `cli`, or `devops` |
 | **Add/remove compliance** | Manage `gdpr`, `pci-dss`, or `hipaa` in the compliance array |
 | **Set severity** | Change the minimum severity threshold (`critical`, `high`, `medium`, `low`) |
 | **Add/remove exclude** | Manage glob patterns in the exclude array |
+
+### Global Config Commands
+
+Use the `global` prefix to manage `~/.vcp/config.json`:
+
+```
+/vcp-config global show
+/vcp-config global set standards_url <url>
+/vcp-config global set default severity <level>
+/vcp-config global set default scopes web-backend,database
+/vcp-config global set default compliance gdpr,hipaa
+/vcp-config global add default ignore <entry>
+/vcp-config global remove default ignore <entry>
+/vcp-config global reset
+```
 
 ### Security Confirmation
 
