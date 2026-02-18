@@ -35,11 +35,11 @@ See [[Three‐Layer Enforcement Model]] for details.
 
 ## At a Glance
 
-- **30 standards** across 9 scopes — security, architecture, quality, data access, mobile, desktop, CLI, DevOps, and compliance
+- **32 standards** across 9 scopes — security, architecture, quality, data access, mobile, desktop, CLI, DevOps, and compliance
 - **10 skills** — `/vcp-init`, `/vcp-context`, `/vcp-config`, `/vcp-audit`, `/vcp-dependency-check`, `/vcp-pre-commit-review`, `/vcp-root-cause-check`, `/vcp-review-tests`, `/vcp-coverage-gaps`, `/vcp-test-plan`
 - **1 agent** — `migration-planner` (phased remediation planning)
 - **4 hooks** — `security-context.ts` (SessionStart), `security-gate.ts` (PreToolUse), `test-quality-warning.ts` (PostToolUse), `stop-reminder.ts` (Stop)
-- **14 regex patterns** blocking 6 CWE categories in real time
+- **19 regex patterns** blocking 9 CWE categories in real time
 - **Configurable** — scopes, compliance frameworks, severity thresholds, and ignore rules via `.vcp.json`
 
 ## Wiki Contents
@@ -53,11 +53,11 @@ See [[Three‐Layer Enforcement Model]] for details.
 ### Architecture
 - **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work together
 - **[[Hooks Reference]]** — All 4 hooks with triggers, behavior, and exit codes
-- **[[Security Gate Patterns]]** — All 14 regex patterns across 6 CWEs
+- **[[Security Gate Patterns]]** — All 19 regex patterns across 9 CWEs
 - **[[Shared Modules]]** — `vcp-context-core.ts`, `resolve-config.ts`, `generate-context.ts`
 
 ### Standards
-- **[[Standards Overview]]** — All 30 standards organized by scope
+- **[[Standards Overview]]** — All 32 standards organized by scope
 - **[[Standards Format Specification]]** — How to write VCP-compliant standards
 
 ### Project

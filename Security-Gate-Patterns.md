@@ -1,6 +1,6 @@
 # Security Gate Patterns
 
-The security gate hook (`security-gate.ts`) checks code against 14 regex patterns across 6 CWEs. This page documents every pattern.
+The security gate hook (`security-gate.ts`) checks code against 19 regex patterns across 9 CWEs. This page documents every pattern.
 
 ## CWE-798: Hardcoded Secrets
 
@@ -23,6 +23,26 @@ Detects PEM-encoded private key headers (RSA, EC, DSA, OPENSSH, PGP).
 ### Pattern 4: JWT Tokens
 
 Detects JSON Web Tokens — three base64url-encoded segments separated by dots, starting with `eyJ`.
+
+### Pattern 15: Database Connection Strings with Credentials
+
+Detects database connection URIs with embedded username and password (e.g., `mongodb://user:pass@host`, `postgres://user:pass@host`). Covers MongoDB, PostgreSQL, MySQL, Redis, and AMQP protocols.
+
+**Catches:** Connection strings with `://user:password@host` format.
+
+**Allows:** Connection strings without embedded credentials (e.g., `mongodb://host:27017/mydb`).
+
+### Pattern 16: Hardcoded Bearer Tokens
+
+Detects Bearer tokens with 40+ character values hardcoded in strings.
+
+**Catches:** Literal `"Bearer eyJabc..."` strings with long token values.
+
+**Allows:** Short placeholders like `"Bearer ${token}"`.
+
+### Pattern 17: Google/GitHub API Key Prefixes
+
+Detects API keys with known provider prefixes: Google (`AIza` + 35 chars), GitHub PATs (`ghp_`, `gho_`, `ghs_` + 36 chars), and GitHub fine-grained tokens (`github_pat_` + 22+ chars).
 
 ---
 
@@ -94,6 +114,30 @@ Detects use of the `node-serialize` library's deserialization function, which ca
 
 ---
 
+## CWE-643: XPath Injection
+
+### Pattern 18: XPath String Concatenation
+
+Detects `.xpath()` calls with string concatenation (f-strings, `+` operator, template literals). XPath injection allows attackers to manipulate queries to access unauthorized data.
+
+**Catches:** `.xpath(f"/users/user[@name='{name}']")` and similar interpolation patterns.
+
+**Allows:** Static XPath strings, parameterized XPath queries.
+
+---
+
+## CWE-1321: Prototype Pollution
+
+### Pattern 19: __proto__ and constructor.prototype Assignment
+
+Detects direct assignment to `__proto__` (bracket or dot notation) and `constructor.prototype` or `constructor["prototype"]`. Prototype pollution can lead to denial of service, property injection, or remote code execution.
+
+**Catches:** `obj["__proto__"] = ...`, `obj.__proto__ = ...`, `obj.constructor.prototype.isAdmin = true`, `constructor["prototype"]` bracket access.
+
+**Allows:** Defensive checks like `if (key === "__proto__") throw`.
+
+---
+
 ## CWE-116: Encoded Shell Execution
 
 *Only checked for Bash tool calls.*
@@ -144,8 +188,9 @@ When CWE patterns are suppressed, the security gate prints a warning (`VCP Secur
 
 ## Test Coverage
 
-The security gate has 27 tests in `security-gate.test.ts` covering:
-- Baseline detection for all 14 patterns
+The security gate has 37 tests in `security-gate.test.ts` covering:
+- Baseline detection for all 19 patterns
 - Bash-specific pattern scoping
 - CWE ignore behavior (suppression and warnings)
 - Config edge cases (no config, malformed JSON, parent directory isolation)
+- False-positive avoidance (defensive `__proto__` checks, safe DB URLs, short Bearer placeholders)

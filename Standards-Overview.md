@@ -1,6 +1,6 @@
 # Standards Overview
 
-VCP includes 30 standards organized into 9 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
+VCP includes 32 standards organized into 9 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
 
 ## How Standards Are Loaded
 
@@ -13,13 +13,15 @@ VCP includes 30 standards organized into 9 scopes. All standards are fetched at 
 
 ## Standards by Scope
 
-### Core (7 standards, applies: always)
+### Core (9 standards, applies: always)
 
 These standards apply to **every** VCP-configured project regardless of scope settings.
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
-| `core-security` | critical | Security | Input validation, output encoding, parameterized queries, secrets management, cryptography, authentication, authorization, deserialization, data protection |
+| `core-security` | critical | Security | Input validation, output encoding, parameterized queries, secrets management, cryptography, authentication, authorization, deserialization, data protection, timing attacks, key lifecycle, prototype pollution |
+| `core-secure-defaults` | critical | Secure Defaults | No hardcoded fallback secrets, no default credentials, secure crypto defaults, default-deny permissions, fail-secure, no debug in production, startup validation |
+| `core-api-design-security` | high | API Design Security | Safe-path-is-easy-path, no caller algorithm selection, semantic types, never ignore security failures, configuration cliffs, explicit opt-in for dangerous ops |
 | `core-dependency-management` | critical | Dependency Management | Lockfile hygiene, version pinning, package verification, slopsquatting detection, supply chain tools |
 | `core-architecture` | high | Architecture | Single responsibility, separation of concerns, dependency direction, layer boundaries |
 | `core-root-cause-analysis` | high | Root Cause Analysis | Fix at the right level, trace to origin, break the death spiral |
@@ -31,7 +33,7 @@ These standards apply to **every** VCP-configured project regardless of scope se
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
-| `web-frontend-security` | critical | Frontend Security | XSS prevention, CSP, CORS, auth token handling, iframe sandboxing |
+| `web-frontend-security` | critical | Frontend Security | XSS prevention, CSP, CORS, auth token handling, iframe sandboxing, clickjacking, SRI, DOM XSS sinks, postMessage validation, third-party script sandboxing |
 | `web-frontend-structure` | high | Frontend Structure | Component organization, state management, folder conventions |
 | `web-frontend-accessibility` | high | Web Accessibility | WCAG 2.2, semantic HTML, keyboard navigation, ARIA, color contrast, focus management |
 | `web-frontend-performance` | medium | Frontend Performance | Bundle discipline, lazy loading, code splitting, rendering optimization |
@@ -40,10 +42,10 @@ These standards apply to **every** VCP-configured project regardless of scope se
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
-| `web-backend-security` | critical | Backend Security | Injection prevention, authentication, authorization, secrets management, rate limiting, SSRF, path traversal, file upload |
+| `web-backend-security` | critical | Backend Security | Injection prevention, authentication, authorization, secrets management, rate limiting, SSRF, path traversal, file upload, XXE, request smuggling, DB TLS, JWT security, OAuth/OIDC |
 | `web-backend-structure` | high | Backend Structure | HTTP/business logic separation, service layers, middleware conventions |
 | `web-backend-data-access` | high | Backend Data Access | Query safety, migration patterns, connection management, ORM usage |
-| `web-backend-api-design` | high | API Design and Security | REST pagination, RFC 9457 errors, GraphQL depth limiting, gRPC auth, idempotency |
+| `web-backend-api-design` | high | API Design and Security | REST pagination, RFC 9457 errors, GraphQL depth limiting, gRPC auth, idempotency, persisted queries, unsafe API consumption, business flow protection |
 | `web-backend-realtime` | high | Realtime Communication | WebSocket auth, origin validation, message schema validation, SSE resumption |
 | `web-backend-caching` | high | Caching Security | Cache poisoning, cache deception, sensitive data in caches, Redis ACLs |
 
@@ -58,14 +60,14 @@ These standards apply to **every** VCP-configured project regardless of scope se
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
-| `mobile-security` | critical | Mobile Security | Keychain/KeyStore, certificate pinning, deep links, biometrics, IPC, background data |
+| `mobile-security` | critical | Mobile Security | Keychain/KeyStore, certificate pinning, deep links, biometrics, IPC, background data, app attestation, binary protections, backup exclusion, privacy controls |
 | `mobile-platform-configuration` | high | Mobile Platform Configuration | ATS, Network Security Config, permissions, WebView, cross-platform frameworks |
 
 ### Desktop (1 standard, applies: desktop)
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
-| `desktop-security` | critical | Desktop Application Security | Electron context isolation, Tauri capabilities, IPC validation, CSP, auto-update verification |
+| `desktop-security` | critical | Desktop Application Security | Electron context isolation, Tauri capabilities, IPC validation, CSP, auto-update verification, code signing, DevTools, preload integrity, native modules, IPC prototype pollution |
 
 ### CLI (1 standard, applies: cli)
 
@@ -77,10 +79,10 @@ These standards apply to **every** VCP-configured project regardless of scope se
 
 | ID | Severity | Title | Description |
 |----|----------|-------|-------------|
-| `devops-container-security` | critical | Container Security | Non-root containers, multi-stage builds, pinned digests, capability dropping, image scanning |
-| `devops-cicd-security` | critical | CI/CD Pipeline Security | SHA-pinned actions, minimum permissions, script injection prevention, OIDC auth |
-| `devops-iac-security` | high | Infrastructure as Code Security | No hardcoded creds, least-privilege IAM, encrypted storage, locked state files |
-| `devops-kubernetes-security` | high | Kubernetes Security | Pod security, RBAC, network policies, external secret managers |
+| `devops-container-security` | critical | Container Security | Non-root containers, multi-stage builds, pinned digests, capability dropping, image scanning, cosign provenance, minimal base images, seccomp/AppArmor, Docker socket, rootless mode |
+| `devops-cicd-security` | critical | CI/CD Pipeline Security | SHA-pinned actions, minimum permissions, script injection prevention, OIDC auth, SLSA provenance attestation, pull_request_target restrictions |
+| `devops-iac-security` | high | Infrastructure as Code Security | No hardcoded creds, least-privilege IAM, encrypted storage, locked state files, policy-as-code CI, drift detection, module pinning |
+| `devops-kubernetes-security` | high | Kubernetes Security | Pod security, RBAC, network policies, external secret managers, mTLS with Istio, secure ingress, Falco runtime monitoring, cluster hardening |
 
 ### Compliance (3 standards, applies: compliance:{framework})
 

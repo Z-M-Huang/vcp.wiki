@@ -55,5 +55,5 @@ VCP is in early development (v0.1.0). The standards and plugin are functional bu
 
 | Version | Target | Key Deliverables |
 |---------|--------|-----------------|
-| 0.1.0 | Current | 30 standards across 9 scopes, 10 skills, 1 agent, 4 hooks, security gate |
+| 0.1.0 | Current | 32 standards across 9 scopes, 10 skills, 1 agent, 4 hooks, security gate (19 patterns / 9 CWEs) |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |
