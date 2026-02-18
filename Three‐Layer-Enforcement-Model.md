@@ -43,8 +43,8 @@ Context injection is designed to be compact — it provides rule awareness witho
 
 | Configuration | Budget | Approximate Characters |
 |--------------|--------|----------------------|
-| Core rules only | ~700 tokens | ~2,800 chars |
-| Core + all scopes | ~1,500 tokens | ~6,000 chars |
+| Core rules only | ~1,200 tokens | ~4,800 chars |
+| Core + all scopes | ~2,500 tokens | ~10,000 chars |
 
 If the output exceeds the budget, rules are truncated by severity priority: critical standards are kept first, then high, then medium.
 
