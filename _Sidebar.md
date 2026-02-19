@@ -27,25 +27,25 @@
 
 **VCP Wiki (中文)**
 
-- [[Home.zh|首页]]
+- [[首页|Home.zh]]
 
 **用户指南**
-- [[Getting-Started.zh|快速开始]]
-- [[Configuration.zh|配置]]
-- [[Skills-Reference.zh|Skill 参考]]
-- [[FAQ.zh|常见问题]]
+- [[快速开始|Getting-Started.zh]]
+- [[配置|Configuration.zh]]
+- [[Skill 参考|Skills-Reference.zh]]
+- [[常见问题|FAQ.zh]]
 
 **架构**
-- [[Three‐Layer-Enforcement-Model.zh|三层执行模型]]
-- [[Hooks-Reference.zh|Hooks 参考]]
-- [[Security-Gate-Patterns.zh|Security Gate 模式]]
-- [[Shared-Modules.zh|共享模块]]
+- [[三层执行模型|Three‐Layer-Enforcement-Model.zh]]
+- [[Hooks 参考|Hooks-Reference.zh]]
+- [[Security Gate 模式|Security-Gate-Patterns.zh]]
+- [[共享模块|Shared-Modules.zh]]
 
 **标准**
-- [[Standards-Overview.zh|标准概览]]
-- [[Standards-Format-Specification.zh|标准格式规范]]
+- [[标准概览|Standards-Overview.zh]]
+- [[标准格式规范|Standards-Format-Specification.zh]]
 
 **项目**
-- [[Roadmap.zh|路线图]]
-- [[Contributing.zh|贡献指南]]
-- [[Known-Limitations.zh|已知限制]]
+- [[路线图|Roadmap.zh]]
+- [[贡献指南|Contributing.zh]]
+- [[已知限制|Known-Limitations.zh]]
