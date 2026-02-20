@@ -25,7 +25,7 @@ VCP 包含 32 项标准，分属 9 个作用域（scope）。所有标准均在�
 | `core-dependency-management` | critical | Dependency Management | 锁文件管理、版本锁定、包校验、slopsquatting 检测、供应链工具 |
 | `core-architecture` | high | Architecture | 单一职责、关注点分离、依赖方向、层边界 |
 | `core-root-cause-analysis` | high | Root Cause Analysis | 在正确层级修复、追溯到根源、打破死亡螺旋 |
-| `core-code-quality` | high | Code Quality | 一致性、消除重复、清除死代码、命名规范 |
+| `core-code-quality` | high | Code Quality | 一致性、消除重复、清除死代码、命名规范、AI 上下文保留的策略性注释 |
 | `core-error-handling` | high | Error Handling | 边界情况、边界值验证、结构化错误、不吞没错误 |
 | `core-testing` | high | Testing | 测试真实行为、有意义的断言、边界情况、禁止纯 Mock 测试 |
 

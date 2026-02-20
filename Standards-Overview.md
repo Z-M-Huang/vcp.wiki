@@ -25,7 +25,7 @@ These standards apply to **every** VCP-configured project regardless of scope se
 | `core-dependency-management` | critical | Dependency Management | Lockfile hygiene, version pinning, package verification, slopsquatting detection, supply chain tools |
 | `core-architecture` | high | Architecture | Single responsibility, separation of concerns, dependency direction, layer boundaries |
 | `core-root-cause-analysis` | high | Root Cause Analysis | Fix at the right level, trace to origin, break the death spiral |
-| `core-code-quality` | high | Code Quality | Consistency, duplication elimination, dead code removal, naming conventions |
+| `core-code-quality` | high | Code Quality | Consistency, duplication elimination, dead code removal, naming conventions, strategic comments for AI context preservation |
 | `core-error-handling` | high | Error Handling | Edge cases, boundary validation, structured errors, never swallow errors |
 | `core-testing` | high | Testing | Test real behavior, meaningful assertions, edge cases, no mock-only tests |
 

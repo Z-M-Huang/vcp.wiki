@@ -6,14 +6,17 @@ VCP 是一套协议和 Claude Code 插件，旨在让 AI 编码助手生成可�
 
 ## 快速开始
 
-```
-# 1. 安装插件
-claude plugin add vcp
+```bash
+# 1. 添加 VCP marketplace
+/plugin marketplace add Z-M-Huang/vcp
 
-# 2. 初始化项目
+# 2. 安装插件
+/plugin install vcp@vcp
+
+# 3. 初始化项目
 /vcp-init
 
-# 3. 运行检查
+# 4. 运行检查
 /vcp-audit src/
 /vcp-dependency-check
 /vcp-pre-commit-review

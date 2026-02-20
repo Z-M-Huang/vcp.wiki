@@ -7,10 +7,14 @@
 
 ## 安装
 
-### 从 Marketplace 安装（发布后可用）
+### 从 Marketplace 安装
 
-```
-claude plugin add vcp
+```bash
+# 1. 添加 VCP marketplace
+/plugin marketplace add Z-M-Huang/vcp
+
+# 2. 安装插件
+/plugin install vcp@vcp
 ```
 
 ### 从源码安装

@@ -7,10 +7,14 @@
 
 ## Installation
 
-### From Marketplace (when published)
+### From Marketplace
 
-```
-claude plugin add vcp
+```bash
+# 1. Add the VCP marketplace
+/plugin marketplace add Z-M-Huang/vcp
+
+# 2. Install the plugin
+/plugin install vcp@vcp
 ```
 
 ### From Source

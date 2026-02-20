@@ -6,14 +6,17 @@ VCP is a protocol and Claude Code plugin that makes AI coding assistants produce
 
 ## Quick Start
 
-```
-# 1. Install the plugin
-claude plugin add vcp
+```bash
+# 1. Add the VCP marketplace
+/plugin marketplace add Z-M-Huang/vcp
 
-# 2. Initialize your project
+# 2. Install the plugin
+/plugin install vcp@vcp
+
+# 3. Initialize your project
 /vcp-init
 
-# 3. Run checks
+# 4. Run checks
 /vcp-audit src/
 /vcp-dependency-check
 /vcp-pre-commit-review
