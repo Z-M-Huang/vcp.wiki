@@ -194,7 +194,7 @@ Dev Buddy 是一个用于多 AI pipeline 编排的 Claude Code 插件。它协�
 
 三种类型：
 - **Subscription** —— 你现有的 Claude Code 订阅（默认，无需 API 密钥）
-- **API** —— 任何 OpenAI 兼容的 API 端点（需要 API 密钥）
+- **API** —— 任何 Claude API 兼容的端点（需要 API 密钥）
 - **CLI** —— 外部 CLI 工具如 Codex CLI（需要安装该工具）
 
 详情请参见 [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]。

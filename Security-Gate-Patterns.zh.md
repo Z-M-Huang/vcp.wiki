@@ -1,6 +1,6 @@
 # Security Gate 模式
 
-Security gate hook（`security-gate.ts`）对代码检查 9 个 CWE 类别下的 19 个正则表达式模式。本页记录了所有模式的详细信息。
+Security gate hook（`security-gate.ts`）对代码检查 8 个 CWE 类别下的 19 个正则表达式模式。本页记录了所有模式的详细信息。
 
 ## CWE-798：硬编码密钥
 

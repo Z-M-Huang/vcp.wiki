@@ -79,7 +79,7 @@ Skills are AI-driven and tested by running them in Claude Code:
 
 ```
 vcp/
-├── standards/           # AI-optimized principled standards (32 across 9 scopes)
+├── standards/           # AI-optimized principled standards (32 across 11 scopes)
 │   ├── manifest.json    # v2 manifest — indexes scope manifests
 │   ├── scopes/          # Per-scope manifest files (core.json, web-backend.json, etc.)
 │   ├── core-security.md # Flat: all .md files in root with {scope}-{topic}.md naming

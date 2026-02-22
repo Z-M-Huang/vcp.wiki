@@ -99,7 +99,7 @@ Session Start                    During Coding                    Before Commit
 
 1. 从 stdin 读取工具输入 JSON
 2. 提取正在写入的内容或正在执行的命令
-3. 与 9 个 CWE 类别的 19 个正则模式进行匹配
+3. 与 8 个 CWE 类别的 19 个正则模式进行匹配
 4. 如果匹配任一模式：以退出码 2（拦截）退出，并将发现输出到 stderr（作为错误消息反馈给 Claude）
 5. 如果模式被 CWE 忽略规则抑制：以退出码 0 退出，并将 JSON 警告输出到 stdout（通过 `systemMessage` 展示给用户）
 6. 如果无匹配：以退出码 0（放行）退出

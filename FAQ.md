@@ -194,7 +194,7 @@ They are independent plugins in the same marketplace. VCP enforces code standard
 
 Three types:
 - **Subscription** — Your existing Claude Code subscription (default, no API key needed)
-- **API** — Any OpenAI-compatible API endpoint (requires API key)
+- **API** — Any Claude API-compatible endpoint (requires API key)
 - **CLI** — External CLI tools like Codex CLI (requires the tool to be installed)
 
 See [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]] for details.

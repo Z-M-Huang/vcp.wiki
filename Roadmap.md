@@ -56,6 +56,6 @@ VCP is in active development (v0.2.3). The VCP plugin is functional with 32 stan
 
 | Version | Target | Key Deliverables |
 |---------|--------|-----------------|
-| 0.1.0 | Done | 32 standards across 9 scopes, 10 skills, 1 agent, 4 hooks, security gate (19 patterns / 9 CWEs) |
+| 0.1.0 | Done | 32 standards across 11 scopes, 10 skills, 1 agent, 4 hooks, security gate (19 patterns / 8 CWEs) |
 | 0.2.3 | Current | Dev Buddy plugin — provider routing fix, team mode restrictions, verbose logging with rotation |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

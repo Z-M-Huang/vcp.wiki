@@ -1,6 +1,6 @@
 # 标准概览
 
-VCP 包含 32 项标准，分属 9 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
+VCP 包含 32 项标准，分属 11 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
 
 ## 标准加载流程
 

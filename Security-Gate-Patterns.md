@@ -1,6 +1,6 @@
 # Security Gate Patterns
 
-The security gate hook (`security-gate.ts`) checks code against 19 regex patterns across 9 CWEs. This page documents every pattern.
+The security gate hook (`security-gate.ts`) checks code against 19 regex patterns across 8 CWEs. This page documents every pattern.
 
 ## CWE-798: Hardcoded Secrets
 

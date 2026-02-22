@@ -21,7 +21,7 @@ Dev Buddy 支持三种 preset 类型：
 
 ### API Preset
 
-连接到任何 OpenAI 兼容的 API 端点。需要 API 密钥。
+连接到任何 Claude API 兼容的端点。需要 API 密钥。
 
 ```json
 {

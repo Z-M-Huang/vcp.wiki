@@ -21,7 +21,7 @@ This is the default — an `anthropic-subscription` preset is auto-created on fi
 
 ### API Preset
 
-Connects to any OpenAI-compatible API endpoint. Requires an API key.
+Connects to any Claude API-compatible endpoint. Requires an API key.
 
 ```json
 {
