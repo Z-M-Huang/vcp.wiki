@@ -5,7 +5,16 @@
 - **[Claude Code](https://code.claude.com/)** — Anthropic's CLI for Claude
 - **[Bun](https://bun.sh/)** — Required for cross-platform hook execution. VCP hooks are TypeScript files run directly via `bun`.
 
-## Installation
+## Choose Your Plugin
+
+VCP provides two plugins. Install one or both depending on your needs:
+
+| Plugin | Install Command | Best For |
+|--------|----------------|----------|
+| **VCP** | `/plugin install vcp@vcp` | Standards enforcement — scanning, security gate, quality rules |
+| **Dev Buddy** | `/plugin install vcp@dev-buddy` | Multi-AI pipeline orchestration — feature development and bug fixing |
+
+## Installing VCP
 
 ### From Marketplace
 
@@ -26,7 +35,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 # Then add plugins/vcp as a plugin source in your Claude Code configuration
 ```
 
-## Initialize Your Project
+### Initialize Your Project
 
 Run the initialization skill in your project directory:
 
@@ -90,7 +99,7 @@ This will:
 
 See [[Configuration]] for full schema documentation.
 
-## What Activates Automatically
+### What Activates Automatically
 
 Once the plugin is installed:
 
@@ -100,9 +109,9 @@ Once the plugin is installed:
 | **Security gate** | Every Write/Edit/Bash | Blocks hardcoded secrets, SQL injection, eval injection, and other dangerous patterns in real time |
 | **Stop reminder** | When Claude finishes a task | Reminds you to run VCP checks before committing |
 
-## Run Your First Scan
+### Run Your First Scan
 
-### Full Audit
+#### Full Audit
 
 Scan a directory against all applicable standards (security, architecture, quality):
 
@@ -110,7 +119,7 @@ Scan a directory against all applicable standards (security, architecture, quali
 /vcp-audit src/
 ```
 
-### Dependency Check
+#### Dependency Check
 
 Verify lockfile hygiene, version ranges, and suspicious packages:
 
@@ -118,7 +127,7 @@ Verify lockfile hygiene, version ranges, and suspicious packages:
 /vcp-dependency-check
 ```
 
-### Pre-Commit Review
+#### Pre-Commit Review
 
 Review all staged and changed files before committing:
 
@@ -128,7 +137,7 @@ Review all staged and changed files before committing:
 
 This produces a **PASS** or **BLOCK** verdict.
 
-## Re-Inject Standards Context
+### Re-Inject Standards Context
 
 If you're in a long session and want to refresh the AI's awareness of VCP rules (e.g., after context compaction):
 
@@ -136,12 +145,48 @@ If you're in a long session and want to refresh the AI's awareness of VCP rules 
 /vcp-context
 ```
 
-## Updating an Existing Config
+### Updating an Existing Config
 
 If you already have a `.vcp.json` but it's missing the `pluginRoot` field (needed for the shared TypeScript modules), run `/vcp-init` again. It will detect the missing field and patch it in without changing your other settings. Running `/vcp-init` also creates the global config (`~/.vcp/config.json`) if missing.
 
+## Installing Dev Buddy
+
+### From Marketplace
+
+```bash
+# 1. Add the VCP marketplace (if not already added)
+/plugin marketplace add Z-M-Huang/vcp
+
+# 2. Install the Dev Buddy plugin
+/plugin install vcp@dev-buddy
+```
+
+### Your First Pipeline Run
+
+Start a feature development pipeline:
+
+```
+/dev-buddy-feature-implement Add a login page with email and password
+```
+
+Or start a bug-fix pipeline:
+
+```
+/dev-buddy-bug-fix Users get a 500 error when submitting the contact form
+```
+
+Dev Buddy auto-creates its config files (`~/.vcp/dev-buddy.json` and `~/.vcp/ai-presets.json`) on first run with sensible defaults.
+
+See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for a detailed walkthrough.
+
 ## Next Steps
 
+### VCP
 - **[[Configuration]]** — Customize scopes, compliance, severity, and ignore rules
 - **[[Skills Reference]]** — Detailed documentation for all 10 skills
 - **[[Three‐Layer Enforcement Model]]** — Understand how the layers work together
+
+### Dev Buddy
+- **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation and first pipeline
+- **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Configure pipeline stages and providers
+- **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Set up Claude, API, and CLI providers

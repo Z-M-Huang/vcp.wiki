@@ -1,0 +1,148 @@
+# Dev Buddy 配置
+
+## 配置文件位置
+
+| 文件 | 用途 | 创建方式 |
+|------|------|----------|
+| `~/.vcp/dev-buddy.json` | Pipeline 阶段配置（哪些阶段、provider、模型） | 首次运行时自动创建默认配置 |
+| `~/.vcp/ai-presets.json` | AI provider preset（subscription、API、CLI） | 自动创建 `anthropic-subscription` 默认值 |
+
+## Pipeline 配置 Schema
+
+Pipeline 通过 `~/.vcp/dev-buddy.json` 配置。包含两个有序的阶段数组 —— 一个用于功能开发，一个用于 bug 修复 —— 以及全局设置。
+
+```json
+{
+  "feature_pipeline": [
+    { "type": "requirements", "provider": "anthropic-subscription", "model": "opus" },
+    { "type": "planning", "provider": "anthropic-subscription", "model": "opus" },
+    { "type": "plan-review", "provider": "anthropic-subscription", "model": "sonnet" },
+    { "type": "plan-review", "provider": "anthropic-subscription", "model": "opus" },
+    { "type": "plan-review", "provider": "my-codex-preset", "model": "o3" },
+    { "type": "implementation", "provider": "anthropic-subscription", "model": "sonnet" },
+    { "type": "code-review", "provider": "anthropic-subscription", "model": "sonnet" },
+    { "type": "code-review", "provider": "anthropic-subscription", "model": "opus" },
+    { "type": "code-review", "provider": "my-codex-preset", "model": "o3" }
+  ],
+  "bugfix_pipeline": [
+    { "type": "rca", "provider": "anthropic-subscription", "model": "sonnet" },
+    { "type": "rca", "provider": "anthropic-subscription", "model": "opus" },
+    { "type": "plan-review", "provider": "my-codex-preset", "model": "o3" },
+    { "type": "implementation", "provider": "anthropic-subscription", "model": "sonnet" },
+    { "type": "code-review", "provider": "anthropic-subscription", "model": "sonnet" },
+    { "type": "code-review", "provider": "anthropic-subscription", "model": "opus" },
+    { "type": "code-review", "provider": "my-codex-preset", "model": "o3" }
+  ],
+  "max_iterations": 10,
+  "team_name_pattern": "pipeline-{BASENAME}-{HASH}"
+}
+```
+
+## 阶段类型
+
+每个阶段条目有三个必需字段：`type`、`provider` 和 `model`。
+
+| 类型 | 单例 | 允许用于 | Agent | 输出文件 |
+|------|------|----------|-------|----------|
+| `requirements` | 是 | 仅 feature | requirements-gatherer | `user-story.json` |
+| `planning` | 是 | 仅 feature | planner | `plan-refined.json` |
+| `plan-review` | 否 | feature, bugfix | plan-reviewer | `plan-review-{index}.json` |
+| `implementation` | 是 | feature, bugfix | implementer | `impl-result.json` |
+| `code-review` | 否 | feature, bugfix | code-reviewer | `code-review-{index}.json` |
+| `rca` | 否 | 仅 bugfix | root-cause-analyst | `rca-{index}.json` |
+
+### 阶段条目格式
+
+```json
+{ "type": "<stage-type>", "provider": "<preset-name>", "model": "<model-id>" }
+```
+
+- **`type`** —— 上述 6 种阶段类型之一
+- **`provider`** —— 在 `~/.vcp/ai-presets.json` 中定义的 preset 名称
+- **`model`** —— 模型标识符（必须匹配 `/^[a-z0-9.-]+$/`）
+
+### 约束条件
+
+- **单例阶段**（`requirements`、`planning`、`implementation`）每个 pipeline 最多出现一次
+- **`requirements` 和 `planning`** 仅限 feature —— 不允许在 bugfix pipeline 中使用
+- **`rca`** 仅限 bugfix —— 不允许在 feature pipeline 中使用
+- 每个 pipeline 必须有**至少一个** `implementation` 阶段
+- **`model`** 在每个阶段条目上都是必需的
+
+### 配置验证
+
+`loadPipelineConfig()` 在 pipeline 启动时验证配置文件：
+- 每个阶段必须有 `type`、`provider` 和 `model`
+- 强制执行单例约束
+- 阶段类型针对 6 种允许的类型进行验证
+- 检查 pipeline 特定的阶段限制
+- 如果文件缺失，返回出厂默认值
+
+## 默认 Pipeline
+
+### 功能开发 Pipeline（9 个阶段）
+
+| 阶段 | 类型 | Agent | 模型 |
+|------|------|-------|------|
+| 1 | requirements | requirements-gatherer | opus |
+| 2 | planning | planner | opus |
+| 3 | plan-review | plan-reviewer | sonnet |
+| 4 | plan-review | plan-reviewer | opus |
+| 5 | plan-review | plan-reviewer | sonnet |
+| 6 | implementation | implementer | sonnet |
+| 7 | code-review | code-reviewer | sonnet |
+| 8 | code-review | code-reviewer | opus |
+| 9 | code-review | code-reviewer | sonnet |
+
+### Bug 修复 Pipeline（7 个阶段）
+
+| 阶段 | 类型 | Agent | 模型 |
+|------|------|-------|------|
+| 1 | rca | root-cause-analyst | sonnet |
+| 2 | rca | root-cause-analyst | opus |
+| 3 | plan-review | plan-reviewer | sonnet |
+| 4 | implementation | implementer | sonnet |
+| 5 | code-review | code-reviewer | sonnet |
+| 6 | code-review | code-reviewer | opus |
+| 7 | code-review | code-reviewer | sonnet |
+
+## `max_iterations`
+
+控制所有 pipeline 阶段中修复/重新评审循环的最大次数。默认：`10`。
+
+当评审者返回 `needs_changes` 时，编排器创建修复 + 重新评审任务。达到 `max_iterations` 次总重新评审后，pipeline 停止并询问用户。
+
+## `team_name_pattern`
+
+控制 pipeline 任务团队的命名模式。默认：`"pipeline-{BASENAME}-{HASH}"`。
+
+- `{BASENAME}` —— 项目路径的最后一个目录组件（清洗后，最多 20 字符）
+- `{HASH}` —— 规范化项目路径的 SHA-256 哈希的前 6 个字符
+
+## Web 门户
+
+启动可视化配置界面：
+
+```
+/dev-buddy-config
+```
+
+Web 门户提供：
+
+| 标签页 | 功能 |
+|--------|------|
+| **AI Presets** | 列出、添加、更新、移除 preset；显示/隐藏 API 密钥 |
+| **Pipeline Config** | 配置每个 pipeline 使用哪些阶段，支持拖拽排序 |
+| **Session Managers** | 查看健康状态、运行时间和近期任务数 |
+
+门户运行在 localhost，自动打开浏览器，60 分钟无活动后自动关闭。
+
+## CLI 管理
+
+基于终端的 preset 管理：
+
+```
+/dev-buddy-manage-presets
+```
+
+提供列出、添加、更新和移除 AI provider preset 的操作。详情请参见 [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]。

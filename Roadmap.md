@@ -2,7 +2,7 @@
 
 ## Current Status
 
-VCP is in early development (v0.1.0). The standards and plugin are functional but not yet published to the Claude Code marketplace.
+VCP is in active development (v0.2.0). The VCP plugin is functional with 32 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
 
 ## Done
 
@@ -40,6 +40,7 @@ VCP is in early development (v0.1.0). The standards and plugin are functional bu
 - [x] [Caching Security](https://github.com/Z-M-Huang/vcp/issues/43) — Cache poisoning, cache deception, sensitive data in caches
 - [x] [Desktop Security](https://github.com/Z-M-Huang/vcp/issues/44) — Electron context isolation, Tauri capabilities, IPC validation
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell injection, argument injection, exit codes, signals, XDG
+- [x] [Dev Buddy plugin](https://github.com/Z-M-Huang/vcp/issues/77) — Multi-AI pipeline orchestration with configurable stages, 7 agents, 2 hooks, and multi-provider support
 
 ## Up Next
 
@@ -55,5 +56,6 @@ VCP is in early development (v0.1.0). The standards and plugin are functional bu
 
 | Version | Target | Key Deliverables |
 |---------|--------|-----------------|
-| 0.1.0 | Current | 32 standards across 9 scopes, 10 skills, 1 agent, 4 hooks, security gate (19 patterns / 9 CWEs) |
+| 0.1.0 | Done | 32 standards across 9 scopes, 10 skills, 1 agent, 4 hooks, security gate (19 patterns / 9 CWEs) |
+| 0.2.0 | Current | Dev Buddy plugin — multi-AI pipeline orchestration, 4 skills, 7 agents, 2 hooks, configurable pipelines |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

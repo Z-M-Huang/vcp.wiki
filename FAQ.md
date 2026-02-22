@@ -176,3 +176,73 @@ Not currently. VCP standards are published in the repository and fetched at runt
 ### Why are standards on a mutable branch?
 
 During the pre-1.0 development phase, standards are fetched from the `main` branch so they can be updated quickly. At v1.0, standards will be pinned to tagged releases for stability.
+
+---
+
+## Dev Buddy
+
+### What is Dev Buddy?
+
+Dev Buddy is a Claude Code plugin for multi-AI pipeline orchestration. It coordinates multiple AI agents through structured pipelines for feature development and bug fixing, with task-based enforcement that prevents phase skipping.
+
+### How does Dev Buddy relate to VCP?
+
+They are independent plugins in the same marketplace. VCP enforces code standards (scanning, security gate). Dev Buddy orchestrates development workflows (requirements, planning, reviews, implementation). You can use either or both.
+
+### What AI providers does Dev Buddy support?
+
+Three types:
+- **Subscription** — Your existing Claude Code subscription (default, no API key needed)
+- **API** — Any OpenAI-compatible API endpoint (requires API key)
+- **CLI** — External CLI tools like Codex CLI (requires the tool to be installed)
+
+See [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]] for details.
+
+### Can I use Dev Buddy without a paid API key?
+
+Yes. The default configuration uses only `anthropic-subscription` (your Claude Code subscription). No additional API keys are required. API and CLI presets are optional for adding third-party reviewers.
+
+### How do I add Codex as a reviewer?
+
+1. Install Codex CLI: `npm install -g @openai/codex`
+2. Add a CLI preset:
+   ```
+   /dev-buddy-manage-presets
+   ```
+   Add a preset with type `cli`, command `codex`, and args template `exec --full-auto --model {model} {prompt}`.
+3. Update your pipeline config to reference the preset in plan-review or code-review stages.
+
+### What are the `.task/` files?
+
+Dev Buddy creates a `.task/` directory in your project root during pipeline execution. It contains:
+- `pipeline-tasks.json` — Pipeline state and configuration snapshot
+- `user-story.json` — Requirements and acceptance criteria
+- `plan-refined.json` — Implementation plan
+- `rca-*.json` — Root cause analysis outputs (bug-fix only)
+- `plan-review-*.json` — Plan review results
+- `impl-result.json` — Implementation results
+- `code-review-*.json` — Code review results
+- `analysis-*.json` — Specialist analysis files (feature only)
+
+These files are cleaned up when the pipeline resets. Consider adding `.task/` to your `.gitignore`.
+
+### How do I reset a stuck pipeline?
+
+If a pipeline gets stuck:
+1. Check task state with `TaskList()` (requires an active pipeline team)
+2. Check artifact files in `.task/`
+3. Reset the pipeline:
+   ```bash
+   bun "${CLAUDE_PLUGIN_ROOT}/scripts/orchestrator.ts" reset
+   ```
+   Then start a new pipeline run.
+
+### Can I customize the pipeline stages?
+
+Yes. Edit `~/.vcp/dev-buddy.json` or use the web portal (`/dev-buddy-config`) to:
+- Add or remove review stages
+- Change which AI model each stage uses
+- Swap providers (e.g., use Codex for final gates)
+- Adjust `max_iterations` for the fix/re-review cycle limit
+
+See [[Dev Buddy Configuration|Dev-Buddy-Configuration]] for the full schema.

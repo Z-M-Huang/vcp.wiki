@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-VCP 目前处于早期开发阶段（v0.1.0）。标准和插件已可使用，但尚未发布到 Claude Code 市场。
+VCP 目前处于活跃开发阶段（v0.2.0）。VCP 插件已可使用，包含 32 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
 
 ## 已完成
 
@@ -40,6 +40,7 @@ VCP 目前处于早期开发阶段（v0.1.0）。标准和插件已可使用，�
 - [x] [Caching Security](https://github.com/Z-M-Huang/vcp/issues/43) — 缓存投毒、缓存欺骗、缓存中的敏感数据
 - [x] [Desktop Security](https://github.com/Z-M-Huang/vcp/issues/44) — Electron 上下文隔离、Tauri 能力模型、IPC 验证
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell 注入、参数注入、退出码、信号处理、XDG
+- [x] [Dev Buddy 插件](https://github.com/Z-M-Huang/vcp/issues/77) — 多 AI pipeline 编排，可配置阶段、7 个 agent、2 个 hook、多 provider 支持
 
 ## 下一步计划
 
@@ -55,5 +56,6 @@ VCP 目前处于早期开发阶段（v0.1.0）。标准和插件已可使用，�
 
 | 版本 (Version) | 目标 (Target) | 关键交付物 (Key Deliverables) |
 |---------|--------|-----------------|
-| 0.1.0 | 当前 | 9 个作用域的 32 项标准、10 个技能、1 个 agent、4 个钩子、安全网关（19 个模式 / 9 个 CWE） |
+| 0.1.0 | 已完成 | 9 个作用域的 32 项标准、10 个技能、1 个 agent、4 个钩子、安全网关（19 个模式 / 9 个 CWE） |
+| 0.2.0 | 当前 | Dev Buddy 插件 — 多 AI pipeline 编排、4 个 skill、7 个 agent、2 个 hook、可配置 pipeline |
 | 1.0.0 | 待定 | 市场发布、固定标准版本、合规性模型 |

@@ -1,0 +1,139 @@
+# AI Provider Presets
+
+Preset 配置每个 pipeline 阶段使用哪些 AI provider。存储于 `~/.vcp/ai-presets.json`。
+
+## Preset 类型
+
+Dev Buddy 支持三种 preset 类型：
+
+### Subscription Preset
+
+通过 Task 工具使用 Claude（你现有的 Claude Code 订阅）。无需 API 密钥。
+
+```json
+{
+  "type": "subscription",
+  "name": "My Claude Subscription"
+}
+```
+
+这是默认值 —— 首次运行时自动创建 `anthropic-subscription` preset。支持 `sonnet`、`opus` 和 `haiku` 模型。
+
+### API Preset
+
+连接到任何 OpenAI 兼容的 API 端点。需要 API 密钥。
+
+```json
+{
+  "type": "api",
+  "name": "OpenRouter",
+  "base_url": "https://openrouter.ai/api/v1",
+  "api_key": "sk-or-...",
+  "models": ["anthropic/claude-sonnet-4-5", "anthropic/claude-opus-4"]
+}
+```
+
+API preset 通过 pipeline 执行期间在本地运行的 session manager 进行通信。
+
+### CLI Preset
+
+调用外部 CLI 工具（如 Codex CLI），使用命令模板。
+
+```json
+{
+  "type": "cli",
+  "name": "OpenAI Codex CLI",
+  "command": "codex",
+  "args_template": "exec --full-auto --model {model} {prompt}",
+  "models": ["o3", "o4-mini"]
+}
+```
+
+**`args_template` 中的可用占位符：**
+- `{model}` —— 来自阶段配置的模型名称（针对 `models[]` 验证）
+- `{output_file}` —— 派生的输出文件路径
+- `{schema_path}` —— 用于结构化输出验证的 JSON schema 路径
+- `{prompt}` —— AI 生成的评审/任务提示
+- `{reasoning_effort}` —— 推理力度级别（仅当 `supports_reasoning_effort` 为 true 时）
+
+**可选 CLI 字段：**
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `resume_args_template` | string | — | 恢复会话的模板 |
+| `supports_resume` | boolean | false | CLI 工具是否支持会话恢复 |
+| `supports_reasoning_effort` | boolean | false | 工具是否支持推理力度配置 |
+| `reasoning_effort` | string | — | 默认推理力度：`low`、`medium`、`high` 或 `xhigh` |
+| `timeout_ms` | number | 1200000 | 自定义超时时间（毫秒，默认 20 分钟） |
+
+## 完整 Preset 配置格式
+
+```json
+{
+  "version": "2.0",
+  "presets": {
+    "anthropic-subscription": {
+      "type": "subscription",
+      "name": "Anthropic Subscription"
+    },
+    "openrouter": {
+      "type": "api",
+      "name": "OpenRouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key": "sk-or-...",
+      "models": ["anthropic/claude-sonnet-4-5"]
+    },
+    "codex-cli": {
+      "type": "cli",
+      "name": "OpenAI Codex CLI",
+      "command": "codex",
+      "args_template": "exec --full-auto --model {model} {prompt}",
+      "models": ["o3", "o4-mini"]
+    }
+  }
+}
+```
+
+## 管理 Preset
+
+### Web 门户
+
+```
+/dev-buddy-config
+```
+
+AI Presets 标签页提供可视化界面管理所有 preset，具有安全的凭据处理（密钥默认脱敏，带速率限制的显示按钮）。
+
+### CLI 管理
+
+```
+/dev-buddy-manage-presets
+```
+
+操作：
+- **列出** —— 显示所有 preset，凭据已脱敏
+- **添加** —— 创建新的 preset（API、subscription 或 CLI）
+- **更新** —— 修改现有 preset 的字段（读取-合并-写入）
+- **移除** —— 删除 preset（如果在 pipeline 配置中被引用则警告）
+
+## 在 Pipeline 配置中使用 Preset
+
+在任何 pipeline 阶段的 `provider` 字段中按名称引用 preset：
+
+```json
+{
+  "type": "code-review",
+  "provider": "codex-cli",
+  "model": "o3"
+}
+```
+
+`model` 值必须在 preset 的 `models` 数组中（对于 API/CLI preset）或是有效的 Claude 模型名称（对于 subscription preset）。
+
+## 安全性
+
+- **密钥脱敏** —— API 密钥在所有日志输出和 Web 门户显示中脱敏（仅显示最后 4 个字符）
+- **仅限 Localhost** —— Web 门户 CORS 限制为确切的 `http://localhost:{port}` 来源
+- **自动关闭** —— Web 门户在 60 分钟无活动后关闭
+- **环境变量** —— 优先通过环境变量而非硬编码提供凭据
+- **模型验证** —— 模型标识符必须匹配 `/^[a-z0-9.-]+$/` 以防止 shell 元字符注入

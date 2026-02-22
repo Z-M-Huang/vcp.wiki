@@ -176,3 +176,73 @@ Security gate 使用正则表达式模式匹配，可能产生误报。如果代
 ### 为什么标准位于可变分支上？
 
 在 1.0 之前的开发阶段，标准从 `main` 分支获取，以便快速更新。到 v1.0 时，标准将固定到带标签的发布版本以确保稳定性。
+
+---
+
+## Dev Buddy
+
+### 什么是 Dev Buddy？
+
+Dev Buddy 是一个用于多 AI pipeline 编排的 Claude Code 插件。它协调多个 AI agent 通过结构化 pipeline 进行功能开发和 bug 修复，使用基于任务的执行机制防止阶段跳过。
+
+### Dev Buddy 和 VCP 是什么关系？
+
+它们是同一 marketplace 中的独立插件。VCP 执行代码标准（扫描、security gate）。Dev Buddy 编排开发工作流（需求、规划、评审、实现）。你可以使用其中一个或两个都使用。
+
+### Dev Buddy 支持哪些 AI provider？
+
+三种类型：
+- **Subscription** —— 你现有的 Claude Code 订阅（默认，无需 API 密钥）
+- **API** —— 任何 OpenAI 兼容的 API 端点（需要 API 密钥）
+- **CLI** —— 外部 CLI 工具如 Codex CLI（需要安装该工具）
+
+详情请参见 [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]。
+
+### 可以不用付费 API 密钥使用 Dev Buddy 吗？
+
+可以。默认配置仅使用 `anthropic-subscription`（你的 Claude Code 订阅）。不需要额外的 API 密钥。API 和 CLI preset 是可选的，用于添加第三方评审者。
+
+### 如何添加 Codex 作为评审者？
+
+1. 安装 Codex CLI：`npm install -g @openai/codex`
+2. 添加 CLI preset：
+   ```
+   /dev-buddy-manage-presets
+   ```
+   添加类型为 `cli`、命令为 `codex`、参数模板为 `exec --full-auto --model {model} {prompt}` 的 preset。
+3. 更新 pipeline 配置，在 plan-review 或 code-review 阶段引用该 preset。
+
+### `.task/` 文件是什么？
+
+Dev Buddy 在 pipeline 执行期间在项目根目录创建 `.task/` 目录。包含：
+- `pipeline-tasks.json` —— Pipeline 状态和配置快照
+- `user-story.json` —— 需求和验收标准
+- `plan-refined.json` —— 实现计划
+- `rca-*.json` —— 根因分析输出（仅 bug 修复）
+- `plan-review-*.json` —— 计划评审结果
+- `impl-result.json` —— 实现结果
+- `code-review-*.json` —— 代码评审结果
+- `analysis-*.json` —— 专家分析文件（仅功能开发）
+
+Pipeline 重置时会清理这些文件。建议将 `.task/` 添加到 `.gitignore`。
+
+### 如何重置卡住的 pipeline？
+
+如果 pipeline 卡住：
+1. 使用 `TaskList()` 检查任务状态（需要活跃的 pipeline 团队）
+2. 检查 `.task/` 中的工件文件
+3. 重置 pipeline：
+   ```bash
+   bun "${CLAUDE_PLUGIN_ROOT}/scripts/orchestrator.ts" reset
+   ```
+   然后启动新的 pipeline 运行。
+
+### 可以自定义 pipeline 阶段吗？
+
+可以。编辑 `~/.vcp/dev-buddy.json` 或使用 Web 门户（`/dev-buddy-config`）来：
+- 添加或移除评审阶段
+- 更改每个阶段使用的 AI 模型
+- 更换 provider（例如使用 Codex 作为最终关卡）
+- 调整 `max_iterations` 修复/重新评审循环限制
+
+完整 schema 请参见 [[Dev Buddy 配置|Dev-Buddy-Configuration.zh]]。

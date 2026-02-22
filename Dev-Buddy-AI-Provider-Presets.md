@@ -1,0 +1,139 @@
+# AI Provider Presets
+
+Presets configure which AI providers are used for each pipeline stage. They are stored at `~/.vcp/ai-presets.json`.
+
+## Preset Types
+
+Dev Buddy supports three preset types:
+
+### Subscription Preset
+
+Uses Claude via the Task tool (your existing Claude Code subscription). No API key needed.
+
+```json
+{
+  "type": "subscription",
+  "name": "My Claude Subscription"
+}
+```
+
+This is the default — an `anthropic-subscription` preset is auto-created on first run. It supports `sonnet`, `opus`, and `haiku` models.
+
+### API Preset
+
+Connects to any OpenAI-compatible API endpoint. Requires an API key.
+
+```json
+{
+  "type": "api",
+  "name": "OpenRouter",
+  "base_url": "https://openrouter.ai/api/v1",
+  "api_key": "sk-or-...",
+  "models": ["anthropic/claude-sonnet-4-5", "anthropic/claude-opus-4"]
+}
+```
+
+API presets communicate via a session manager that runs locally during pipeline execution.
+
+### CLI Preset
+
+Invokes an external CLI tool (like Codex CLI) with command templates.
+
+```json
+{
+  "type": "cli",
+  "name": "OpenAI Codex CLI",
+  "command": "codex",
+  "args_template": "exec --full-auto --model {model} {prompt}",
+  "models": ["o3", "o4-mini"]
+}
+```
+
+**Available placeholders** in `args_template`:
+- `{model}` — Model name from stage config (validated against `models[]`)
+- `{output_file}` — Derived output file path
+- `{schema_path}` — Path to JSON schema for structured output validation
+- `{prompt}` — AI-generated review/task prompt
+- `{reasoning_effort}` — Reasoning effort level (only when `supports_reasoning_effort` is true)
+
+**Optional CLI fields:**
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `resume_args_template` | string | — | Template for resuming a session |
+| `supports_resume` | boolean | false | Whether the CLI tool supports session resume |
+| `supports_reasoning_effort` | boolean | false | Whether the tool supports reasoning effort config |
+| `reasoning_effort` | string | — | Default reasoning effort: `low`, `medium`, `high`, or `xhigh` |
+| `timeout_ms` | number | 1200000 | Custom timeout in milliseconds (default 20 min) |
+
+## Full Preset Config Format
+
+```json
+{
+  "version": "2.0",
+  "presets": {
+    "anthropic-subscription": {
+      "type": "subscription",
+      "name": "Anthropic Subscription"
+    },
+    "openrouter": {
+      "type": "api",
+      "name": "OpenRouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key": "sk-or-...",
+      "models": ["anthropic/claude-sonnet-4-5"]
+    },
+    "codex-cli": {
+      "type": "cli",
+      "name": "OpenAI Codex CLI",
+      "command": "codex",
+      "args_template": "exec --full-auto --model {model} {prompt}",
+      "models": ["o3", "o4-mini"]
+    }
+  }
+}
+```
+
+## Managing Presets
+
+### Web Portal
+
+```
+/dev-buddy-config
+```
+
+The AI Presets tab provides a visual interface for managing all presets with secure credential handling (keys masked by default, reveal button with rate limiting).
+
+### CLI Management
+
+```
+/dev-buddy-manage-presets
+```
+
+Operations:
+- **List** — Display all presets with masked credentials
+- **Add** — Create a new preset (API, subscription, or CLI)
+- **Update** — Modify fields on an existing preset (read-merge-write)
+- **Remove** — Delete a preset (warns if referenced in pipeline config)
+
+## Using Presets in Pipeline Config
+
+Reference a preset by name in the `provider` field of any pipeline stage:
+
+```json
+{
+  "type": "code-review",
+  "provider": "codex-cli",
+  "model": "o3"
+}
+```
+
+The `model` value must be in the preset's `models` array (for API/CLI presets) or a valid Claude model name (for subscription presets).
+
+## Security
+
+- **Key masking** — API keys are masked in all log output and web portal display (last 4 chars only)
+- **Localhost-only** — The web portal CORS is restricted to the exact `http://localhost:{port}` origin
+- **Auto-shutdown** — The web portal shuts down after 60 minutes of inactivity
+- **Environment variables** — Prefer providing credentials via environment variables rather than hardcoding
+- **Model validation** — Model identifiers must match `/^[a-z0-9.-]+$/` to prevent shell metacharacter injection

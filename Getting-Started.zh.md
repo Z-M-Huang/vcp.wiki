@@ -5,7 +5,16 @@
 - **[Claude Code](https://code.claude.com/)** —— Anthropic 推出的 Claude CLI 工具
 - **[Bun](https://bun.sh/)** —— 跨平台 hook 执行所需。VCP 的 hook 是通过 `bun` 直接运行的 TypeScript 文件。
 
-## 安装
+## 选择你的插件
+
+VCP 提供两个插件。根据你的需求安装一个或两个：
+
+| 插件 | 安装命令 | 适用于 |
+|------|----------|--------|
+| **VCP** | `/plugin install vcp@vcp` | 标准执行 —— 扫描、security gate、质量规则 |
+| **Dev Buddy** | `/plugin install vcp@dev-buddy` | 多 AI pipeline 编排 —— 功能开发和 bug 修复 |
+
+## 安装 VCP
 
 ### 从 Marketplace 安装
 
@@ -26,7 +35,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 # 然后在 Claude Code 配置中将 plugins/vcp 添加为插件源
 ```
 
-## 初始化项目
+### 初始化项目
 
 在项目目录中运行初始化 skill：
 
@@ -90,7 +99,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 
 完整 schema 文档请参阅 [[Configuration.zh]]。
 
-## 自动生效的功能
+### 自动生效的功能
 
 插件安装后，以下功能自动启用：
 
@@ -100,9 +109,9 @@ git clone https://github.com/Z-M-Huang/vcp.git
 | **安全门禁** | 每次 Write/Edit/Bash 调用时 | 实时拦截硬编码密钥、SQL 注入、eval 注入及其他危险模式 |
 | **停止提醒** | Claude 完成任务时 | 提醒你在提交前运行 VCP 检查 |
 
-## 运行首次扫描
+### 运行首次扫描
 
-### 全面审计
+#### 全面审计
 
 对目录进行全部适用标准（安全、架构、质量）的扫描：
 
@@ -110,7 +119,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 /vcp-audit src/
 ```
 
-### 依赖检查
+#### 依赖检查
 
 验证锁文件状态、版本范围和可疑包：
 
@@ -118,7 +127,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 /vcp-dependency-check
 ```
 
-### 提交前审查
+#### 提交前审查
 
 在提交前审查所有已暂存和已修改的文件：
 
@@ -128,7 +137,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 
 这将产生 **PASS** 或 **BLOCK** 结论。
 
-## 重新注入标准上下文
+### 重新注入标准上下文
 
 如果你正处于一个长会话中，希望刷新 AI 对 VCP 规则的感知（例如上下文压缩之后）：
 
@@ -136,12 +145,48 @@ git clone https://github.com/Z-M-Huang/vcp.git
 /vcp-context
 ```
 
-## 更新已有配置
+### 更新已有配置
 
 如果你已有 `.vcp.json` 但缺少 `pluginRoot` 字段（共享 TypeScript 模块所需），请重新运行 `/vcp-init`。它会检测到缺失的字段并补充，不会更改其他设置。运行 `/vcp-init` 还会在全局配置（`~/.vcp/config.json`）缺失时自动创建。
 
+## 安装 Dev Buddy
+
+### 从 Marketplace 安装
+
+```bash
+# 1. 添加 VCP marketplace（如尚未添加）
+/plugin marketplace add Z-M-Huang/vcp
+
+# 2. 安装 Dev Buddy 插件
+/plugin install vcp@dev-buddy
+```
+
+### 首次 Pipeline 运行
+
+启动功能开发 pipeline：
+
+```
+/dev-buddy-feature-implement 添加一个带邮箱和密码的登录页面
+```
+
+或启动 bug 修复 pipeline：
+
+```
+/dev-buddy-bug-fix 用户提交联系表单时收到 500 错误
+```
+
+Dev Buddy 首次运行时自动创建配置文件（`~/.vcp/dev-buddy.json` 和 `~/.vcp/ai-presets.json`），使用合理的默认值。
+
+详细操作指南请参见 [[Dev Buddy 快速入门|Dev-Buddy-Quick-Start.zh]]。
+
 ## 后续步骤
 
+### VCP
 - **[[Configuration.zh]]** —— 自定义作用域、合规要求、严重性阈值和忽略规则
 - **[[Skills Reference.zh]]** —— 全部 10 个 skill 的详细文档
 - **[[Three‐Layer Enforcement Model.zh]]** —— 了解三层机制如何协同工作
+
+### Dev Buddy
+- **[[Dev Buddy 快速入门|Dev-Buddy-Quick-Start.zh]]** —— 安装和首次 pipeline
+- **[[Dev Buddy 配置|Dev-Buddy-Configuration.zh]]** —— 配置 pipeline 阶段和 provider
+- **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]** —— 设置 Claude、API 和 CLI provider
