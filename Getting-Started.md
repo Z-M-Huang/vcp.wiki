@@ -57,7 +57,7 @@ This will:
    - `devops` — Containers, CI/CD, IaC, Kubernetes
 4. **Ask for confirmation** — Present the proposed configuration and let you adjust scopes, frameworks, compliance, exclude patterns, and severity threshold. Shows the standards URL from global config.
 5. **Discover plugin path** — Locate the VCP plugin installation directory
-6. **Write `.vcp.json`** — Save the configuration to your project root
+6. **Write `.vcp/config.json`** — Save the configuration to your project root
 
 ### Example `~/.vcp/config.json`
 
@@ -71,7 +71,7 @@ This will:
 }
 ```
 
-### Example `.vcp.json`
+### Example `.vcp/config.json`
 
 ```json
 {
@@ -147,7 +147,7 @@ If you're in a long session and want to refresh the AI's awareness of VCP rules 
 
 ### Updating an Existing Config
 
-If you already have a `.vcp.json` but it's missing the `pluginRoot` field (needed for the shared TypeScript modules), run `/vcp-init` again. It will detect the missing field and patch it in without changing your other settings. Running `/vcp-init` also creates the global config (`~/.vcp/config.json`) if missing.
+If you already have a `.vcp/config.json` but it's missing the `pluginRoot` field (needed for the shared TypeScript modules), run `/vcp-init` again. It will detect the missing field and patch it in without changing your other settings. Running `/vcp-init` also creates the global config (`~/.vcp/config.json`) if missing.
 
 ## Installing Dev Buddy
 
@@ -176,6 +176,8 @@ Or start a bug-fix pipeline:
 ```
 
 Dev Buddy auto-creates its config files (`~/.vcp/dev-buddy.json` and `~/.vcp/ai-presets.json`) on first run with sensible defaults.
+
+> **Team-based requirements:** To enable 5 specialist agents exploring your codebase in parallel during requirements gathering, set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in your environment. Without this, requirements gathering falls back to a single-agent mode.
 
 See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for a detailed walkthrough.
 

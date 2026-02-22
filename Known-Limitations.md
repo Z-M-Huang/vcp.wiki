@@ -66,7 +66,7 @@ All scanning skills call `resolve-config.ts` via Bash, which requires Bun. If Bu
 
 ### pluginRoot is a repo-controlled execution path
 
-The `pluginRoot` field in `.vcp.json` is committed to the repository. A malicious PR could theoretically change it to redirect execution to unintended scripts.
+The `pluginRoot` field in `.vcp/config.json` is committed to the repository. A malicious PR could theoretically change it to redirect execution to unintended scripts.
 
 **Mitigations applied:**
 1. Skills validate `pluginRoot` is an absolute path under `~/.claude/`
@@ -78,11 +78,11 @@ The `pluginRoot` field in `.vcp.json` is committed to the repository. A maliciou
 
 ### No auto-detection fallback for scanning skills
 
-Before Issue #34, scanning skills would auto-detect scopes if `.vcp.json` was missing. Now they require `.vcp.json` with a `pluginRoot` field. This is a deliberate "fail fast" design — unclear configuration should surface immediately rather than silently degrading.
+Before Issue #34, scanning skills would auto-detect scopes if `.vcp/config.json` was missing. Now they require `.vcp/config.json` with a `pluginRoot` field. This is a deliberate "fail fast" design — unclear configuration should surface immediately rather than silently degrading.
 
 ### pluginRoot differs per machine
 
-The `pluginRoot` field contains an absolute path that differs between machines. While `.vcp.json` should be committed to version control, the `pluginRoot` value will need to be updated per machine by running `/vcp-init`.
+The `pluginRoot` field contains an absolute path that differs between machines. While `.vcp/config.json` should be committed to version control, the `pluginRoot` value will need to be updated per machine by running `/vcp-init`.
 
 ## Platform
 

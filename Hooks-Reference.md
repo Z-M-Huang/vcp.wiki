@@ -82,12 +82,12 @@ VCP Security Gate — BLOCKED:
 **When suppressing (exit 0):** Outputs JSON to stdout (shown to user via `systemMessage`):
 
 ```json
-{"systemMessage":"VCP Security Gate — WARNING: Suppressed 1 finding(s) via .vcp.json ignore (CWE-798)."}
+{"systemMessage":"VCP Security Gate — WARNING: Suppressed 1 finding(s) via .vcp/config.json ignore (CWE-798)."}
 ```
 
 ### CWE Ignore
 
-Reads both `~/.vcp/config.json` (global) and `.vcp.json` (project) from `CLAUDE_PROJECT_DIR`. Merges ignore arrays from both configs (union). Filters patterns by CWE entries in the merged ignore list. For example, `"CWE-798"` in either config's ignore list disables all hardcoded secret patterns. Suppressed findings emit a warning via stdout JSON so the user is aware.
+Reads both `~/.vcp/config.json` (global) and `.vcp/config.json` (project) from `CLAUDE_PROJECT_DIR`. Merges ignore arrays from both configs (union). Filters patterns by CWE entries in the merged ignore list. For example, `"CWE-798"` in either config's ignore list disables all hardcoded secret patterns. Suppressed findings emit a warning via stdout JSON so the user is aware.
 
 The hook gracefully handles missing global config — if `~/.vcp/config.json` doesn't exist, only project ignores are used.
 
@@ -242,4 +242,4 @@ Each line: `ISO_TIMESTAMP [event] source: decision — details`
 | `CLAUDE_PLUGIN_ROOT` | hooks.json command templates | Resolves to the plugin directory at registration time |
 | `CLAUDE_PROJECT_DIR` | Hook scripts at runtime | The user's project root directory |
 
-Note: `CLAUDE_PLUGIN_ROOT` is a template variable expanded in hooks.json, not an environment variable available to scripts at runtime. Skills use `pluginRoot` from `.vcp.json` instead.
+Note: `CLAUDE_PLUGIN_ROOT` is a template variable expanded in hooks.json, not an environment variable available to scripts at runtime. Skills use `pluginRoot` from `.vcp/config.json` instead.

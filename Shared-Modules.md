@@ -54,7 +54,7 @@ The central module that all context generation and config resolution flows throu
 
 | Type | Description |
 |------|-------------|
-| `VcpConfig` | Parsed `.vcp.json` with fields: `version`, `scopes`, `compliance`, `ignore?`, `frameworks?`, `exclude?`, `severity?`, `pluginRoot?` |
+| `VcpConfig` | Parsed `.vcp/config.json` with fields: `version`, `scopes`, `compliance`, `ignore?`, `frameworks?`, `exclude?`, `severity?`, `pluginRoot?` |
 | `ParsedIgnores` | Categorized ignore entries: `{ standards: Set, rules: Set, cwes: Set }` |
 | `StandardEntry` | Single entry from manifest: `{ id, url, scope, severity, tags, applies }` |
 | `Manifest` | Parsed manifest.json: `{ version, repository, scopes, standards: StandardEntry[] }` |
@@ -64,7 +64,7 @@ The central module that all context generation and config resolution flows throu
 
 #### `loadConfig(projectRoot: string): Promise<VcpConfig | null>`
 
-Reads `.vcp.json` from the project root using `Bun.file()`. Returns parsed config or `null` if the file doesn't exist or can't be parsed.
+Reads `.vcp/config.json` from the project root using `Bun.file()`. Returns parsed config or `null` if the file doesn't exist or can't be parsed.
 
 #### `parseIgnoreList(ignore: string[]): ParsedIgnores`
 
@@ -153,7 +153,7 @@ bun resolve-config.ts [project-root]
 
 1. Reads `~/.vcp/config.json` (global config)
 2. If global config is missing, auto-creates it via `ensureGlobalConfig()` (uses `DEFAULT_MANIFEST_URL` + project's `pluginRoot`)
-3. Reads `.vcp.json` from the project root
+3. Reads `.vcp/config.json` from the project root
 4. Merges ignore arrays from both configs
 5. Fetches the standards manifest
 6. Resolves applicable standards (with ignore filtering)
@@ -188,7 +188,7 @@ bun resolve-config.ts [project-root]
 
 ### Why This Exists
 
-Before `resolve-config.ts`, each of the 4 scanning skills had ~25 lines of duplicated SKILL.md prose for fetching the manifest, reading `.vcp.json`, resolving scopes, and applying ignores. This CLI centralizes that logic in TypeScript so skills only need to call it via Bash and parse the JSON output.
+Before `resolve-config.ts`, each of the 4 scanning skills had ~25 lines of duplicated SKILL.md prose for fetching the manifest, reading `.vcp/config.json`, resolving scopes, and applying ignores. This CLI centralizes that logic in TypeScript so skills only need to call it via Bash and parse the JSON output.
 
 ---
 
@@ -270,8 +270,8 @@ All 4 hooks import `vcpLog` and `loadGlobalConfig`, read the `debug` flag from g
 |--------|-------|--------|
 | Execution | Bun runs TypeScript directly | AI interprets SKILL.md instructions |
 | Access to modules | `import` from relative paths | Call CLI via Bash |
-| Config access | `CLAUDE_PROJECT_DIR` env var | Read `.vcp.json` with `pluginRoot` |
-| Plugin path | `CLAUDE_PLUGIN_ROOT` (template var in hooks.json) | `pluginRoot` from `.vcp.json` |
+| Config access | `CLAUDE_PROJECT_DIR` env var | Read `.vcp/config.json` with `pluginRoot` |
+| Plugin path | `CLAUDE_PLUGIN_ROOT` (template var in hooks.json) | `pluginRoot` from `.vcp/config.json` |
 
 Both environments need the same logic (config loading, manifest fetch, standard resolution, ignore filtering). The shared module provides it once, with two access patterns:
 - **Hooks:** Direct `import`

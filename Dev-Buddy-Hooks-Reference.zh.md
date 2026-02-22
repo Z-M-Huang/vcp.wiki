@@ -13,11 +13,11 @@ Dev Buddy 使用两个 hook 进行 pipeline 执行。与 VCP 的 security gate�
 
 ### 用途
 
-通过读取 `.task/` 中的工件文件检测当前 pipeline 阶段，并将建议性指导注入 AI 的上下文。这帮助编排器保持方向，而无需记忆阶段特定的指令。
+通过读取 `.vcp/task/` 中的工件文件检测当前 pipeline 阶段，并将建议性指导注入 AI 的上下文。这帮助编排器保持方向，而无需记忆阶段特定的指令。
 
 ### 阶段检测
 
-Hook 通过检查哪些 `.task/*.json` 文件存在来确定当前阶段：
+Hook 通过检查哪些 `.vcp/task/*.json` 文件存在来确定当前阶段：
 
 - 无 `pipeline-tasks.json` → 无活跃 pipeline，不提供指导
 - 有 `pipeline-tasks.json` → 读取 `resolved_config` 以确定阶段类型和数量

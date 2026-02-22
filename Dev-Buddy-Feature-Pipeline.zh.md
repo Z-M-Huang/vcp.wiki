@@ -44,11 +44,11 @@ Pipeline 使用 Claude Code 的 `TaskCreate`/`TaskUpdate`/`TaskList` 工具通�
 
 | 专家 | 关注点 | 输出文件 |
 |------|--------|----------|
-| **Technical Analyst** | 现有代码、模式、约束、依赖 | `.task/analysis-technical.json` |
-| **UX/Domain Analyst** | 用户工作流、边界情况、行业模式、可访问性 | `.task/analysis-ux-domain.json` |
-| **Security Analyst** | OWASP 相关性、威胁模型、非功能性需求 | `.task/analysis-security.json` |
-| **Performance Analyst** | 负载影响、可扩展性、资源使用、瓶颈 | `.task/analysis-performance.json` |
-| **Architecture Analyst** | 设计模式、SOLID 原则、代码组织 | `.task/analysis-architecture.json` |
+| **Technical Analyst** | 现有代码、模式、约束、依赖 | `.vcp/task/analysis-technical.json` |
+| **UX/Domain Analyst** | 用户工作流、边界情况、行业模式、可访问性 | `.vcp/task/analysis-ux-domain.json` |
+| **Security Analyst** | OWASP 相关性、威胁模型、非功能性需求 | `.vcp/task/analysis-security.json` |
+| **Performance Analyst** | 负载影响、可扩展性、资源使用、瓶颈 | `.vcp/task/analysis-performance.json` |
+| **Architecture Analyst** | 设计模式、SOLID 原则、代码组织 | `.vcp/task/analysis-architecture.json` |
 
 专家探索期间：
 1. 编排器接收专家消息（自动传递）

@@ -28,7 +28,7 @@ Session Start                    During Coding                    Before Commit
 
 在会话启动时，`security-context.ts` 钩子执行以下步骤：
 
-1. 加载全局配置（`~/.vcp/config.json`）和项目配置（`.vcp.json`）
+1. 加载全局配置（`~/.vcp/config.json`）和项目配置（`.vcp/config.json`）
 2. 解析标准 URL（项目覆盖 → 全局配置 → 不可用）
 3. 从解析后的 URL 获取标准 manifest
 4. 将全局默认值（严重程度、忽略规则合并）应用到项目配置
@@ -121,7 +121,7 @@ Session Start                    During Coding                    Before Commit
 
 ### CWE 忽略
 
-安全网关同时读取 `~/.vcp/config.json`（全局）和 `.vcp.json`（项目），合并两者的忽略数组。来自任一配置的 CWE 级别条目将抑制对应的模式。例如，如果 `"CWE-798"` 出现在全局 `defaults.ignore` 或项目 `ignore` 列表中，硬编码密钥模式将不会被拦截。
+安全网关同时读取 `~/.vcp/config.json`（全局）和 `.vcp/config.json`（项目），合并两者的忽略数组。来自任一配置的 CWE 级别条目将抑制对应的模式。例如，如果 `"CWE-798"` 出现在全局 `defaults.ignore` 或项目 `ignore` 列表中，硬编码密钥模式将不会被拦截。
 
 ## 三层如何协同工作
 

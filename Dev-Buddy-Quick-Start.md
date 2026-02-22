@@ -15,6 +15,7 @@ Key capabilities:
 
 - **[Claude Code](https://code.claude.com/)** — Anthropic's CLI for Claude
 - **[Bun](https://bun.sh/)** — Required for hook execution and pipeline scripts
+- **Environment variable** — Set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` to enable team-based requirements gathering (5 specialist agents exploring your codebase in parallel). Without this, requirements gathering falls back to a single-agent mode.
 
 ## Installation
 
@@ -62,7 +63,7 @@ Once installed, two hooks run automatically during pipeline execution:
 
 | Hook | Event | What It Does |
 |------|-------|--------------|
-| **Guidance hook** | `UserPromptSubmit` | Detects current pipeline phase from `.task/` artifacts, injects advisory guidance |
+| **Guidance hook** | `UserPromptSubmit` | Detects current pipeline phase from `.vcp/task/` artifacts, injects advisory guidance |
 | **Review validator** | `SubagentStop` | Validates reviewer outputs — blocks reviews that skip acceptance criteria verification |
 
 ## Other Skills

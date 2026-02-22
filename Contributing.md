@@ -79,19 +79,25 @@ Skills are AI-driven and tested by running them in Claude Code:
 
 ```
 vcp/
-├── standards/           # AI-optimized principled standards (30 across 9 scopes)
+├── standards/           # AI-optimized principled standards (32 across 9 scopes)
 │   ├── manifest.json    # v2 manifest — indexes scope manifests
 │   ├── scopes/          # Per-scope manifest files (core.json, web-backend.json, etc.)
 │   ├── core-security.md # Flat: all .md files in root with {scope}-{topic}.md naming
 │   ├── core-architecture.md
 │   └── ...              # (30 total standard files)
 ├── plugins/             # Claude Code plugins
-│   └── vcp/             # All VCP skills, hooks, and agents
-│       ├── agents/      # 1 agent (migration-planner)
-│       ├── hooks/       # 4 hooks (security-gate, security-context, test-quality-warning, stop-reminder)
-│       ├── lib/         # Shared TypeScript modules
-│       └── skills/      # 10 skills
-├── schemas/             # JSON schemas (vcp.schema.json)
+│   ├── vcp/             # VCP plugin — standards enforcement
+│   │   ├── agents/      # 1 agent (migration-planner)
+│   │   ├── hooks/       # 4 hooks (security-gate, security-context, test-quality-warning, stop-reminder)
+│   │   ├── lib/         # Shared TypeScript modules
+│   │   └── skills/      # 10 skills
+│   └── dev-buddy/       # Dev Buddy plugin — multi-AI pipeline orchestration
+│       ├── agents/      # 7 agents (requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, cli-executor)
+│       ├── hooks/       # 2 hooks (guidance-hook, review-validator)
+│       ├── scripts/     # Pipeline orchestrator, config server, CLI executor
+│       ├── skills/      # 4 skills
+│       └── web/         # Configuration portal (Alpine.js SPA)
+├── schemas/             # JSON schemas (vcp.schema.json, dev-buddy.schema.json)
 └── .claude-plugin/      # Marketplace manifest
 ```
 
@@ -104,4 +110,4 @@ vcp/
 
 ## License
 
-All contributions are under the [MIT License](https://github.com/Z-M-Huang/vcp/blob/main/LICENSE).
+All contributions are under the [Apache License 2.0](https://github.com/Z-M-Huang/vcp/blob/main/LICENSE.md).

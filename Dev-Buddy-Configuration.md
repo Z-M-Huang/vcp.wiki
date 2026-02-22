@@ -59,7 +59,7 @@ Each stage entry has three required fields: `type`, `provider`, and `model`.
 
 - **`type`** — One of the 6 stage types above
 - **`provider`** — Name of a preset defined in `~/.vcp/ai-presets.json`
-- **`model`** — Model identifier (must match `/^[a-z0-9.-]+$/`)
+- **`model`** — Model identifier (must match `/^[a-zA-Z0-9._-]+$/`)
 
 ### Constraints
 

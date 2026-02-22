@@ -79,7 +79,7 @@ See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 
 ### VCP Plugin
 - **[[Getting Started]]** — Installation, initialization, first scan
-- **[[Configuration]]** — `.vcp.json` schema, scopes, compliance, ignore rules
+- **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance, ignore rules
 - **[[Skills Reference]]** — All 10 skills with usage, options, and output formats
 - **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work together
 - **[[Hooks Reference]]** — All 4 hooks with triggers, behavior, and exit codes

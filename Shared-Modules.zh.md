@@ -54,7 +54,7 @@ plugins/vcp/lib/
 
 | 类型 (Type) | 描述 (Description) |
 |------|-------------|
-| `VcpConfig` | 解析后的 `.vcp.json`，包含字段：`version`、`scopes`、`compliance`、`ignore?`、`frameworks?`、`exclude?`、`severity?`、`pluginRoot?` |
+| `VcpConfig` | 解析后的 `.vcp/config.json`，包含字段：`version`、`scopes`、`compliance`、`ignore?`、`frameworks?`、`exclude?`、`severity?`、`pluginRoot?` |
 | `ParsedIgnores` | 分类后的忽略条目：`{ standards: Set, rules: Set, cwes: Set }` |
 | `StandardEntry` | 清单中的单个条目：`{ id, url, scope, severity, tags, applies }` |
 | `Manifest` | 解析后的 manifest.json：`{ version, repository, scopes, standards: StandardEntry[] }` |
@@ -64,7 +64,7 @@ plugins/vcp/lib/
 
 #### `loadConfig(projectRoot: string): Promise<VcpConfig | null>`
 
-使用 `Bun.file()` 从项目根目录读取 `.vcp.json`。返回解析后的配置，如果文件不存在或无法解析则返回 `null`。
+使用 `Bun.file()` 从项目根目录读取 `.vcp/config.json`。返回解析后的配置，如果文件不存在或无法解析则返回 `null`。
 
 #### `parseIgnoreList(ignore: string[]): ParsedIgnores`
 
@@ -153,7 +153,7 @@ bun resolve-config.ts [project-root]
 
 1. 读取 `~/.vcp/config.json`（全局配置）
 2. 如果全局配置缺失，通过 `ensureGlobalConfig()` 自动创建（使用 `DEFAULT_MANIFEST_URL` + 项目的 `pluginRoot`）
-3. 从项目根目录读取 `.vcp.json`
+3. 从项目根目录读取 `.vcp/config.json`
 4. 合并两个配置的 ignore 数组
 5. 获取标准清单
 6. 解析适用的标准（应用忽略过滤）
@@ -188,7 +188,7 @@ bun resolve-config.ts [project-root]
 
 ### 存在的原因
 
-在 `resolve-config.ts` 出现之前，4 个扫描类 skills 各自在 SKILL.md 中有约 25 行重复的描述来获取清单、读取 `.vcp.json`、解析 scopes 和应用忽略规则。这个 CLI 将这些逻辑集中到 TypeScript 中，使 skills 只需通过 Bash 调用并解析 JSON 输出即可。
+在 `resolve-config.ts` 出现之前，4 个扫描类 skills 各自在 SKILL.md 中有约 25 行重复的描述来获取清单、读取 `.vcp/config.json`、解析 scopes 和应用忽略规则。这个 CLI 将这些逻辑集中到 TypeScript 中，使 skills 只需通过 Bash 调用并解析 JSON 输出即可。
 
 ---
 
@@ -270,8 +270,8 @@ ISO_TIMESTAMP [event] source: decision — details
 |--------|-------|--------|
 | 执行方式 | Bun 直接运行 TypeScript | AI 解释 SKILL.md 指令 |
 | 模块访问 | 通过相对路径 `import` | 通过 Bash 调用 CLI |
-| 配置访问 | `CLAUDE_PROJECT_DIR` 环境变量 | 通过 `pluginRoot` 读取 `.vcp.json` |
-| 插件路径 | `CLAUDE_PLUGIN_ROOT`（hooks.json 中的模板变量） | `.vcp.json` 中的 `pluginRoot` |
+| 配置访问 | `CLAUDE_PROJECT_DIR` 环境变量 | 通过 `pluginRoot` 读取 `.vcp/config.json` |
+| 插件路径 | `CLAUDE_PLUGIN_ROOT`（hooks.json 中的模板变量） | `.vcp/config.json` 中的 `pluginRoot` |
 
 两种环境都需要相同的逻辑（配置加载、清单获取、标准解析、忽略过滤）。共享模块将其统一实现一次，提供两种访问模式：
 - **Hooks：** 直接 `import`

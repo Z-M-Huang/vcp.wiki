@@ -82,12 +82,12 @@ VCP Security Gate — BLOCKED:
 **抑制时（退出码 0）：** 将 JSON 输出到 stdout（通过 `systemMessage` 展示给用户）：
 
 ```json
-{"systemMessage":"VCP Security Gate — WARNING: Suppressed 1 finding(s) via .vcp.json ignore (CWE-798)."}
+{"systemMessage":"VCP Security Gate — WARNING: Suppressed 1 finding(s) via .vcp/config.json ignore (CWE-798)."}
 ```
 
 ### CWE 忽略
 
-读取 `CLAUDE_PROJECT_DIR` 下的 `~/.vcp/config.json`（全局）和 `.vcp.json`（项目）。合并两个配置的 ignore 数组（取并集）。根据合并后的 ignore 列表中的 CWE 条目过滤模式。例如，任一配置的 ignore 列表中包含 `"CWE-798"` 将禁用所有硬编码密钥模式。被抑制的发现会通过 stdout JSON 发出警告，以便用户知晓。
+读取 `CLAUDE_PROJECT_DIR` 下的 `~/.vcp/config.json`（全局）和 `.vcp/config.json`（项目）。合并两个配置的 ignore 数组（取并集）。根据合并后的 ignore 列表中的 CWE 条目过滤模式。例如，任一配置的 ignore 列表中包含 `"CWE-798"` 将禁用所有硬编码密钥模式。被抑制的发现会通过 stdout JSON 发出警告，以便用户知晓。
 
 该 hook 优雅地处理全局配置缺失的情况——如果 `~/.vcp/config.json` 不存在，则仅使用项目级忽略规则。
 
@@ -242,4 +242,4 @@ VCP Security Gate — BLOCKED:
 | `CLAUDE_PLUGIN_ROOT` | hooks.json 命令模板 | 在注册时解析为插件目录 |
 | `CLAUDE_PROJECT_DIR` | 运行时的 hook 脚本 | 用户的项目根目录 |
 
-注意：`CLAUDE_PLUGIN_ROOT` 是在 hooks.json 中展开的模板变量，而非脚本运行时可用的环境变量。Skills 使用 `.vcp.json` 中的 `pluginRoot` 替代。
+注意：`CLAUDE_PLUGIN_ROOT` 是在 hooks.json 中展开的模板变量，而非脚本运行时可用的环境变量。Skills 使用 `.vcp/config.json` 中的 `pluginRoot` 替代。

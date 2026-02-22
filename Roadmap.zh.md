@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-VCP 目前处于活跃开发阶段（v0.2.0）。VCP 插件已可使用，包含 32 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
+VCP 目前处于活跃开发阶段（v0.2.1）。VCP 插件已可使用，包含 32 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
 
 ## 已完成
 
@@ -28,7 +28,7 @@ VCP 目前处于活跃开发阶段（v0.2.0）。VCP 插件已可使用，包含
 - [x] [Database Encryption](https://github.com/Z-M-Huang/vcp/issues/30) — TDE、列级加密、密钥管理
 - [x] [Database Schema Security](https://github.com/Z-M-Huang/vcp/issues/31) — 行级安全、数据分级、审计触发器、脱敏
 - [x] [Standards Manifest](https://github.com/Z-M-Huang/vcp/issues/32) — 用于 AI 技能发现和路由的 manifest.json
-- [x] [Skill Routing Design](https://github.com/Z-M-Huang/vcp/issues/33) — 上下文检测、.vcp.json 配置、标准加载
+- [x] [Skill Routing Design](https://github.com/Z-M-Huang/vcp/issues/33) — 上下文检测、.vcp/config.json 配置、标准加载
 - [x] [Proactive security context](https://github.com/Z-M-Huang/vcp/issues/34) — SessionStart 钩子和 `/vcp-context` 技能，用于标准注入
 - [x] [CWE-22 Path Traversal](https://github.com/Z-M-Huang/vcp/issues/35) — 路径规范化、遍历序列拦截、白名单
 - [x] [CWE-434 File Upload](https://github.com/Z-M-Huang/vcp/issues/36) — Magic byte 验证、大小限制、存储在 webroot 之外
@@ -57,5 +57,5 @@ VCP 目前处于活跃开发阶段（v0.2.0）。VCP 插件已可使用，包含
 | 版本 (Version) | 目标 (Target) | 关键交付物 (Key Deliverables) |
 |---------|--------|-----------------|
 | 0.1.0 | 已完成 | 9 个作用域的 32 项标准、10 个技能、1 个 agent、4 个钩子、安全网关（19 个模式 / 9 个 CWE） |
-| 0.2.0 | 当前 | Dev Buddy 插件 — 多 AI pipeline 编排、4 个 skill、7 个 agent、2 个 hook、可配置 pipeline |
+| 0.2.1 | 当前 | Dev Buddy 插件 — 多 AI pipeline 编排、4 个 skill、7 个 agent、2 个 hook、可配置 pipeline |
 | 1.0.0 | 待定 | 市场发布、固定标准版本、合规性模型 |

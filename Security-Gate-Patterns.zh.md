@@ -174,7 +174,7 @@ Security gate hook（`security-gate.ts`）对代码检查 9 个 CWE 类别下的
 
 ## 忽略行为
 
-可通过在 `.vcp.json` 的 `ignore` 数组中添加 CWE 条目来抑制模式：
+可通过在 `.vcp/config.json` 的 `ignore` 数组中添加 CWE 条目来抑制模式：
 
 ```json
 {

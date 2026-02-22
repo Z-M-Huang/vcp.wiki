@@ -1,6 +1,6 @@
 # 配置
 
-VCP 通过项目根目录中的 `.vcp.json` 文件进行配置。该文件由 `/vcp-init` 创建，供所有 VCP skill 和 hook 读取。
+VCP 通过项目根目录中的 `.vcp/config.json` 文件进行配置。该文件由 `/vcp-init` 创建，供所有 VCP skill 和 hook 读取。
 
 使用 `/vcp-config` 可通过自然语言命令查看和修改配置（例如 `/vcp-config ignore core-architecture`、`/vcp-config enable database scope`）。支持的完整命令列表请参阅 [[Skills Reference.zh]]。
 
@@ -50,7 +50,7 @@ VCP 插件安装目录的绝对路径。
 
 #### `defaults`（可选）
 
-机器级默认值。运行时只应用 `severity` 和 `ignore` —— 项目未指定 `severity` 时使用全局默认值，`ignore` 条目与项目列表合并（取并集）。`scopes` 和 `compliance` 默认值仅在 `/vcp-init` 创建新项目配置时作为起始点使用，运行时不会应用，因为两者在 `.vcp.json` 中都是必填字段。
+机器级默认值。运行时只应用 `severity` 和 `ignore` —— 项目未指定 `severity` 时使用全局默认值，`ignore` 条目与项目列表合并（取并集）。`scopes` 和 `compliance` 默认值仅在 `/vcp-init` 创建新项目配置时作为起始点使用，运行时不会应用，因为两者在 `.vcp/config.json` 中都是必填字段。
 
 ```json
 "defaults": {
@@ -92,7 +92,7 @@ VCP 插件安装目录的绝对路径。
 
 ## 配置解析
 
-VCP 从两个来源解析配置：全局配置（`~/.vcp/config.json`）提供机器级常量和默认值，项目配置（`.vcp.json`）提供项目级覆盖。
+VCP 从两个来源解析配置：全局配置（`~/.vcp/config.json`）提供机器级常量和默认值，项目配置（`.vcp/config.json`）提供项目级覆盖。
 
 | 字段 (Field) | 解析顺序 (Resolution Order) | 说明 (Notes) |
 |------|------|------|
@@ -227,7 +227,7 @@ VCP 标准清单的 URL。指定后会覆盖全局配置中的 `standards_url`�
 
 **重要：** 当安全相关标准或合规标准被抑制时，skill 会显示警告：
 
-> **警告：关键安全发现被 ignore 配置抑制。请审查 .vcp.json 中的 ignore 列表。**
+> **警告：关键安全发现被 ignore 配置抑制。请审查 .vcp/config.json 中的 ignore 列表。**
 
 大多数项目应以空的 ignore 列表开始。仅在有明确且合理的理由时才添加条目。
 
@@ -275,7 +275,7 @@ VCP 插件安装目录的绝对路径。由 `/vcp-init` 自动设置 —— 不�
 
 ## 忽略过滤的工作原理
 
-在处理之前，全局配置 `defaults.ignore` 和项目 `.vcp.json` 中 `ignore` 字段的条目会被合并（取并集），形成最终的忽略列表。
+在处理之前，全局配置 `defaults.ignore` 和项目 `.vcp/config.json` 中 `ignore` 字段的条目会被合并（取并集），形成最终的忽略列表。
 
 忽略条目在三个层级被处理：
 
@@ -287,4 +287,4 @@ VCP 插件安装目录的绝对路径。由 `/vcp-init` 自动设置 —— 不�
 
 ## 版本控制
 
-`.vcp.json` 应提交到仓库，以确保所有团队成员使用相同的配置。`pluginRoot` 字段因机器而异，但会在运行 `/vcp-init` 时解析。
+`.vcp/config.json` 应提交到仓库，以确保所有团队成员使用相同的配置。`pluginRoot` 字段因机器而异，但会在运行 `/vcp-init` 时解析。

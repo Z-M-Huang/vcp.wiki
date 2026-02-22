@@ -57,7 +57,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
    - `devops` —— 容器、CI/CD、IaC、Kubernetes
 4. **确认配置** —— 展示建议的配置方案，允许你调整作用域、框架、合规要求、排除模式和严重性阈值。同时显示全局配置中的标准 URL。
 5. **发现插件路径** —— 定位 VCP 插件安装目录
-6. **写入 `.vcp.json`** —— 将配置保存到项目根目录
+6. **写入 `.vcp/config.json`** —— 将配置保存到项目根目录
 
 ### `~/.vcp/config.json` 示例
 
@@ -71,7 +71,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 }
 ```
 
-### `.vcp.json` 示例
+### `.vcp/config.json` 示例
 
 ```json
 {
@@ -147,7 +147,7 @@ git clone https://github.com/Z-M-Huang/vcp.git
 
 ### 更新已有配置
 
-如果你已有 `.vcp.json` 但缺少 `pluginRoot` 字段（共享 TypeScript 模块所需），请重新运行 `/vcp-init`。它会检测到缺失的字段并补充，不会更改其他设置。运行 `/vcp-init` 还会在全局配置（`~/.vcp/config.json`）缺失时自动创建。
+如果你已有 `.vcp/config.json` 但缺少 `pluginRoot` 字段（共享 TypeScript 模块所需），请重新运行 `/vcp-init`。它会检测到缺失的字段并补充，不会更改其他设置。运行 `/vcp-init` 还会在全局配置（`~/.vcp/config.json`）缺失时自动创建。
 
 ## 安装 Dev Buddy
 
@@ -176,6 +176,8 @@ git clone https://github.com/Z-M-Huang/vcp.git
 ```
 
 Dev Buddy 首次运行时自动创建配置文件（`~/.vcp/dev-buddy.json` 和 `~/.vcp/ai-presets.json`），使用合理的默认值。
+
+> **基于团队的需求收集：** 要启用 5 个专家 agent 在需求收集阶段并行探索代码库，需设置环境变量 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`。未设置此变量时，需求收集将回退为单 agent 模式。
 
 详细操作指南请参见 [[Dev Buddy 快速入门|Dev-Buddy-Quick-Start.zh]]。
 

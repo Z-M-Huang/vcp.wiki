@@ -25,7 +25,7 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 **用于：** Feature pipeline（需求阶段）
 
 **关键行为：**
-- 在**综合模式**下运行 —— 读取专家队友的分析文件（`.task/analysis-*.json`）
+- 在**综合模式**下运行 —— 读取专家队友的分析文件（`.vcp/task/analysis-*.json`）
 - 通过 `AskUserQuestion` 与用户验证范围
 - 在写入最终用户故事之前获取用户明确批准
 - 生成 `user-story.json`，包含标题、需求、验收标准、范围和测试标准

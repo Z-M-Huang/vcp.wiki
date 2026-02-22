@@ -26,7 +26,8 @@ No. VCP catches common patterns and enforces standards, but it does not replace 
 See [[Getting Started]] for the full guide. The short version:
 
 ```
-claude plugin add vcp
+/plugin marketplace add Z-M-Huang/vcp
+/plugin install vcp@vcp
 /vcp-init
 ```
 
@@ -38,7 +39,7 @@ Yes. VCP hooks are TypeScript files executed directly by [Bun](https://bun.sh/).
 
 `/vcp-init` searches for the VCP marker file under `~/.claude/`. If it can't find it, it warns you and omits the `pluginRoot` field. Without `pluginRoot`, scanning skills won't work — they'll ask you to run `/vcp-init` again after the plugin is properly installed.
 
-### Can I use VCP without `.vcp.json`?
+### Can I use VCP without `.vcp/config.json`?
 
 Partially:
 - **Security gate** works without config (blocks all patterns, no CWE ignores)
@@ -78,7 +79,7 @@ Don't add compliance frameworks "just in case" — they add significant rule cov
 
 ### How do I suppress a rule that doesn't apply?
 
-Add it to the `ignore` array in `.vcp.json`:
+Add it to the `ignore` array in `.vcp/config.json`:
 
 ```json
 "ignore": [
@@ -145,7 +146,7 @@ Common fixes:
 
 ### Can I disable the security gate for a specific CWE?
 
-Yes, add the CWE to your `.vcp.json` ignore list:
+Yes, add the CWE to your `.vcp/config.json` ignore list:
 
 ```json
 "ignore": ["CWE-798"]
@@ -204,17 +205,17 @@ Yes. The default configuration uses only `anthropic-subscription` (your Claude C
 
 ### How do I add Codex as a reviewer?
 
-1. Install Codex CLI: `npm install -g @openai/codex`
-2. Add a CLI preset:
+1. Install the CLI tool from your provider (e.g., `npm install -g @openai/codex` for OpenAI Codex — check your provider's documentation for the correct package and installation method).
+2. Add a CLI preset via the web portal or CLI:
    ```
    /dev-buddy-manage-presets
    ```
-   Add a preset with type `cli`, command `codex`, and args template `exec --full-auto --model {model} {prompt}`.
+   Add a preset with type `cli`, the command name, and an args template with `{model}`, `{prompt}`, `{output_file}`, and `{schema_path}` placeholders.
 3. Update your pipeline config to reference the preset in plan-review or code-review stages.
 
-### What are the `.task/` files?
+### What are the `.vcp/task/` files?
 
-Dev Buddy creates a `.task/` directory in your project root during pipeline execution. It contains:
+Dev Buddy creates a `.vcp/task/` directory in your project root during pipeline execution. It contains:
 - `pipeline-tasks.json` — Pipeline state and configuration snapshot
 - `user-story.json` — Requirements and acceptance criteria
 - `plan-refined.json` — Implementation plan
@@ -224,13 +225,13 @@ Dev Buddy creates a `.task/` directory in your project root during pipeline exec
 - `code-review-*.json` — Code review results
 - `analysis-*.json` — Specialist analysis files (feature only)
 
-These files are cleaned up when the pipeline resets. Consider adding `.task/` to your `.gitignore`.
+These files are cleaned up when the pipeline resets. Consider adding `.vcp/task/` to your `.gitignore`.
 
 ### How do I reset a stuck pipeline?
 
 If a pipeline gets stuck:
 1. Check task state with `TaskList()` (requires an active pipeline team)
-2. Check artifact files in `.task/`
+2. Check artifact files in `.vcp/task/`
 3. Reset the pipeline:
    ```bash
    bun "${CLAUDE_PLUGIN_ROOT}/scripts/orchestrator.ts" reset

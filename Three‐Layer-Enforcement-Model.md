@@ -28,7 +28,7 @@ Session Start                    During Coding                    Before Commit
 
 At session start, the `security-context.ts` hook:
 
-1. Loads global config (`~/.vcp/config.json`) and project config (`.vcp.json`)
+1. Loads global config (`~/.vcp/config.json`) and project config (`.vcp/config.json`)
 2. Resolves the standards URL (project override → global config → not available)
 3. Fetches the standards manifest from the resolved URL
 4. Applies global defaults (severity, ignore merge) to the project config
@@ -121,7 +121,7 @@ See [[Security Gate Patterns]] for the full pattern reference.
 
 ### CWE Ignore
 
-The security gate reads both `~/.vcp/config.json` (global) and `.vcp.json` (project), merging their ignore arrays. CWE-level entries from either config suppress the corresponding pattern. For example, if `"CWE-798"` is in the global `defaults.ignore` or the project `ignore` list, hardcoded secret patterns are not blocked.
+The security gate reads both `~/.vcp/config.json` (global) and `.vcp/config.json` (project), merging their ignore arrays. CWE-level entries from either config suppress the corresponding pattern. For example, if `"CWE-798"` is in the global `defaults.ignore` or the project `ignore` list, hardcoded secret patterns are not blocked.
 
 ## How the Layers Complement Each Other
 

@@ -1,6 +1,6 @@
 # Configuration
 
-VCP is configured via a `.vcp.json` file in your project root. This file is created by `/vcp-init` and read by all VCP skills and hooks.
+VCP is configured via a `.vcp/config.json` file in your project root. This file is created by `/vcp-init` and read by all VCP skills and hooks.
 
 Use `/vcp-config` to view and modify your configuration via natural language commands (e.g., `/vcp-config ignore core-architecture`, `/vcp-config enable database scope`). See the [[Skills Reference]] for the full list of supported commands.
 
@@ -50,7 +50,7 @@ Use `/vcp-config global set debug true` to enable, or edit `~/.vcp/config.json` 
 
 #### `defaults` (optional)
 
-Machine-wide defaults. At runtime, only `severity` and `ignore` are applied — `severity` is used when a project omits it, and `ignore` entries are merged (union) with the project's list. The `scopes` and `compliance` defaults are only used as starting points when `/vcp-init` creates a new project config — they are not applied at runtime because both are required fields in `.vcp.json`.
+Machine-wide defaults. At runtime, only `severity` and `ignore` are applied — `severity` is used when a project omits it, and `ignore` entries are merged (union) with the project's list. The `scopes` and `compliance` defaults are only used as starting points when `/vcp-init` creates a new project config — they are not applied at runtime because both are required fields in `.vcp/config.json`.
 
 ```json
 "defaults": {
@@ -92,7 +92,7 @@ Machine-wide defaults. At runtime, only `severity` and `ignore` are applied — 
 
 ## Config Resolution
 
-VCP resolves configuration from two sources: the global config (`~/.vcp/config.json`) provides machine constants and defaults, while the project config (`.vcp.json`) provides per-project overrides.
+VCP resolves configuration from two sources: the global config (`~/.vcp/config.json`) provides machine constants and defaults, while the project config (`.vcp/config.json`) provides per-project overrides.
 
 | Field | Resolution Order | Notes |
 |-------|-----------------|-------|
@@ -227,7 +227,7 @@ Array of entries to suppress. Supports three formats:
 
 **Important:** When security-scoped standards or compliance standards are suppressed, skills will display a warning:
 
-> **WARNING: Critical security findings suppressed by ignore config. Review .vcp.json ignore list.**
+> **WARNING: Critical security findings suppressed by ignore config. Review .vcp/config.json ignore list.**
 
 Most projects should start with an empty ignore list. Add entries only when you have a specific, justified reason to suppress a rule.
 
@@ -275,7 +275,7 @@ This path is validated by all skills before use:
 
 ## How Ignore Filtering Works
 
-Before processing, ignore entries from the global config's `defaults.ignore` and the project's `.vcp.json` `ignore` field are merged (union) to create the final ignore list.
+Before processing, ignore entries from the global config's `defaults.ignore` and the project's `.vcp/config.json` `ignore` field are merged (union) to create the final ignore list.
 
 Ignore entries are then processed at three levels:
 
@@ -287,4 +287,4 @@ Ignore entries are then processed at three levels:
 
 ## Version Control
 
-`.vcp.json` should be committed to your repository so all team members use the same configuration. The `pluginRoot` field will differ per machine but is resolved at runtime by `/vcp-init`.
+`.vcp/config.json` should be committed to your repository so all team members use the same configuration. The `pluginRoot` field will differ per machine but is resolved at runtime by `/vcp-init`.

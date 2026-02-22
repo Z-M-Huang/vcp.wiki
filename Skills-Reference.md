@@ -14,7 +14,7 @@ VCP provides **10 skills** — 1 for initialization, 1 for configuration managem
 
 ### What It Does
 
-1. Checks for existing configs (`~/.vcp/config.json` and `.vcp.json`):
+1. Checks for existing configs (`~/.vcp/config.json` and `.vcp/config.json`):
    - **Both exist with `pluginRoot`** — Asks if you want to reconfigure or keep them
    - **Global exists, no project** — Skips to project setup, reuses global values
    - **No global config** — Creates `~/.vcp/config.json` first (asks about custom standards URL)
@@ -23,7 +23,7 @@ VCP provides **10 skills** — 1 for initialization, 1 for configuration managem
 3. Determines applicable scopes and suggests exclude patterns
 4. Asks for your confirmation before writing
 5. Discovers the VCP plugin installation path
-6. Writes `.vcp.json` to the project root (copies `pluginRoot` from global config)
+6. Writes `.vcp/config.json` to the project root (copies `pluginRoot` from global config)
 
 ### Allowed Tools
 
@@ -69,7 +69,7 @@ Read, Write, Glob, Grep, Bash, WebFetch, AskUserQuestion
 
 ### What It Does
 
-1. Reads `.vcp.json` from the project root
+1. Reads `.vcp/config.json` from the project root
 2. Interprets your natural language command to determine the action
 3. Validates the change (checks standard IDs against the manifest, verifies scope/compliance/severity values)
 4. If the change suppresses security or compliance findings, asks for explicit confirmation
@@ -114,7 +114,7 @@ Read, Write, WebFetch, AskUserQuestion
 
 ### Notes
 
-- Requires `.vcp.json` to exist — run `/vcp-init` first
+- Requires `.vcp/config.json` to exist — run `/vcp-init` first
 - Validates standard IDs against the manifest to prevent typos
 - Detects duplicates before adding and missing entries before removing
 - Preserves all existing config fields when modifying
@@ -133,7 +133,7 @@ Read, Write, WebFetch, AskUserQuestion
 
 ### What It Does
 
-1. Reads `pluginRoot` from `.vcp.json`
+1. Reads `pluginRoot` from `.vcp/config.json`
 2. Validates the plugin path (absolute, under `~/.claude/`, no shell metacharacters, marker file exists)
 3. Runs `generate-context.ts` which:
    - Loads project config
@@ -174,8 +174,8 @@ Read, Glob, Bash
 
 ### Notes
 
-- If `.vcp.json` is missing or has no `pluginRoot`, tells you to run `/vcp-init`
-- Falls back to core rules only when no `.vcp.json` exists (in the hook path)
+- If `.vcp/config.json` is missing or has no `pluginRoot`, tells you to run `/vcp-init`
+- Falls back to core rules only when no `.vcp/config.json` exists (in the hook path)
 - Token budget: ~700 tokens (core only), ~1,500 tokens (core + all scopes)
 - Critical-severity standards are prioritized when truncating
 

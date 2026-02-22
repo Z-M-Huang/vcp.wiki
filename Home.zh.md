@@ -79,7 +79,7 @@ Pipeline 使用基于任务的执行（`blockedBy` 依赖）来防止阶段跳�
 
 ### VCP 插件
 - **[[Getting Started.zh]]** —— 安装、初始化、首次扫描
-- **[[Configuration.zh]]** —— `.vcp.json` schema、作用域、合规、忽略规则
+- **[[Configuration.zh]]** —— `.vcp/config.json` schema、作用域、合规、忽略规则
 - **[[Skills Reference.zh]]** —— 全部 10 个 skill 的用法、选项和输出格式
 - **[[Three‐Layer Enforcement Model.zh]]** —— 主动上下文注入、扫描和拦截如何协同工作
 - **[[Hooks Reference.zh]]** —— 全部 4 个 hook 的触发条件、行为和退出码

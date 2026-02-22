@@ -14,7 +14,7 @@ VCP 提供 **10 个 skill** —— 1 个用于初始化，1 个用于配置管�
 
 ### 功能说明
 
-1. 检查已有配置（`~/.vcp/config.json` 和 `.vcp.json`）：
+1. 检查已有配置（`~/.vcp/config.json` 和 `.vcp/config.json`）：
    - **两者均存在且包含 `pluginRoot`** —— 询问是否重新配置或保留现有配置
    - **全局存在，无项目配置** —— 跳至项目设置，复用全局值
    - **无全局配置** —— 先创建 `~/.vcp/config.json`（询问自定义标准 URL）
@@ -23,7 +23,7 @@ VCP 提供 **10 个 skill** —— 1 个用于初始化，1 个用于配置管�
 3. 确定适用的作用域并建议排除模式
 4. 写入前征求你的确认
 5. 发现 VCP 插件安装路径
-6. 将 `.vcp.json` 写入项目根目录（从全局配置复制 `pluginRoot`）
+6. 将 `.vcp/config.json` 写入项目根目录（从全局配置复制 `pluginRoot`）
 
 ### 允许的工具
 
@@ -69,7 +69,7 @@ Read, Write, Glob, Grep, Bash, WebFetch, AskUserQuestion
 
 ### 功能说明
 
-1. 从项目根目录读取 `.vcp.json`
+1. 从项目根目录读取 `.vcp/config.json`
 2. 解析自然语言命令以确定操作
 3. 验证变更（根据清单检查标准 ID，验证作用域/合规/严重性值）
 4. 如果变更会抑制安全或合规发现，要求明确确认
@@ -114,7 +114,7 @@ Read, Write, WebFetch, AskUserQuestion
 
 ### 备注
 
-- 需要 `.vcp.json` 已存在 —— 请先运行 `/vcp-init`
+- 需要 `.vcp/config.json` 已存在 —— 请先运行 `/vcp-init`
 - 根据清单验证标准 ID 以防止拼写错误
 - 添加前检测重复，移除前检测是否存在
 - 修改时保留所有已有配置字段
@@ -133,7 +133,7 @@ Read, Write, WebFetch, AskUserQuestion
 
 ### 功能说明
 
-1. 从 `.vcp.json` 读取 `pluginRoot`
+1. 从 `.vcp/config.json` 读取 `pluginRoot`
 2. 验证插件路径（绝对路径、位于 `~/.claude/` 下、无 shell 元字符、标记文件存在）
 3. 运行 `generate-context.ts`，该脚本会：
    - 加载项目配置
@@ -174,8 +174,8 @@ Read, Glob, Bash
 
 ### 备注
 
-- 如果 `.vcp.json` 缺失或没有 `pluginRoot`，会提示你运行 `/vcp-init`
-- 在 hook 路径中，当 `.vcp.json` 不存在时回退到仅核心规则
+- 如果 `.vcp/config.json` 缺失或没有 `pluginRoot`，会提示你运行 `/vcp-init`
+- 在 hook 路径中，当 `.vcp/config.json` 不存在时回退到仅核心规则
 - Token 预算：约 700 token（仅核心），约 1,500 token（核心 + 所有作用域）
 - 截断时优先保留严重性为 critical 的标准
 

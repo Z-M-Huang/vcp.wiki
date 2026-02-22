@@ -15,6 +15,7 @@ Dev Buddy 是一个用于**多 AI pipeline 编排**的 Claude Code 插件。它�
 
 - **[Claude Code](https://code.claude.com/)** —— Anthropic 推出的 Claude CLI 工具
 - **[Bun](https://bun.sh/)** —— hook 执行和 pipeline 脚本所需
+- **环境变量** —— 设置 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 以启用基于团队的需求收集（5 个专家 agent 并行探索代码库）。未设置此变量时，需求收集将回退为单 agent 模式。
 
 ## 安装
 
@@ -62,7 +63,7 @@ Pipeline 将执行：
 
 | Hook | 事件 | 作用 |
 |------|------|------|
-| **Guidance hook** | `UserPromptSubmit` | 从 `.task/` 工件检测当前 pipeline 阶段，注入建议性指导 |
+| **Guidance hook** | `UserPromptSubmit` | 从 `.vcp/task/` 工件检测当前 pipeline 阶段，注入建议性指导 |
 | **Review validator** | `SubagentStop` | 验证评审者输出 —— 拦截跳过验收标准验证的评审 |
 
 ## 其他 Skill

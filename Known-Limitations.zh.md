@@ -66,7 +66,7 @@ Prisma 的 `$queryRaw` 使用标签模板字面量时是参数化的，本身安
 
 ### pluginRoot 是一个由仓库控制的执行路径
 
-`.vcp.json` 中的 `pluginRoot` 字段会被提交到仓库。理论上，恶意 PR 可以修改它以将执行重定向到非预期的脚本。
+`.vcp/config.json` 中的 `pluginRoot` 字段会被提交到仓库。理论上，恶意 PR 可以修改它以将执行重定向到非预期的脚本。
 
 **已采取的缓解措施：**
 1. Skills 验证 `pluginRoot` 是 `~/.claude/` 下的绝对路径
@@ -78,11 +78,11 @@ Prisma 的 `$queryRaw` 使用标签模板字面量时是参数化的，本身安
 
 ### 扫描类 skills 没有自动检测回退机制
 
-在 Issue #34 之前，扫描类 skills 在 `.vcp.json` 缺失时会自动检测 scopes。现在它们要求 `.vcp.json` 中包含 `pluginRoot` 字段。这是"快速失败"的设计理念 — 不明确的配置应立即暴露，而非静默降级。
+在 Issue #34 之前，扫描类 skills 在 `.vcp/config.json` 缺失时会自动检测 scopes。现在它们要求 `.vcp/config.json` 中包含 `pluginRoot` 字段。这是"快速失败"的设计理念 — 不明确的配置应立即暴露，而非静默降级。
 
 ### pluginRoot 因机器而异
 
-`pluginRoot` 字段包含绝对路径，不同机器上的值不同。虽然 `.vcp.json` 应提交到版本控制，但 `pluginRoot` 的值需要在每台机器上通过运行 `/vcp-init` 来更新。
+`pluginRoot` 字段包含绝对路径，不同机器上的值不同。虽然 `.vcp/config.json` 应提交到版本控制，但 `pluginRoot` 的值需要在每台机器上通过运行 `/vcp-init` 来更新。
 
 ## 平台
 

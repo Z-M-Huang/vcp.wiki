@@ -25,7 +25,7 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 **Used in:** Feature pipeline (requirements phase)
 
 **Key behaviors:**
-- Operates in **synthesis mode** — reads analysis files from specialist teammates (`.task/analysis-*.json`)
+- Operates in **synthesis mode** — reads analysis files from specialist teammates (`.vcp/task/analysis-*.json`)
 - Validates scope with the user via `AskUserQuestion`
 - Gets explicit user approval before writing the final user story
 - Produces `user-story.json` with title, requirements, acceptance criteria, scope, and test criteria

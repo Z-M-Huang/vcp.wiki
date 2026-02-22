@@ -59,7 +59,7 @@ Pipeline 通过 `~/.vcp/dev-buddy.json` 配置。包含两个有序的阶段数�
 
 - **`type`** —— 上述 6 种阶段类型之一
 - **`provider`** —— 在 `~/.vcp/ai-presets.json` 中定义的 preset 名称
-- **`model`** —— 模型标识符（必须匹配 `/^[a-z0-9.-]+$/`）
+- **`model`** —— 模型标识符（必须匹配 `/^[a-zA-Z0-9._-]+$/`）
 
 ### 约束条件
 

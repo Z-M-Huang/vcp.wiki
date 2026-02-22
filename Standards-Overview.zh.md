@@ -7,7 +7,7 @@ VCP 包含 32 项标准，分属 9 个作用域（scope）。所有标准均在�
 1. 技能（或共享的 TypeScript 模块）从 GitHub 获取 `manifest.json`（v2 版本）
 2. v2 manifest 的 `scopes` 对象将作用域名称映射到 `standards/scopes/` 下的分作用域 manifest 文件
 3. 逐一获取各作用域 manifest，并将其中的标准扁平化为统一列表
-4. 根据项目 `.vcp.json` 中配置的作用域和合规设置过滤标准
+4. 根据项目 `.vcp/config.json` 中配置的作用域和合规设置过滤标准
 5. 通过完整的 HTTPS URL（获取前会做校验）逐一获取每项适用标准
 6. 从每项标准中提取 `## Rules` 部分
 
@@ -86,7 +86,7 @@ VCP 包含 32 项标准，分属 9 个作用域（scope）。所有标准均在�
 
 ### Compliance（3 项标准，适用范围：compliance:{framework}）
 
-这些标准仅在 `.vcp.json` 中配置了对应合规框架时才会加载。
+这些标准仅在 `.vcp/config.json` 中配置了对应合规框架时才会加载。
 
 | ID | 严重程度 (Severity) | 适用条件 (Applies When) | 描述 (Description) |
 |----|----------|-------------|-------------|

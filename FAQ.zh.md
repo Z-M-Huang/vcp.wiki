@@ -26,7 +26,8 @@ VCP（Vibe Coding Protocol）是一套原则性标准及 Claude Code 插件，�
 完整指南请参见 [[Getting Started.zh]]。简要步骤：
 
 ```
-claude plugin add vcp
+/plugin marketplace add Z-M-Huang/vcp
+/plugin install vcp@vcp
 /vcp-init
 ```
 
@@ -38,7 +39,7 @@ claude plugin add vcp
 
 `/vcp-init` 会在 `~/.claude/` 下搜索 VCP 标记文件。如果找不到，它会发出警告并省略 `pluginRoot` 字段。没有 `pluginRoot`，扫描类 skills 将无法工作——它们会提示你在插件正确安装后重新运行 `/vcp-init`。
 
-### 可以不使用 `.vcp.json` 吗？
+### 可以不使用 `.vcp/config.json` 吗？
 
 部分可以：
 - **Security gate** 无需配置即可工作（拦截所有模式，不忽略任何 CWE）
@@ -78,7 +79,7 @@ claude plugin add vcp
 
 ### 如何屏蔽不适用的规则？
 
-将其添加到 `.vcp.json` 的 `ignore` 数组中：
+将其添加到 `.vcp/config.json` 的 `ignore` 数组中：
 
 ```json
 "ignore": [
@@ -145,7 +146,7 @@ Skills 以 AI 指令（SKILL.md）方式执行，而非代码执行。它们无�
 
 ### 可以针对特定 CWE 禁用 security gate 吗？
 
-可以，将该 CWE 添加到 `.vcp.json` 的 ignore 列表中：
+可以，将该 CWE 添加到 `.vcp/config.json` 的 ignore 列表中：
 
 ```json
 "ignore": ["CWE-798"]
@@ -204,17 +205,17 @@ Dev Buddy 是一个用于多 AI pipeline 编排的 Claude Code 插件。它协�
 
 ### 如何添加 Codex 作为评审者？
 
-1. 安装 Codex CLI：`npm install -g @openai/codex`
-2. 添加 CLI preset：
+1. 从你的 provider 安装 CLI 工具（例如 OpenAI Codex 使用 `npm install -g @openai/codex` —— 请查阅你的 provider 文档获取正确的安装包和安装方法）。
+2. 通过 Web 门户或 CLI 添加 CLI preset：
    ```
    /dev-buddy-manage-presets
    ```
-   添加类型为 `cli`、命令为 `codex`、参数模板为 `exec --full-auto --model {model} {prompt}` 的 preset。
+   添加类型为 `cli`、命令名称以及包含 `{model}`、`{prompt}`、`{output_file}` 和 `{schema_path}` 占位符的参数模板的 preset。
 3. 更新 pipeline 配置，在 plan-review 或 code-review 阶段引用该 preset。
 
-### `.task/` 文件是什么？
+### `.vcp/task/` 文件是什么？
 
-Dev Buddy 在 pipeline 执行期间在项目根目录创建 `.task/` 目录。包含：
+Dev Buddy 在 pipeline 执行期间在项目根目录创建 `.vcp/task/` 目录。包含：
 - `pipeline-tasks.json` —— Pipeline 状态和配置快照
 - `user-story.json` —— 需求和验收标准
 - `plan-refined.json` —— 实现计划
@@ -224,13 +225,13 @@ Dev Buddy 在 pipeline 执行期间在项目根目录创建 `.task/` 目录。�
 - `code-review-*.json` —— 代码评审结果
 - `analysis-*.json` —— 专家分析文件（仅功能开发）
 
-Pipeline 重置时会清理这些文件。建议将 `.task/` 添加到 `.gitignore`。
+Pipeline 重置时会清理这些文件。建议将 `.vcp/task/` 添加到 `.gitignore`。
 
 ### 如何重置卡住的 pipeline？
 
 如果 pipeline 卡住：
 1. 使用 `TaskList()` 检查任务状态（需要活跃的 pipeline 团队）
-2. 检查 `.task/` 中的工件文件
+2. 检查 `.vcp/task/` 中的工件文件
 3. 重置 pipeline：
    ```bash
    bun "${CLAUDE_PLUGIN_ROOT}/scripts/orchestrator.ts" reset

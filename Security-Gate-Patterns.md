@@ -174,7 +174,7 @@ Detects encoded data (base64, xxd) being decoded and piped to shell execution. T
 
 ## Ignore Behavior
 
-Patterns can be suppressed by adding CWE entries to the `ignore` array in `.vcp.json`:
+Patterns can be suppressed by adding CWE entries to the `ignore` array in `.vcp/config.json`:
 
 ```json
 {

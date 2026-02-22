@@ -2,7 +2,7 @@
 
 ## Current Status
 
-VCP is in active development (v0.2.0). The VCP plugin is functional with 32 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
+VCP is in active development (v0.2.1). The VCP plugin is functional with 32 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
 
 ## Done
 
@@ -28,7 +28,7 @@ VCP is in active development (v0.2.0). The VCP plugin is functional with 32 stan
 - [x] [Database Encryption](https://github.com/Z-M-Huang/vcp/issues/30) — TDE, column-level, key management
 - [x] [Database Schema Security](https://github.com/Z-M-Huang/vcp/issues/31) — RLS, data classification, audit triggers, masking
 - [x] [Standards Manifest](https://github.com/Z-M-Huang/vcp/issues/32) — manifest.json for AI skill discovery and routing
-- [x] [Skill Routing Design](https://github.com/Z-M-Huang/vcp/issues/33) — Context detection, .vcp.json config, standard loading
+- [x] [Skill Routing Design](https://github.com/Z-M-Huang/vcp/issues/33) — Context detection, .vcp/config.json config, standard loading
 - [x] [Proactive security context](https://github.com/Z-M-Huang/vcp/issues/34) — SessionStart hook and `/vcp-context` skill for standards injection
 - [x] [CWE-22 Path Traversal](https://github.com/Z-M-Huang/vcp/issues/35) — Path canonicalization, traversal sequence blocking, allowlists
 - [x] [CWE-434 File Upload](https://github.com/Z-M-Huang/vcp/issues/36) — Magic byte validation, size limits, storage outside webroot
@@ -57,5 +57,5 @@ VCP is in active development (v0.2.0). The VCP plugin is functional with 32 stan
 | Version | Target | Key Deliverables |
 |---------|--------|-----------------|
 | 0.1.0 | Done | 32 standards across 9 scopes, 10 skills, 1 agent, 4 hooks, security gate (19 patterns / 9 CWEs) |
-| 0.2.0 | Current | Dev Buddy plugin — multi-AI pipeline orchestration, 4 skills, 7 agents, 2 hooks, configurable pipelines |
+| 0.2.1 | Current | Dev Buddy plugin — multi-AI pipeline orchestration, 4 skills, 7 agents, 2 hooks, configurable pipelines |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

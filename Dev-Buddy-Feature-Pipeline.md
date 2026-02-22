@@ -44,11 +44,11 @@ Five specialist teammates are spawned into the pipeline team to explore the code
 
 | Specialist | Focus | Output File |
 |-----------|-------|-------------|
-| **Technical Analyst** | Existing code, patterns, constraints, dependencies | `.task/analysis-technical.json` |
-| **UX/Domain Analyst** | User workflows, edge cases, industry patterns, accessibility | `.task/analysis-ux-domain.json` |
-| **Security Analyst** | OWASP relevance, threat model, non-functional requirements | `.task/analysis-security.json` |
-| **Performance Analyst** | Load impact, scalability, resource usage, bottlenecks | `.task/analysis-performance.json` |
-| **Architecture Analyst** | Design patterns, SOLID principles, code organization | `.task/analysis-architecture.json` |
+| **Technical Analyst** | Existing code, patterns, constraints, dependencies | `.vcp/task/analysis-technical.json` |
+| **UX/Domain Analyst** | User workflows, edge cases, industry patterns, accessibility | `.vcp/task/analysis-ux-domain.json` |
+| **Security Analyst** | OWASP relevance, threat model, non-functional requirements | `.vcp/task/analysis-security.json` |
+| **Performance Analyst** | Load impact, scalability, resource usage, bottlenecks | `.vcp/task/analysis-performance.json` |
+| **Architecture Analyst** | Design patterns, SOLID principles, code organization | `.vcp/task/analysis-architecture.json` |
 
 While specialists explore:
 1. The orchestrator receives specialist messages (auto-delivered)

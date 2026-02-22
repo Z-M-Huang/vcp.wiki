@@ -7,7 +7,7 @@ VCP includes 32 standards organized into 9 scopes. All standards are fetched at 
 1. Skills (or the shared TypeScript module) fetch `manifest.json` (v2) from GitHub
 2. The v2 manifest's `scopes` object maps scope names to per-scope manifest files in `standards/scopes/`
 3. Each scope manifest is fetched and its standards are flattened into a unified list
-4. Standards are filtered based on the project's `.vcp.json` scopes and compliance settings
+4. Standards are filtered based on the project's `.vcp/config.json` scopes and compliance settings
 5. Each applicable standard is fetched individually using its full HTTPS URL (validated before fetch)
 6. The `## Rules` section is extracted from each standard
 
@@ -86,7 +86,7 @@ These standards apply to **every** VCP-configured project regardless of scope se
 
 ### Compliance (3 standards, applies: compliance:{framework})
 
-These are only loaded when the corresponding compliance framework is configured in `.vcp.json`.
+These are only loaded when the corresponding compliance framework is configured in `.vcp/config.json`.
 
 | ID | Severity | Applies When | Description |
 |----|----------|-------------|-------------|

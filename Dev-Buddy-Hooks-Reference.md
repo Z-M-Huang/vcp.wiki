@@ -13,11 +13,11 @@ Dev Buddy uses two hooks for pipeline enforcement. Unlike VCP's security gate (w
 
 ### Purpose
 
-Detects the current pipeline phase by reading artifact files from `.task/` and injects advisory guidance into the AI's context. This helps the orchestrator stay on track without requiring it to memorize phase-specific instructions.
+Detects the current pipeline phase by reading artifact files from `.vcp/task/` and injects advisory guidance into the AI's context. This helps the orchestrator stay on track without requiring it to memorize phase-specific instructions.
 
 ### Phase Detection
 
-The hook determines the current phase by checking which `.task/*.json` files exist:
+The hook determines the current phase by checking which `.vcp/task/*.json` files exist:
 
 - No `pipeline-tasks.json` → no pipeline active, no guidance
 - Has `pipeline-tasks.json` → reads `resolved_config` to determine stage types and count
