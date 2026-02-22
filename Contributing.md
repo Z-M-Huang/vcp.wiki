@@ -84,7 +84,7 @@ vcp/
 │   ├── scopes/          # Per-scope manifest files (core.json, web-backend.json, etc.)
 │   ├── core-security.md # Flat: all .md files in root with {scope}-{topic}.md naming
 │   ├── core-architecture.md
-│   └── ...              # (30 total standard files)
+│   └── ...              # (32 total standard files)
 ├── plugins/             # Claude Code plugins
 │   ├── vcp/             # VCP plugin — standards enforcement
 │   │   ├── agents/      # 1 agent (migration-planner)
