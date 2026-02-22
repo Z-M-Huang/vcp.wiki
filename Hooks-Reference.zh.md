@@ -175,7 +175,7 @@ VCP Security Gate — BLOCKED:
 
 ## 诊断日志
 
-在全局配置（`~/.vcp/config.json`）中启用 `debug` 后，所有 hooks 会将诊断条目写入项目根目录的 `.vcp-log`。该日志记录了每个 hook 的检查内容和决策结果，便于验证 hooks 是否在运行以及诊断问题。默认情况下 `debug` 为 `false`，不生成日志文件。
+在全局配置（`~/.vcp/config.json`）中启用 `debug` 后，所有 hooks 会将诊断条目写入项目根目录的 `.vcp/vcp.log`。该日志记录了每个 hook 的检查内容和决策结果，便于验证 hooks 是否在运行以及诊断问题。默认情况下 `debug` 为 `false`，不生成日志文件。
 
 启用方式：`/vcp-config global set debug true` 或在 `~/.vcp/config.json` 中设置 `"debug": true`。
 
@@ -194,7 +194,7 @@ VCP Security Gate — BLOCKED:
 
 ### 备注
 
-- `.vcp-log` 应添加到 `.gitignore`（VCP 自身的 `.gitignore` 已包含该条目）
+- `.vcp/*.log` 应添加到 `.gitignore`（VCP 自身的 `.gitignore` 已包含该条目）
 - 日志记录采用尽力而为的策略——如果项目根路径不可用或非绝对路径，日志记录会被静默跳过
 - 日志记录器通过 `vcp-logger.ts` 在 hooks 和 lib 模块间共享
 

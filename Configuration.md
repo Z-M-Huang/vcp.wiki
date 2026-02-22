@@ -40,7 +40,7 @@ Absolute path to the VCP plugin installation directory.
 
 #### `debug` (optional)
 
-Enable diagnostic logging to `.vcp-log` in the project root. When `true`, all hooks write timestamped log entries recording what they checked and decided. When `false` (the default), no log file is generated.
+Enable diagnostic logging to `.vcp/vcp.log` in the project root. When `true`, all hooks write timestamped log entries recording what they checked and decided. When `false` (the default), no log file is generated.
 
 ```json
 "debug": false

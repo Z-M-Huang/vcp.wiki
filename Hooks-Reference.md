@@ -175,7 +175,7 @@ Outputs JSON to stdout (shown to user via `systemMessage`):
 
 ## Diagnostic Log
 
-When `debug` is enabled in the global config (`~/.vcp/config.json`), all hooks write diagnostic entries to `.vcp-log` in the project root. This log records what each hook checked and decided, useful for verifying hooks are running and diagnosing issues. By default, `debug` is `false` and no log file is generated.
+When `debug` is enabled in the global config (`~/.vcp/config.json`), all hooks write diagnostic entries to `.vcp/vcp.log` in the project root. This log records what each hook checked and decided, useful for verifying hooks are running and diagnosing issues. By default, `debug` is `false` and no log file is generated.
 
 To enable: `/vcp-config global set debug true` or set `"debug": true` in `~/.vcp/config.json`.
 
@@ -194,7 +194,7 @@ Each line: `ISO_TIMESTAMP [event] source: decision — details`
 
 ### Notes
 
-- `.vcp-log` should be added to `.gitignore` (VCP's own `.gitignore` already includes it)
+- `.vcp/*.log` should be added to `.gitignore` (VCP's own `.gitignore` already includes it)
 - Logging is best-effort — if the project root is unavailable or not an absolute path, logging is silently skipped
 - The logger is shared by hooks and lib modules via `vcp-logger.ts`
 

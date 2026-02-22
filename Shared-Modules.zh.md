@@ -11,7 +11,7 @@ plugins/vcp/lib/
 ├── vcp-context-core.ts            # 核心提取逻辑（hooks + CLI 入口点共用）
 ├── vcp-context-core.test.ts       # 34 tests
 ├── vcp-logger.ts                  # 共享诊断日志（hooks + lib 模块）
-├── vcp-logger.test.ts             # 7 tests
+├── vcp-logger.test.ts             # 9 tests
 ├── resolve-config.ts              # 扫描类 skills 的 CLI 入口点
 └── generate-context.ts            # /vcp-context skill 的 CLI 入口点
 ```
@@ -220,7 +220,7 @@ Skills 无法直接导入 TypeScript 模块——它们通过 AI 指令执行，
 
 #### `vcpLog(projectRoot: string, entry: LogEntry, debug?: boolean): Promise<void>`
 
-在项目根目录的 `.vcp-log` 中追加带时间戳的日志条目。仅在 `debug` 为 `true` 时写入——否则立即返回（空操作）。
+在项目根目录的 `.vcp/vcp.log` 中追加带时间戳的日志条目。仅在 `debug` 为 `true` 时写入——否则立即返回（空操作）。
 
 **参数：**
 
@@ -237,7 +237,7 @@ Skills 无法直接导入 TypeScript 模块——它们通过 AI 指令执行，
 
 - 如果 `debug` 为 `false`（或省略），立即返回——不进行文件 I/O
 - 验证 `projectRoot` 非空且为绝对路径；不满足时静默返回
-- 追加到 `.vcp-log`（如果文件不存在则创建）
+- 追加到 `.vcp/vcp.log`（如果文件不存在则创建）
 - 从不抛出异常——日志记录失败会被静默捕获以避免中断 hook 执行
 
 **日志格式：**
@@ -294,15 +294,15 @@ ISO_TIMESTAMP [event] source: decision — details
 
 | 类别 (Category) | 测试数 (Tests) | 测试内容 (What's Tested) |
 |----------|-------|---------------|
-| 文件创建 | 1 | 在项目根目录创建 `.vcp-log`（debug=true） |
+| 文件创建 | 1 | 在项目根目录创建 `.vcp/vcp.log`（debug=true） |
 | 追加行为 | 1 | 多条目正确追加（debug=true） |
 | 格式验证 | 1 | ISO 时间戳、事件、来源、决策、详情模式 |
 | 错误处理 | 1 | 不存在的目录不抛出异常 |
 | 守卫：空根路径 | 1 | 空 `projectRoot` 静默空操作 |
 | 守卫：相对路径 | 1 | 相对路径静默空操作 |
 | 可选详情 | 1 | 当 details 未定义时省略 ` — ` 分隔符 |
-| Debug: false | 1 | debug=false 时不创建 `.vcp-log` 文件 |
-| Debug: 默认值 | 1 | debug 省略时不创建 `.vcp-log` 文件（默认为 false） |
+| Debug: false | 1 | debug=false 时不创建 `.vcp/vcp.log` 文件 |
+| Debug: 默认值 | 1 | debug 省略时不创建 `.vcp/vcp.log` 文件（默认为 false） |
 
 ### `global-config.test.ts` — 42 个测试
 

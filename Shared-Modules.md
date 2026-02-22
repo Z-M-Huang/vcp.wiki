@@ -11,7 +11,7 @@ plugins/vcp/lib/
 ├── vcp-context-core.ts            # Core extraction logic (shared by hooks + CLI entrypoints)
 ├── vcp-context-core.test.ts       # 34 tests
 ├── vcp-logger.ts                  # Shared diagnostic logging (hooks + lib modules)
-├── vcp-logger.test.ts             # 7 tests
+├── vcp-logger.test.ts             # 9 tests
 ├── resolve-config.ts              # CLI entrypoint for scanning skills
 └── generate-context.ts            # CLI entrypoint for /vcp-context skill
 ```
@@ -220,7 +220,7 @@ Shared diagnostic logging utility used by all hooks and available to lib modules
 
 #### `vcpLog(projectRoot: string, entry: LogEntry, debug?: boolean): Promise<void>`
 
-Appends a timestamped log entry to `.vcp-log` in the project root. Only writes when `debug` is `true` — otherwise returns immediately (no-op).
+Appends a timestamped log entry to `.vcp/vcp.log` in the project root. Only writes when `debug` is `true` — otherwise returns immediately (no-op).
 
 **Parameters:**
 
@@ -237,7 +237,7 @@ Appends a timestamped log entry to `.vcp-log` in the project root. Only writes w
 
 - If `debug` is `false` (or omitted), returns immediately — no file I/O
 - Validates `projectRoot` is non-empty and an absolute path; silently returns if not
-- Appends to `.vcp-log` (creates the file if it doesn't exist)
+- Appends to `.vcp/vcp.log` (creates the file if it doesn't exist)
 - Never throws — logging failures are silently caught to avoid breaking hook execution
 
 **Log format:**
@@ -294,15 +294,15 @@ Both environments need the same logic (config loading, manifest fetch, standard 
 
 | Category | Tests | What's Tested |
 |----------|-------|---------------|
-| File creation | 1 | Creates `.vcp-log` in project root (debug=true) |
+| File creation | 1 | Creates `.vcp/vcp.log` in project root (debug=true) |
 | Append behavior | 1 | Multiple entries appended correctly (debug=true) |
 | Format validation | 1 | ISO timestamp, event, source, decision, details pattern |
 | Error handling | 1 | Nonexistent directory does not throw |
 | Guard: empty root | 1 | Empty `projectRoot` silently no-ops |
 | Guard: relative root | 1 | Relative path silently no-ops |
 | Optional details | 1 | Omits ` — ` separator when details undefined |
-| Debug: false | 1 | No `.vcp-log` file created when debug=false |
-| Debug: default | 1 | No `.vcp-log` file created when debug omitted (defaults to false) |
+| Debug: false | 1 | No `.vcp/vcp.log` file created when debug=false |
+| Debug: default | 1 | No `.vcp/vcp.log` file created when debug omitted (defaults to false) |
 
 ### `global-config.test.ts` — 42 tests
 
