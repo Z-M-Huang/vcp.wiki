@@ -1,6 +1,6 @@
 # Security Gate 模式
 
-Security gate hook（`security-gate.ts`）对代码检查 8 个 CWE 类别下的 19 个正则表达式模式。本页记录了所有模式的详细信息。
+Security gate hook（`security-gate.ts`）对代码检查 9 个 CWE 类别下的 21 个正则表达式模式。本页记录了所有模式的详细信息。
 
 ## CWE-798：硬编码密钥
 
@@ -138,6 +138,26 @@ Security gate hook（`security-gate.ts`）对代码检查 8 个 CWE 类别下的
 
 ---
 
+## CWE-1336：服务端模板注入（SSTI）
+
+### 模式 20：Jinja2 Template() / from_string() 使用变量
+
+检测 Jinja2 `Template()` 构造函数以变量参数调用的情况，或在 Jinja2 环境变量（如 `env`、`jinja_env`）上调用 `.from_string()` 的情况。当用户控制的输入到达模板引擎时，攻击者可以注入模板指令以实现远程代码执行。
+
+**捕获：** `Template(user_input)`、`env.from_string(user_data)`、`jinja_env.from_string(data)` —— 模板构造函数或 Jinja2 环境对象上的变量参数。
+
+**放行：** `Template("<h1>Hello</h1>")`（字符串字面量）、`myLib.from_string(data)`（非模板库 —— 仅 Jinja2 环境前缀会触发）。
+
+### 模式 21：Handlebars.compile() 使用变量
+
+检测 `Handlebars.compile()` 以变量参数（而非字符串字面量）调用的情况。使用用户输入进行动态 Handlebars 编译会导致模板注入。
+
+**捕获：** `Handlebars.compile(userTemplate)` —— 变量参数。
+
+**放行：** `Handlebars.compile("<div>{{name}}</div>")` —— 字符串字面量参数。
+
+---
+
 ## CWE-116：编码的 Shell 执行
 
 *仅对 Bash 工具调用进行检查。*
@@ -188,9 +208,10 @@ Security gate hook（`security-gate.ts`）对代码检查 8 个 CWE 类别下的
 
 ## 测试覆盖
 
-Security gate 在 `security-gate.test.ts` 中有 37 个测试，覆盖：
-- 所有 19 个模式的基线检测
+Security gate 在 `security-gate.test.ts` 中有 50 个测试，覆盖：
+- 所有 21 个模式的基线检测
 - Bash 特有模式的作用域限制
+- SSTI 检测（Jinja2、Handlebars）及误报规避
 - CWE 忽略行为（抑制和警告）
 - 配置边界情况（无配置、JSON 格式错误、父目录隔离）
-- 误报规避（防御性 `__proto__` 检查、安全的数据库 URL、短 Bearer 占位符）
+- 误报规避（防御性 `__proto__` 检查、安全的数据库 URL、短 Bearer 占位符、字符串字面量模板）

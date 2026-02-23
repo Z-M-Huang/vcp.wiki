@@ -93,7 +93,7 @@ VCP Security Gate — BLOCKED:
 
 ### 模式
 
-完整的 19 个模式参考请参见 [[Security Gate Patterns.zh]]。
+完整的 21 个模式参考请参见 [[Security Gate Patterns.zh]]。
 
 ---
 

@@ -93,7 +93,7 @@ The hook gracefully handles missing global config — if `~/.vcp/config.json` do
 
 ### Patterns
 
-See [[Security Gate Patterns]] for the complete reference of all 19 patterns.
+See [[Security Gate Patterns]] for the complete reference of all 21 patterns.
 
 ---
 

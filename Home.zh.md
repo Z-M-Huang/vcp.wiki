@@ -63,11 +63,11 @@ Pipeline 使用基于任务的执行（`blockedBy` 依赖）来防止阶段跳�
 ## 概览
 
 ### VCP 插件
-- **32 项标准**，覆盖 11 个作用域 —— 安全、架构、质量、数据访问、移动端、桌面端、CLI、DevOps 和合规
+- **35 项标准**，覆盖 11 个作用域 —— 安全、架构、质量、数据访问、移动端、桌面端、CLI、DevOps 和合规
 - **10 个 skill** —— `/vcp-init`、`/vcp-context`、`/vcp-config`、`/vcp-audit`、`/vcp-dependency-check`、`/vcp-pre-commit-review`、`/vcp-root-cause-check`、`/vcp-review-tests`、`/vcp-coverage-gaps`、`/vcp-test-plan`
 - **1 个 agent** —— `migration-planner`（分阶段修复规划）
 - **4 个 hook** —— `security-context.ts`（SessionStart）、`security-gate.ts`（PreToolUse）、`test-quality-warning.ts`（PostToolUse）、`stop-reminder.ts`（Stop）
-- **19 个正则模式**，实时拦截 8 类 CWE 漏洞
+- **21 个正则模式**，实时拦截 9 类 CWE 漏洞
 
 ### Dev Buddy 插件
 - **4 个 skill** —— `/dev-buddy-feature-implement`、`/dev-buddy-bug-fix`、`/dev-buddy-config`、`/dev-buddy-manage-presets`
@@ -83,7 +83,7 @@ Pipeline 使用基于任务的执行（`blockedBy` 依赖）来防止阶段跳�
 - **[[Skills Reference.zh]]** —— 全部 10 个 skill 的用法、选项和输出格式
 - **[[Three‐Layer Enforcement Model.zh]]** —— 主动上下文注入、扫描和拦截如何协同工作
 - **[[Hooks Reference.zh]]** —— 全部 4 个 hook 的触发条件、行为和退出码
-- **[[Security Gate Patterns.zh]]** —— 全部 19 个正则模式，覆盖 8 类 CWE
+- **[[Security Gate Patterns.zh]]** —— 全部 21 个正则模式，覆盖 9 类 CWE
 - **[[Shared Modules.zh]]** —— `vcp-context-core.ts`、`resolve-config.ts`、`generate-context.ts`
 
 ### Dev Buddy 插件
@@ -96,7 +96,7 @@ Pipeline 使用基于任务的执行（`blockedBy` 依赖）来防止阶段跳�
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference.zh]]** —— Guidance hook 和 review validator
 
 ### 标准
-- **[[Standards Overview.zh]]** —— 按作用域组织的全部 32 项标准
+- **[[Standards Overview.zh]]** —— 按作用域组织的全部 35 项标准
 - **[[Standards Format Specification.zh]]** —— 如何编写符合 VCP 规范的标准
 
 ### 项目

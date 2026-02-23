@@ -1,6 +1,6 @@
 # Standards Overview
 
-VCP includes 32 standards organized into 11 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
+VCP includes 35 standards organized into 11 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
 
 ## How Standards Are Loaded
 
@@ -13,7 +13,7 @@ VCP includes 32 standards organized into 11 scopes. All standards are fetched at
 
 ## Standards by Scope
 
-### Core (9 standards, applies: always)
+### Core (12 standards, applies: always)
 
 These standards apply to **every** VCP-configured project regardless of scope settings.
 
@@ -28,6 +28,9 @@ These standards apply to **every** VCP-configured project regardless of scope se
 | `core-code-quality` | high | Code Quality | Consistency, duplication elimination, dead code removal, naming conventions, strategic comments for AI context preservation |
 | `core-error-handling` | high | Error Handling | Edge cases, boundary validation, structured errors, never swallow errors |
 | `core-testing` | high | Testing | Test real behavior, meaningful assertions, edge cases, no mock-only tests |
+| `core-attack-surface` | high | Attack Surface Analysis | Entry point mapping, access level classification, exposure-proportional security, attack surface reduction |
+| `core-data-flow-security` | critical | Data Flow Security | Source-sink analysis, taint tracking, undefended path detection, ReDoS prevention |
+| `core-concurrency-security` | high | Concurrency Security | TOCTOU prevention, idempotency keys, database transaction isolation, optimistic concurrency, advisory locks |
 
 ### Web Frontend (4 standards, applies: web-frontend)
 

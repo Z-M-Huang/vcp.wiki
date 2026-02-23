@@ -1,6 +1,6 @@
 # 标准概览
 
-VCP 包含 32 项标准，分属 11 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
+VCP 包含 35 项标准，分属 11 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
 
 ## 标准加载流程
 
@@ -13,7 +13,7 @@ VCP 包含 32 项标准，分属 11 个作用域（scope）。所有标准均在
 
 ## 按作用域分类的标准
 
-### Core（9 项标准，适用范围：始终生效）
+### Core（12 项标准，适用范围：始终生效）
 
 这些标准适用于**所有** VCP 配置的项目，无论作用域如何设置。
 
@@ -28,6 +28,9 @@ VCP 包含 32 项标准，分属 11 个作用域（scope）。所有标准均在
 | `core-code-quality` | high | Code Quality | 一致性、消除重复、清除死代码、命名规范、AI 上下文保留的策略性注释 |
 | `core-error-handling` | high | Error Handling | 边界情况、边界值验证、结构化错误、不吞没错误 |
 | `core-testing` | high | Testing | 测试真实行为、有意义的断言、边界情况、禁止纯 Mock 测试 |
+| `core-attack-surface` | high | Attack Surface Analysis | 入口点映射、访问级别分类、按暴露程度分配安全措施、攻击面缩减 |
+| `core-data-flow-security` | critical | Data Flow Security | 源-汇分析、污点追踪、无防御路径检测、ReDoS 防护 |
+| `core-concurrency-security` | high | Concurrency Security | TOCTOU 防护、幂等性密钥、数据库事务隔离、乐观并发控制、咨询锁 |
 
 ### Web Frontend（4 项标准，适用范围：web-frontend）
 

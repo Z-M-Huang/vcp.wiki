@@ -1,6 +1,6 @@
 # Security Gate Patterns
 
-The security gate hook (`security-gate.ts`) checks code against 19 regex patterns across 8 CWEs. This page documents every pattern.
+The security gate hook (`security-gate.ts`) checks code against 21 regex patterns across 9 CWEs. This page documents every pattern.
 
 ## CWE-798: Hardcoded Secrets
 
@@ -138,6 +138,26 @@ Detects direct assignment to `__proto__` (bracket or dot notation) and `construc
 
 ---
 
+## CWE-1336: Server-Side Template Injection (SSTI)
+
+### Pattern 20: Jinja2 Template() / from_string() with Variable
+
+Detects Jinja2 `Template()` constructor called with a variable argument, or `.from_string()` called on a Jinja2 environment variable (e.g., `env`, `jinja_env`). When user-controlled input reaches the template engine, attackers can inject template directives to achieve remote code execution.
+
+**Catches:** `Template(user_input)`, `env.from_string(user_data)`, `jinja_env.from_string(data)` — variable arguments on template constructors or Jinja2 environment objects.
+
+**Allows:** `Template("<h1>Hello</h1>")` (string literal), `myLib.from_string(data)` (non-template library — only Jinja2 environment prefixes trigger).
+
+### Pattern 21: Handlebars.compile() with Variable
+
+Detects `Handlebars.compile()` called with a variable argument instead of a string literal. Dynamic Handlebars compilation with user input enables template injection.
+
+**Catches:** `Handlebars.compile(userTemplate)` — variable argument.
+
+**Allows:** `Handlebars.compile("<div>{{name}}</div>")` — string literal argument.
+
+---
+
 ## CWE-116: Encoded Shell Execution
 
 *Only checked for Bash tool calls.*
@@ -188,9 +208,10 @@ When CWE patterns are suppressed, the security gate prints a warning (`VCP Secur
 
 ## Test Coverage
 
-The security gate has 37 tests in `security-gate.test.ts` covering:
-- Baseline detection for all 19 patterns
+The security gate has 50 tests in `security-gate.test.ts` covering:
+- Baseline detection for all 21 patterns
 - Bash-specific pattern scoping
+- SSTI detection (Jinja2, Handlebars) with false-positive avoidance
 - CWE ignore behavior (suppression and warnings)
 - Config edge cases (no config, malformed JSON, parent directory isolation)
-- False-positive avoidance (defensive `__proto__` checks, safe DB URLs, short Bearer placeholders)
+- False-positive avoidance (defensive `__proto__` checks, safe DB URLs, short Bearer placeholders, string literal templates)
