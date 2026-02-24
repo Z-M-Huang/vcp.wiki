@@ -9,7 +9,7 @@ VCP 是一套协议，包含**两个 Claude Code 插件**，旨在让 AI 编码�
 | 插件 | 用途 | Skill | Hook |
 |------|------|-------|------|
 | **VCP** | 标准执行 —— 安全、架构、质量扫描 | 10 个 skill, 1 个 agent | 4 个 hook |
-| **Dev Buddy** | 多 AI pipeline 编排 —— 需求、规划、评审、实现 | 4 个 skill | 2 个 hook |
+| **Dev Buddy** | 多 AI pipeline 编排 —— 需求、规划、评审、实现 | 5 个 skill | 2 个 hook |
 
 ## 快速开始
 
@@ -70,7 +70,7 @@ Pipeline 使用基于任务的执行（`blockedBy` 依赖）来防止阶段跳�
 - **21 个正则模式**，实时拦截 9 类 CWE 漏洞
 
 ### Dev Buddy 插件
-- **4 个 skill** —— `/dev-buddy-feature-implement`、`/dev-buddy-bug-fix`、`/dev-buddy-config`、`/dev-buddy-manage-presets`
+- **5 个 skill** —— `/dev-buddy-feature-implement`、`/dev-buddy-bug-fix`、`/dev-buddy-once`、`/dev-buddy-config`、`/dev-buddy-manage-presets`
 - **7 个 agent** —— requirements-gatherer、planner、plan-reviewer、implementer、code-reviewer、root-cause-analyst、cli-executor
 - **2 个 hook** —— `guidance-hook.ts`（UserPromptSubmit）、`review-validator.ts`（SubagentStop）
 - **可配置 pipeline**，支持多 provider（subscription、API、CLI）

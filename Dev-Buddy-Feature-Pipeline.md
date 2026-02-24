@@ -36,6 +36,28 @@ The pipeline uses Claude Code's `TaskCreate`/`TaskUpdate`/`TaskList` tools for *
 
 The orchestrator calls `TaskList()` to find the next unblocked task, reads its description via `TaskGet()`, then spawns the appropriate agent.
 
+## Orchestrator Execution Model
+
+The requirements gathering phase enforces **strict sequential execution** to prevent the AI from parallelizing steps that must run in order.
+
+### Execution Rules
+
+1. **ONE tool call per step** — each numbered step produces exactly one tool call unless explicitly marked otherwise
+2. **WAIT for return** — after each tool call, wait for the result before proceeding
+3. **VERIFY before proceeding** — check each result; if it failed, follow the error handling for that step
+4. **NEVER auto-recover** — if any operation fails, escalate to the user via `AskUserQuestion` (the user decides recovery strategy)
+5. **User interruption means FULL STOP** — if the user sends a message mid-pipeline, stop and respond before continuing
+
+### Execution Markers
+
+| Marker | Meaning |
+|--------|---------|
+| `[PARALLEL OK]` | Multiple independent tool calls may be issued in a single response |
+| `[INTERACTIVE LOOP]` | Sequential message relay loop — receive, ask, wait, send — no parallel calls within each iteration |
+| *(no marker)* | Strictly one tool call, wait, verify, then next step |
+
+---
+
 ## Phase-by-Phase Walkthrough
 
 ### Phase 1: Requirements Gathering (Team-Based)
@@ -50,14 +72,48 @@ Five specialist teammates are spawned into the pipeline team to explore the code
 | **Performance Analyst** | Load impact, scalability, resource usage, bottlenecks | `.vcp/task/analysis-performance.json` |
 | **Architecture Analyst** | Design patterns, SOLID principles, code organization | `.vcp/task/analysis-architecture.json` |
 
-While specialists explore:
-1. The orchestrator receives specialist messages (auto-delivered)
-2. Uses findings to ask the user informed questions via `AskUserQuestion`
-3. Sends user answers back to relevant specialists
+#### Step 2: Spawn Specialists [PARALLEL OK]
 
-After all analysis files are written, a **requirements-gatherer** agent runs in synthesis mode — it reads all analysis files, validates scope with the user, and writes `user-story.json`.
+All 5 specialists are spawned in parallel (the only parallel point in requirements gathering).
 
-Specialists are then shut down (the pipeline team persists for the remaining phases).
+#### Step 2.1: Spawn Verification Gate
+
+After all spawn calls return, the orchestrator verifies results:
+- Builds a `spawned_specialists` list (successful) and `failed_specialists` list (errors/timeouts)
+- **If all succeeded:** proceed to the interactive loop
+- **If any failed:** escalate to the user with options to retry, continue without the failed specialists, or abort
+
+The `approved_specialists` list carries forward to determine which analysis files are expected later.
+
+#### Step 3: Interactive Loop [INTERACTIVE LOOP]
+
+Each iteration follows a strict sequential order:
+1. Receive incoming messages from specialists
+2. Summarize specialist questions → `AskUserQuestion`
+3. Wait for the user's answer
+4. `SendMessage` to relay the answer to relevant specialists
+
+No agent spawning, synthesis, or file checks during this loop.
+
+#### Step 4: Validate Analysis Files
+
+When the interactive loop winds down, the orchestrator validates analysis files by checking both existence AND JSON shape (specialist field, findings array with area fields).
+
+#### Step 4.1: Completion Verification Gate
+
+Compares validated files against the `approved_specialists` list:
+- **If all approved specialists have valid files:** proceed to synthesis
+- **If any are missing or invalid:** escalate to user with options to wait, proceed with partial data, or abort
+
+#### Step 5: Synthesis
+
+A **requirements-gatherer** agent runs in synthesis mode with the validation output and approved specialists list included in its prompt. It reads all analysis files, validates scope with the user, and writes `user-story.json`.
+
+The requirements-gatherer also performs its own defense-in-depth pre-check — verifying the approved specialists list is present in its prompt and that expected files exist before proceeding.
+
+#### Step 6: Shutdown
+
+After verifying `user-story.json` exists and is valid, specialists are shut down and the requirements task is marked completed. Control returns to the main loop (the orchestrator does not manually start the next stage).
 
 ### Phase 2: Planning
 

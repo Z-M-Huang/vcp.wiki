@@ -26,6 +26,7 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 
 **Key behaviors:**
 - Operates in **synthesis mode** — reads analysis files from specialist teammates (`.vcp/task/analysis-*.json`)
+- **Synthesis pre-check (defense-in-depth):** Before reading files, verifies the orchestrator's `APPROVED SPECIALISTS` list is present in its prompt, checks that each approved specialist has a corresponding valid analysis file, and stops if any expected file is missing without approved partial data
 - Validates scope with the user via `AskUserQuestion`
 - Gets explicit user approval before writing the final user story
 - Produces `user-story.json` with title, requirements, acceptance criteria, scope, and test criteria

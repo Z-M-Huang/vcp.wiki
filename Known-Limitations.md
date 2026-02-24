@@ -84,6 +84,24 @@ Before Issue #34, scanning skills would auto-detect scopes if `.vcp/config.json`
 
 The `pluginRoot` field contains an absolute path that differs between machines. While `.vcp/config.json` should be committed to version control, the `pluginRoot` value will need to be updated per machine by running `/vcp-init`.
 
+## Dev Buddy
+
+### Requirements gathering sequential enforcement is prompt-based
+
+The orchestrator's sequential execution rules, verification gates, and interactive loop markers are enforced via prompt engineering, not structural mechanisms. This significantly reduces the probability of the AI parallelizing steps or auto-recovering from failures, but cannot structurally prevent it.
+
+**What it prevents (most of the time):**
+- Running synthesis alongside file checks
+- Auto-deciding to "proceed with 4/5 specialists" without asking
+- Starting the next stage before verifying the current one completed
+- Continuing after user interruption
+
+**What it cannot guarantee:**
+- The AI may occasionally combine steps into a single response
+- Under context pressure, the AI may skip verification gates
+
+**Mitigation:** The requirements-gatherer agent has its own defense-in-depth pre-check that verifies the approved specialists list and file completeness independently of the orchestrator. The main loop's `blockedBy` enforcement (for planning, reviews, implementation) remains structural.
+
 ## Platform
 
 ### Windows path handling

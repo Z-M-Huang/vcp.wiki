@@ -9,7 +9,7 @@ VCP is a protocol with **two Claude Code plugins** that make AI coding assistant
 | Plugin | Purpose | Skills | Hooks |
 |--------|---------|--------|-------|
 | **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent | 4 hooks |
-| **Dev Buddy** | Multi-AI pipeline orchestration — requirements, planning, reviews, implementation | 4 skills | 2 hooks |
+| **Dev Buddy** | Multi-AI pipeline orchestration — requirements, planning, reviews, implementation | 5 skills | 2 hooks |
 
 ## Quick Start
 
@@ -70,7 +70,7 @@ See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 - **21 regex patterns** blocking 9 CWE categories in real time
 
 ### Dev Buddy Plugin
-- **4 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
+- **5 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-once`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
 - **7 agents** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, cli-executor
 - **2 hooks** — `guidance-hook.ts` (UserPromptSubmit), `review-validator.ts` (SubagentStop)
 - **Configurable pipelines** with multi-provider support (subscription, API, CLI)
