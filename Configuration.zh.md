@@ -169,6 +169,7 @@ VCP 标准清单的 URL。指定后会覆盖全局配置中的 `standards_url`�
 | `"gdpr"` | GDPR 与 CCPA/CPRA —— 数据删除、留存、同意、PII 处理 |
 | `"pci-dss"` | PCI DSS v4.0 —— 令牌化、卡号脱敏、CDE 隔离 |
 | `"hipaa"` | HIPAA —— PHI 加密、审计日志、留存、最小必要原则 |
+| `"accessibility"` | 无障碍合规 —— ADA、Section 508/504、EAA、PSBAR、AODA、ACA、EN 301 549、WCAG 合规映射 |
 
 ### `frameworks`（可选）
 

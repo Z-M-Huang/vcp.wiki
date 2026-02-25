@@ -1,6 +1,6 @@
 # 标准概览
 
-VCP 包含 40 项标准，分属 12 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
+VCP 包含 41 项标准，分属 12 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
 
 ## 标准加载流程
 
@@ -99,7 +99,7 @@ AI 智能体开发标准 —— MCP 服务器、多智能体系统和 LLM 工具
 | `agentic-ai-supply-chain` | critical | Agentic Supply Chain | MCP 服务器完整性、工具描述符篡改检测、模型来源验证、智能体身份验证（ASI04） |
 | `agentic-ai-communication` | high | Agent Communication | 认证的智能体间消息、消息完整性、熔断器、级联故障防护（ASI07、ASI08） |
 
-### Compliance（3 项标准，适用范围：compliance:{framework}）
+### Compliance（4 项标准，适用范围：compliance:{framework}）
 
 这些标准仅在 `.vcp/config.json` 中配置了对应合规框架时才会加载。
 
@@ -108,6 +108,7 @@ AI 智能体开发标准 —— MCP 服务器、多智能体系统和 LLM 工具
 | `compliance-gdpr` | critical | `compliance` 中包含 `"gdpr"` | 数据删除、保留策略、用户同意、PII 处理、CCPA/CPRA |
 | `compliance-pci-dss` | critical | `compliance` 中包含 `"pci-dss"` | 令牌化、卡号脱敏、CDE 隔离、PCI DSS v4.0 |
 | `compliance-hipaa` | critical | `compliance` 中包含 `"hipaa"` | PHI 加密、审计日志、保留策略、最小必要原则 |
+| `compliance-accessibility` | critical | `compliance` 中包含 `"accessibility"` | ADA、Section 508/504、EAA、PSBAR、AODA、ACA、EN 301 549、WCAG 合规映射、无障碍声明、VPAT/ACR、投诉处理 |
 
 ## 严重程度等级
 

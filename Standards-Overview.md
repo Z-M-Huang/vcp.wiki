@@ -1,6 +1,6 @@
 # Standards Overview
 
-VCP includes 40 standards organized into 12 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
+VCP includes 41 standards organized into 12 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
 
 ## How Standards Are Loaded
 
@@ -99,7 +99,7 @@ Standards for AI agent development — MCP servers, multi-agent systems, and LLM
 | `agentic-ai-supply-chain` | critical | Agentic Supply Chain | MCP server integrity, tool descriptor tampering, model provenance, agent persona verification (ASI04) |
 | `agentic-ai-communication` | high | Agent Communication | Authenticated inter-agent messaging, message integrity, circuit breakers, cascading failure prevention (ASI07, ASI08) |
 
-### Compliance (3 standards, applies: compliance:{framework})
+### Compliance (4 standards, applies: compliance:{framework})
 
 These are only loaded when the corresponding compliance framework is configured in `.vcp/config.json`.
 
@@ -108,6 +108,7 @@ These are only loaded when the corresponding compliance framework is configured 
 | `compliance-gdpr` | critical | `"gdpr"` in compliance | Data deletion, retention, consent, PII handling, CCPA/CPRA |
 | `compliance-pci-dss` | critical | `"pci-dss"` in compliance | Tokenization, card masking, CDE isolation, PCI DSS v4.0 |
 | `compliance-hipaa` | critical | `"hipaa"` in compliance | PHI encryption, audit logging, retention, minimum necessary |
+| `compliance-accessibility` | critical | `"accessibility"` in compliance | ADA, Section 508/504, EAA, PSBAR, AODA, ACA, EN 301 549, WCAG conformance mapping, accessibility statements, VPAT/ACR, complaint handling |
 
 ## Severity Levels
 

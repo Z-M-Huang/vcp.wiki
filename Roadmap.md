@@ -2,7 +2,7 @@
 
 ## Current Status
 
-VCP is in active development (v0.2.5). The VCP plugin is functional with 40 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
+VCP is in active development (v0.2.5). The VCP plugin is functional with 41 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
 
 ## Done
 

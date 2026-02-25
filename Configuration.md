@@ -169,6 +169,7 @@ Array of compliance frameworks that apply to your project. Leave empty if none a
 | `"gdpr"` | GDPR & CCPA/CPRA — Data deletion, retention, consent, PII handling |
 | `"pci-dss"` | PCI DSS v4.0 — Tokenization, card masking, CDE isolation |
 | `"hipaa"` | HIPAA — PHI encryption, audit logging, retention, minimum necessary |
+| `"accessibility"` | Accessibility Compliance — ADA, Section 508/504, EAA, PSBAR, AODA, ACA, EN 301 549, WCAG conformance mapping |
 
 ### `frameworks` (optional)
 

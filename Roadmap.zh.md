@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-VCP 目前处于活跃开发阶段（v0.2.5）。VCP 插件已可使用，包含 40 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
+VCP 目前处于活跃开发阶段（v0.2.5）。VCP 插件已可使用，包含 41 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
 
 ## 已完成
 

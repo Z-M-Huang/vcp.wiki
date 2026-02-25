@@ -63,7 +63,7 @@ Pipeline 使用基于任务的执行（`blockedBy` 依赖）来防止阶段跳�
 ## 概览
 
 ### VCP 插件
-- **40 项标准**，覆盖 12 个作用域 —— 安全、架构、质量、数据访问、移动端、桌面端、CLI、DevOps、智能体 AI 和合规
+- **41 项标准**，覆盖 12 个作用域 —— 安全、架构、质量、数据访问、移动端、桌面端、CLI、DevOps、智能体 AI 和合规
 - **10 个 skill** —— `/vcp-init`、`/vcp-context`、`/vcp-config`、`/vcp-audit`、`/vcp-dependency-check`、`/vcp-pre-commit-review`、`/vcp-root-cause-check`、`/vcp-review-tests`、`/vcp-coverage-gaps`、`/vcp-test-plan`
 - **1 个 agent** —— `migration-planner`（分阶段修复规划）
 - **4 个 hook** —— `security-context.ts`（SessionStart）、`security-gate.ts`（PreToolUse）、`test-quality-warning.ts`（PostToolUse）、`stop-reminder.ts`（Stop）
@@ -96,7 +96,7 @@ Pipeline 使用基于任务的执行（`blockedBy` 依赖）来防止阶段跳�
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference.zh]]** —— Guidance hook 和 review validator
 
 ### 标准
-- **[[Standards Overview.zh]]** —— 按作用域组织的全部 40 项标准
+- **[[Standards Overview.zh]]** —— 按作用域组织的全部 41 项标准
 - **[[Standards Format Specification.zh]]** —— 如何编写符合 VCP 规范的标准
 
 ### 项目

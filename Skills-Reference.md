@@ -337,7 +337,7 @@ Uses team mode to parallelize scanning across domains, then validates each findi
    - `frontend` — web-frontend-security, web-frontend-structure, web-frontend-performance, web-frontend-accessibility
    - `architecture` — core-architecture, core-code-quality, core-error-handling, core-testing, core-root-cause-analysis
    - `database` — database-encryption, database-schema-security, core-dependency-management
-   - `compliance` — compliance-gdpr, compliance-pci-dss, compliance-hipaa (whichever are applicable)
+   - `compliance` — compliance-gdpr, compliance-pci-dss, compliance-hipaa, compliance-accessibility (whichever are applicable)
    - `mobile` — mobile-security, mobile-platform-configuration
    - `desktop` — desktop-security
    - `cli` — cli-security-and-quality
