@@ -136,4 +136,4 @@ The `model` value must be in the preset's `models` array (for API/CLI presets) o
 - **Localhost-only** — The web portal CORS is restricted to the exact `http://localhost:{port}` origin
 - **Auto-shutdown** — The web portal shuts down after 60 minutes of inactivity
 - **Environment variables** — Prefer providing credentials via environment variables rather than hardcoding
-- **Model validation** — Model identifiers must match `/^[a-z0-9.-]+$/` to prevent shell metacharacter injection
+- **Model validation** — Model identifiers must match `/^[a-zA-Z0-9._-]+$/` to prevent shell metacharacter injection

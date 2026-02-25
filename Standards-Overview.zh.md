@@ -21,7 +21,7 @@ VCP 包含 40 项标准，分属 12 个作用域（scope）。所有标准均在
 |----|----------|-------|-------------|
 | `core-security` | critical | Security | 输入验证、输出编码、参数化查询、密钥管理、密码学、认证、授权、反序列化、数据保护、时序攻击、密钥生命周期、原型污染 |
 | `core-secure-defaults` | critical | Secure Defaults | 禁止硬编码回退密钥、禁止默认凭证、安全的加密默认值、默认拒绝权限、安全失败、生产环境禁用调试、启动校验 |
-| `core-api-design-security` | critical | API Design Security | 安全路径即简易路径、禁止调用方选择算法、语义类型、不忽略安全失败、配置悬崖、危险操作需显式启用 |
+| `core-api-design-security` | high | API Design Security | 安全路径即简易路径、禁止调用方选择算法、语义类型、不忽略安全失败、配置悬崖、危险操作需显式启用 |
 | `core-dependency-management` | critical | Dependency Management | 锁文件管理、版本锁定、包校验、slopsquatting 检测、供应链工具 |
 | `core-architecture` | high | Architecture | 单一职责、关注点分离、依赖方向、层边界 |
 | `core-root-cause-analysis` | high | Root Cause Analysis | 在正确层级修复、追溯到根源、打破死亡螺旋 |

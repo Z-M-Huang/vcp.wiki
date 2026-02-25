@@ -42,7 +42,7 @@ VCP 通过三个互补层来执行标准：
 | 层级 | 机制 | 触发时机 |
 |------|------|----------|
 | **主动上下文注入** | `SessionStart` hook + `/vcp-context` skill | 会话启动时及按需触发 |
-| **按需扫描** | 7 个扫描 skill | 手动运行时 |
+| **按需扫描** | 10 个扫描 skill | 手动运行时 |
 | **实时拦截** | `security-gate.ts` hook | 每次 Write/Edit/Bash 调用时 |
 
 详情请参阅 [[Three‐Layer Enforcement Model.zh]]。

@@ -79,12 +79,12 @@ Skills 由 AI 驱动，需要在 Claude Code 中运行来测试：
 
 ```
 vcp/
-├── standards/           # AI-optimized principled standards (32 across 11 scopes)
+├── standards/           # AI-optimized principled standards (40 across 12 scopes)
 │   ├── manifest.json    # v2 manifest — indexes scope manifests
 │   ├── scopes/          # Per-scope manifest files (core.json, web-backend.json, etc.)
 │   ├── core-security.md # Flat: all .md files in root with {scope}-{topic}.md naming
 │   ├── core-architecture.md
-│   └── ...              # (32 total standard files)
+│   └── ...              # (40 total standard files)
 ├── plugins/             # Claude Code plugins
 │   ├── vcp/             # VCP plugin — standards enforcement
 │   │   ├── agents/      # 1 agent (migration-planner)
