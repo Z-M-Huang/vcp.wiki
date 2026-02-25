@@ -2,7 +2,7 @@
 
 ## Current Status
 
-VCP is in active development (v0.2.5). The VCP plugin is functional with 35 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
+VCP is in active development (v0.2.5). The VCP plugin is functional with 40 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
 
 ## Done
 
@@ -46,7 +46,7 @@ VCP is in active development (v0.2.5). The VCP plugin is functional with 35 stan
 
 - [ ] [Custom Rule Repositories](https://github.com/Z-M-Huang/vcp/issues/46) — Allow organizations to add their own VCP-compatible standards
 - [ ] [Conformance Model](https://github.com/Z-M-Huang/vcp/issues/25) — MUST/SHOULD/MAY with objective pass/fail criteria
-- [ ] [Agentic AI Security](https://github.com/Z-M-Huang/vcp/issues/26) — Prompt injection, tool boundaries, and human approval gates
+- [x] [Agentic AI Security](https://github.com/Z-M-Huang/vcp/issues/26) — 5 standards covering OWASP ASI Top 10 (ASI01–ASI10): agent security, tool security, permissions, supply chain, communication
 - [ ] [Issue Triage Pipeline](https://github.com/Z-M-Huang/vcp/issues/18) — Auto-label and deduplicate community issues
 - [ ] [Codex CLI Support](https://github.com/Z-M-Huang/vcp/issues/19) — Adapt standards for OpenAI Codex CLI
 - [ ] [Gemini CLI Support](https://github.com/Z-M-Huang/vcp/issues/20) — Adapt standards for Google Gemini CLI
@@ -56,7 +56,7 @@ VCP is in active development (v0.2.5). The VCP plugin is functional with 35 stan
 
 | Version | Target | Key Deliverables |
 |---------|--------|-----------------|
-| 0.1.0 | Done | 35 standards across 11 scopes, 10 skills, 1 agent, 4 hooks, security gate (21 patterns / 9 CWEs) |
+| 0.1.0 | Done | Initial release — 35 standards across 11 scopes, 10 skills, 1 agent, 4 hooks, security gate (21 patterns / 9 CWEs) |
 | 0.2.4 | Done | One-shot runner (`/dev-buddy-once`), CLI template validation, runtime placeholder enforcement, orchestrator `--cwd` flag, VCP-aware security analysis |
-| 0.2.5 | Current | Orchestrator sequential execution enforcement, spawn/completion verification gates, JSON shape validation, requirements-gatherer defense-in-depth |
+| 0.2.5 | Current | Orchestrator sequential execution enforcement, spawn/completion verification gates, JSON shape validation, requirements-gatherer defense-in-depth, agentic-ai scope (5 standards, OWASP ASI Top 10), strengthened core standards (TLS verification, framework-specific sinks, debug mode) |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

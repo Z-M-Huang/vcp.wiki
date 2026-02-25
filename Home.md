@@ -63,7 +63,7 @@ See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 ## At a Glance
 
 ### VCP Plugin
-- **35 standards** across 11 scopes — security, architecture, quality, data access, mobile, desktop, CLI, DevOps, and compliance
+- **40 standards** across 12 scopes — security, architecture, quality, data access, mobile, desktop, CLI, DevOps, agentic AI, and compliance
 - **10 skills** — `/vcp-init`, `/vcp-context`, `/vcp-config`, `/vcp-audit`, `/vcp-dependency-check`, `/vcp-pre-commit-review`, `/vcp-root-cause-check`, `/vcp-review-tests`, `/vcp-coverage-gaps`, `/vcp-test-plan`
 - **1 agent** — `migration-planner` (phased remediation planning)
 - **4 hooks** — `security-context.ts` (SessionStart), `security-gate.ts` (PreToolUse), `test-quality-warning.ts` (PostToolUse), `stop-reminder.ts` (Stop)
@@ -96,7 +96,7 @@ See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference]]** — Guidance hook and review validator
 
 ### Standards
-- **[[Standards Overview]]** — All 35 standards organized by scope
+- **[[Standards Overview]]** — All 40 standards organized by scope
 - **[[Standards Format Specification]]** — How to write VCP-compliant standards
 
 ### Project

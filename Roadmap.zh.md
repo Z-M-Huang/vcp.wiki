@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-VCP 目前处于活跃开发阶段（v0.2.5）。VCP 插件已可使用，包含 35 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
+VCP 目前处于活跃开发阶段（v0.2.5）。VCP 插件已可使用，包含 40 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
 
 ## 已完成
 
@@ -46,7 +46,7 @@ VCP 目前处于活跃开发阶段（v0.2.5）。VCP 插件已可使用，包含
 
 - [ ] [Custom Rule Repositories](https://github.com/Z-M-Huang/vcp/issues/46) — 允许组织添加自定义的 VCP 兼容标准
 - [ ] [Conformance Model](https://github.com/Z-M-Huang/vcp/issues/25) — MUST/SHOULD/MAY 以及客观的通过/失败标准
-- [ ] [Agentic AI Security](https://github.com/Z-M-Huang/vcp/issues/26) — 提示注入、工具边界和人工审批门槛
+- [x] [Agentic AI Security](https://github.com/Z-M-Huang/vcp/issues/26) — 5 项标准覆盖 OWASP ASI Top 10（ASI01–ASI10）：智能体安全、工具安全、权限管理、供应链、通信
 - [ ] [Issue Triage Pipeline](https://github.com/Z-M-Huang/vcp/issues/18) — 自动为社区 Issue 打标签和去重
 - [ ] [Codex CLI Support](https://github.com/Z-M-Huang/vcp/issues/19) — 适配 OpenAI Codex CLI 的标准
 - [ ] [Gemini CLI Support](https://github.com/Z-M-Huang/vcp/issues/20) — 适配 Google Gemini CLI 的标准
@@ -56,7 +56,7 @@ VCP 目前处于活跃开发阶段（v0.2.5）。VCP 插件已可使用，包含
 
 | 版本 (Version) | 目标 (Target) | 关键交付物 (Key Deliverables) |
 |---------|--------|-----------------|
-| 0.1.0 | 已完成 | 11 个作用域的 35 项标准、10 个技能、1 个 agent、4 个钩子、安全网关（21 个模式 / 9 个 CWE） |
+| 0.1.0 | 已完成 | 初始发布 — 11 个作用域的 35 项标准、10 个技能、1 个 agent、4 个钩子、安全网关（21 个模式 / 9 个 CWE） |
 | 0.2.4 | 已完成 | 一次性任务运行器（`/dev-buddy-once`）、CLI 模板验证、运行时占位符强制、编排器 `--cwd` 标志、VCP 感知安全分析 |
-| 0.2.5 | 当前 | 编排器顺序执行强制、生成/完成验证门控、JSON 结构验证、requirements-gatherer 纵深防御 |
+| 0.2.5 | 当前 | 编排器顺序执行强制、生成/完成验证门控、JSON 结构验证、requirements-gatherer 纵深防御、agentic-ai 作用域（5 项标准，OWASP ASI Top 10）、强化核心标准（TLS 验证、框架特定 sink、调试模式） |
 | 1.0.0 | 待定 | 市场发布、固定标准版本、合规性模型 |

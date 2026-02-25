@@ -1,6 +1,6 @@
 # 标准概览
 
-VCP 包含 35 项标准，分属 11 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
+VCP 包含 40 项标准，分属 12 个作用域（scope）。所有标准均在运行时从 [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) 远程加载，无需保存本地副本。
 
 ## 标准加载流程
 
@@ -87,6 +87,18 @@ VCP 包含 35 项标准，分属 11 个作用域（scope）。所有标准均在
 | `devops-iac-security` | high | Infrastructure as Code Security | 禁止硬编码凭证、最小权限 IAM、加密存储、锁定状态文件、策略即代码 CI、漂移检测、模块版本锁定 |
 | `devops-kubernetes-security` | high | Kubernetes Security | Pod 安全策略、RBAC、网络策略、外部密钥管理器、Istio mTLS、安全 Ingress、Falco 运行时监控、集群加固 |
 
+### Agentic AI（5 项标准，适用范围：agentic-ai）
+
+AI 智能体开发标准 —— MCP 服务器、多智能体系统和 LLM 工具使用。覆盖 [OWASP Agentic AI Security Initiative Top 10（2025 年 12 月）](https://genai.owasp.org/2025/12/09/owasp-genai-security-project-releases-top-10-risks-and-mitigations-for-agentic-ai-security/) 的全部 10 个类别。
+
+| ID | 严重程度 (Severity) | 标题 (Title) | 描述 (Description) |
+|----|----------|-------|-------------|
+| `agentic-ai-agent-security` | critical | Agent Security | 提示注入防御（ASI01）、沙箱代码执行（ASI05）、RAG/记忆投毒防护（ASI06）、人工监督要求（ASI09） |
+| `agentic-ai-tool-security` | critical | Tool Security | 工具白名单、MCP 服务器审核、工具参数验证、调用审计日志（ASI02） |
+| `agentic-ai-permissions` | critical | Agent Permissions | 最小权限、凭证范围控制、会话级令牌、恶意智能体检测、文件系统/网络隔离（ASI03、ASI10） |
+| `agentic-ai-supply-chain` | critical | Agentic Supply Chain | MCP 服务器完整性、工具描述符篡改检测、模型来源验证、智能体身份验证（ASI04） |
+| `agentic-ai-communication` | high | Agent Communication | 认证的智能体间消息、消息完整性、熔断器、级联故障防护（ASI07、ASI08） |
+
 ### Compliance（3 项标准，适用范围：compliance:{framework}）
 
 这些标准仅在 `.vcp/config.json` 中配置了对应合规框架时才会加载。
@@ -113,6 +125,7 @@ VCP 包含 35 项标准，分属 11 个作用域（scope）。所有标准均在
 - **OWASP ASVS v5.0** — 应用安全验证标准
 - **OWASP Mobile Top 10** — 移动应用安全风险
 - **OWASP API Security Top 10** — API 安全风险
+- **OWASP Agentic AI Security Top 10 (ASI)** — AI 智能体安全风险（ASI01–ASI10）
 - **CWE (Common Weakness Enumeration)** — 漏洞分类体系
 - **WCAG 2.2** — Web 无障碍指南
 - **OpenSSF** — 开源安全指导

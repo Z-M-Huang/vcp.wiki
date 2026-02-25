@@ -1,6 +1,6 @@
 # Standards Overview
 
-VCP includes 35 standards organized into 11 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
+VCP includes 40 standards organized into 12 scopes. All standards are fetched at runtime from the [manifest](https://github.com/Z-M-Huang/vcp/blob/main/standards/manifest.json) — no local copy is needed.
 
 ## How Standards Are Loaded
 
@@ -87,6 +87,18 @@ These standards apply to **every** VCP-configured project regardless of scope se
 | `devops-iac-security` | high | Infrastructure as Code Security | No hardcoded creds, least-privilege IAM, encrypted storage, locked state files, policy-as-code CI, drift detection, module pinning |
 | `devops-kubernetes-security` | high | Kubernetes Security | Pod security, RBAC, network policies, external secret managers, mTLS with Istio, secure ingress, Falco runtime monitoring, cluster hardening |
 
+### Agentic AI (5 standards, applies: agentic-ai)
+
+Standards for AI agent development — MCP servers, multi-agent systems, and LLM tool use. Covers all 10 categories of the [OWASP Agentic AI Security Initiative Top 10 (Dec 2025)](https://genai.owasp.org/2025/12/09/owasp-genai-security-project-releases-top-10-risks-and-mitigations-for-agentic-ai-security/).
+
+| ID | Severity | Title | Description |
+|----|----------|-------|-------------|
+| `agentic-ai-agent-security` | critical | Agent Security | Prompt injection defense (ASI01), sandboxed code execution (ASI05), RAG/memory poisoning prevention (ASI06), human oversight requirements (ASI09) |
+| `agentic-ai-tool-security` | critical | Tool Security | Tool allowlists, MCP server vetting, tool argument validation, invocation audit logging (ASI02) |
+| `agentic-ai-permissions` | critical | Agent Permissions | Least privilege, credential scoping, session-scoped tokens, rogue agent detection, filesystem/network isolation (ASI03, ASI10) |
+| `agentic-ai-supply-chain` | critical | Agentic Supply Chain | MCP server integrity, tool descriptor tampering, model provenance, agent persona verification (ASI04) |
+| `agentic-ai-communication` | high | Agent Communication | Authenticated inter-agent messaging, message integrity, circuit breakers, cascading failure prevention (ASI07, ASI08) |
+
 ### Compliance (3 standards, applies: compliance:{framework})
 
 These are only loaded when the corresponding compliance framework is configured in `.vcp/config.json`.
@@ -113,6 +125,7 @@ Standards reference each other and external resources:
 - **OWASP ASVS v5.0** — Application security verification
 - **OWASP Mobile Top 10** — Mobile application security risks
 - **OWASP API Security Top 10** — API security risks
+- **OWASP Agentic AI Security Top 10 (ASI)** — AI agent security risks (ASI01–ASI10)
 - **CWE (Common Weakness Enumeration)** — Vulnerability taxonomy
 - **WCAG 2.2** — Web accessibility guidelines
 - **OpenSSF** — Open source security guidance
