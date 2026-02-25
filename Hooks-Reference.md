@@ -182,7 +182,7 @@ To enable: `/vcp-config global set debug true` or set `"debug": true` in `~/.vcp
 ### Log Format
 
 ```
-2026-02-16T10:30:45.123Z [SessionStart] security-context: info — Generated context (1234 chars)
+2026-02-16T10:30:45.123Z [SessionStart] security-context: info — Generated context (9876 chars)\n--- BEGIN CONTEXT ---\n## VCP Standards Context\n...\n--- END CONTEXT ---
 2026-02-16T10:31:02.456Z [PreToolUse] security-gate: allow — No findings
 2026-02-16T10:31:05.789Z [PreToolUse] security-gate: block — CWE-798
 2026-02-16T10:31:10.012Z [PreToolUse] security-gate: warn — Suppressed 1 finding(s) (CWE-798)

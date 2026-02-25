@@ -9,7 +9,7 @@ plugins/vcp/lib/
 ├── global-config.ts               # Global config (~/.vcp/config.json) load/save/resolve
 ├── global-config.test.ts          # 42 tests
 ├── vcp-context-core.ts            # Core extraction logic (shared by hooks + CLI entrypoints)
-├── vcp-context-core.test.ts       # 34 tests
+├── vcp-context-core.test.ts       # 40 tests
 ├── vcp-logger.ts                  # Shared diagnostic logging (hooks + lib modules)
 ├── vcp-logger.test.ts             # 9 tests
 ├── resolve-config.ts              # CLI entrypoint for scanning skills
@@ -115,6 +115,10 @@ Formats the extracted rules as a markdown block:
 3. If over budget, greedily include standards from highest severity first
 4. Ensure at least one standard always survives
 
+#### `buildReferenceSection(entries: StandardEntry[], fetched: Map<string, string>): string`
+
+Builds a `### Standard References` section listing URLs to full standard documents. Only includes entries that exist in the `fetched` Map (successfully fetched) AND pass `validateStandardsUrl()` re-validation (defense-in-depth against duplicate-ID URL mismatch). Output is appended after the budget-controlled rule summaries by `generateContext()`.
+
 #### `generateContext(projectRoot: string): Promise<string>`
 
 Orchestrator function — the single entry point for hook wrappers:
@@ -126,7 +130,8 @@ Orchestrator function — the single entry point for hook wrappers:
 6. `resolveApplicableStandards()`
 7. `fetchStandards()`
 8. `extractRuleSummaries()`
-9. `formatContext()`
+9. `formatContext()` — budget-controlled rule summaries
+10. `buildReferenceSection()` — appends standard URLs for on-demand loading
 
 Wrapped in try/catch — returns `FALLBACK_MESSAGE` on any error.
 
@@ -257,7 +262,7 @@ All 4 hooks import `vcpLog` and `loadGlobalConfig`, read the `debug` flag from g
 
 | Hook | Events Logged |
 |------|--------------|
-| `security-context.ts` | `info` with context character count |
+| `security-context.ts` | `info` with character count and full injected context between `--- BEGIN CONTEXT ---` / `--- END CONTEXT ---` markers |
 | `security-gate.ts` | `allow` (no findings / empty content), `block` (CWE IDs), `warn` (suppressed CWEs) |
 | `test-quality-warning.ts` | `warn` (issue count + file path), `allow` (no issues) |
 | `stop-reminder.ts` | `info` (reminder shown) |
@@ -279,7 +284,7 @@ Both environments need the same logic (config loading, manifest fetch, standard 
 
 ## Test Coverage
 
-### `vcp-context-core.test.ts` — 34 tests
+### `vcp-context-core.test.ts` — 40 tests
 
 | Category | Tests | What's Tested |
 |----------|-------|---------------|
@@ -288,6 +293,8 @@ Both environments need the same logic (config loading, manifest fetch, standard 
 | `extractRuleSummaries` | 8 | Basic extraction, scope grouping, no-rules handling, rule-level ignore, multi-standard |
 | `formatContext` | 6 | Output structure, scope grouping, severity ordering, token budget truncation, core-before-non-core ordering |
 | `flattenV2Manifest` | 6 | Multi-scope flattening, applies/scope field preservation, all entry fields, empty input, integration with resolveApplicableStandards |
+| `buildReferenceSection` | 3 | Only fetched standards included, empty fetched map, unsafe URLs excluded even if fetched |
+| `loadConfig` auto-migration | 3 | .vcp/config.json loading, .vcp.json → .vcp/config.json migration, missing config |
 | Integration: security-context.ts | 3 | Hook exit codes, output format, no-config behavior |
 
 ### `vcp-logger.test.ts` — 9 tests

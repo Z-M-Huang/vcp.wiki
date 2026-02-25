@@ -33,9 +33,10 @@ At session start, the `security-context.ts` hook:
 3. Fetches the standards manifest from the resolved URL
 4. Applies global defaults (severity, ignore merge) to the project config
 5. Resolves which standards apply based on configured scopes and compliance
-4. Extracts rule summaries (the bold imperative titles from each standard)
-5. Formats them as a compact, scope-grouped context block
-6. Outputs to stdout for injection into the AI's context
+6. Extracts rule summaries (the bold imperative titles from each standard)
+7. Formats them as a compact, scope-grouped context block
+8. Appends a **Standard References** section with URLs to full standard documents, enabling the AI to fetch detailed guidance, code examples, and anti-patterns on demand
+9. Outputs to stdout for injection into the AI's context
 
 ### Token Budget
 

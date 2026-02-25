@@ -9,7 +9,7 @@ plugins/vcp/lib/
 ├── global-config.ts               # 全局配置 (~/.vcp/config.json) 加载/保存/解析
 ├── global-config.test.ts          # 42 tests
 ├── vcp-context-core.ts            # 核心提取逻辑（hooks + CLI 入口点共用）
-├── vcp-context-core.test.ts       # 34 tests
+├── vcp-context-core.test.ts       # 40 tests
 ├── vcp-logger.ts                  # 共享诊断日志（hooks + lib 模块）
 ├── vcp-logger.test.ts             # 9 tests
 ├── resolve-config.ts              # 扫描类 skills 的 CLI 入口点
@@ -115,6 +115,10 @@ plugins/vcp/lib/
 3. 如果超出预算，贪心地从最高严重级别开始包含标准
 4. 确保至少保留一个标准
 
+#### `buildReferenceSection(entries: StandardEntry[], fetched: Map<string, string>): string`
+
+构建 `### Standard References` 部分，列出完整标准文档的 URL。仅包含存在于 `fetched` Map 中（成功获取）且通过 `validateStandardsUrl()` 重新验证的条目（深度防御，防止重复 ID 的 URL 不匹配）。输出由 `generateContext()` 追加到预算控制的规则摘要之后。
+
 #### `generateContext(projectRoot: string): Promise<string>`
 
 编排函数——hook 包装器的唯一入口点：
@@ -126,7 +130,8 @@ plugins/vcp/lib/
 6. `resolveApplicableStandards()`
 7. `fetchStandards()`
 8. `extractRuleSummaries()`
-9. `formatContext()`
+9. `formatContext()` — 预算控制的规则摘要
+10. `buildReferenceSection()` — 追加标准 URL 以供按需加载
 
 包装在 try/catch 中——任何错误时返回 `FALLBACK_MESSAGE`。
 
@@ -257,7 +262,7 @@ ISO_TIMESTAMP [event] source: decision — details
 
 | Hook | 记录的事件 (Events Logged) |
 |------|--------------|
-| `security-context.ts` | `info` 附带上下文字符数 |
+| `security-context.ts` | `info` 附带字符数及完整注入上下文（位于 `--- BEGIN CONTEXT ---` / `--- END CONTEXT ---` 标记之间） |
 | `security-gate.ts` | `allow`（无发现/空内容）、`block`（CWE ID）、`warn`（被抑制的 CWE） |
 | `test-quality-warning.ts` | `warn`（问题数 + 文件路径）、`allow`（无问题） |
 | `stop-reminder.ts` | `info`（已显示提醒） |
@@ -279,7 +284,7 @@ ISO_TIMESTAMP [event] source: decision — details
 
 ## 测试覆盖
 
-### `vcp-context-core.test.ts` — 34 个测试
+### `vcp-context-core.test.ts` — 40 个测试
 
 | 类别 (Category) | 测试数 (Tests) | 测试内容 (What's Tested) |
 |----------|-------|---------------|
@@ -288,6 +293,8 @@ ISO_TIMESTAMP [event] source: decision — details
 | `extractRuleSummaries` | 8 | 基本提取、scope 分组、无规则处理、规则级忽略、多标准 |
 | `formatContext` | 6 | 输出结构、scope 分组、严重级别排序、token 预算截断、核心优先于非核心排序 |
 | `flattenV2Manifest` | 6 | 多 scope 展平、applies/scope 字段保留、所有条目字段、空输入、与 resolveApplicableStandards 集成 |
+| `buildReferenceSection` | 3 | 仅包含已获取的标准、空 fetched Map、不安全 URL 即使已获取也被排除 |
+| `loadConfig` 自动迁移 | 3 | .vcp/config.json 加载、.vcp.json → .vcp/config.json 迁移、缺少配置 |
 | 集成测试：security-context.ts | 3 | Hook 退出码、输出格式、无配置行为 |
 
 ### `vcp-logger.test.ts` — 9 个测试
