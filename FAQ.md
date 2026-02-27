@@ -31,9 +31,13 @@ See [[Getting Started]] for the full guide. The short version:
 /vcp-init
 ```
 
+### Can I use VCP in Docker?
+
+Yes. VCP provides a ready-to-use Docker image ([`zhironghuang/vcp:latest`](https://hub.docker.com/r/zhironghuang/vcp)) with Claude Code, Codex CLI, Gemini CLI, Bun, and all dependencies pre-installed. See [[Getting Started]] § Docker Setup for quick start instructions, or [`docker/README.md`](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md) for full documentation.
+
 ### Do I need Bun?
 
-Yes. VCP hooks are TypeScript files executed directly by [Bun](https://bun.sh/). Without Bun, the security gate, context injection, and stop reminder hooks won't work. Skills (which are AI-driven) still function without Bun.
+Yes. VCP hooks are TypeScript files executed directly by [Bun](https://bun.sh/). Without Bun, the security gate, context injection, and stop reminder hooks won't work. Skills (which are AI-driven) still function without Bun. If you use the Docker image, Bun is pre-installed.
 
 ### What if `/vcp-init` can't find the plugin path?
 

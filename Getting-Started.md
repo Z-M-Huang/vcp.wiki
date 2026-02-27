@@ -5,6 +5,8 @@
 - **[Claude Code](https://code.claude.com/)** — Anthropic's CLI for Claude
 - **[Bun](https://bun.sh/)** — Required for cross-platform hook execution. VCP hooks are TypeScript files run directly via `bun`.
 
+**Or use Docker:** Skip manual installation entirely — see [Docker Setup](#docker-setup) below.
+
 ## Choose Your Plugin
 
 VCP provides two plugins. Install one or both depending on your needs:
@@ -180,6 +182,51 @@ Dev Buddy auto-creates its config files (`~/.vcp/dev-buddy.json` and `~/.vcp/ai-
 > **Team-based requirements:** To enable 5 specialist agents exploring your codebase in parallel during requirements gathering, set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in your environment. Without this, requirements gathering falls back to a single-agent mode.
 
 See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for a detailed walkthrough.
+
+## Docker Setup
+
+VCP provides a ready-to-use Docker image ([`zhironghuang/vcp:latest`](https://hub.docker.com/r/zhironghuang/vcp)) with Claude Code, Codex CLI, Gemini CLI, Bun, and all dependencies pre-installed.
+
+### Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/) and Docker Compose
+
+### Quick Start
+
+```bash
+# Clone the repo (for docker-compose.yml and .env.example)
+git clone https://github.com/Z-M-Huang/vcp.git
+cd vcp/docker
+
+# Configure environment
+cp .env.example .env
+# Edit .env — set HOST_PROJECTS_DIR to your code directory, add API keys
+
+# Start the container
+docker compose up -d
+
+# Attach
+docker exec -it vcp-docker bash
+```
+
+### Volume Mounts
+
+| Host Variable | Container Path | Purpose |
+|---------------|---------------|---------|
+| `HOST_PROJECTS_DIR` | `/app` | Your project code |
+| `HOST_SSH_DIR` | `/home/devuser/.ssh` | SSH keys for git (read-only) |
+| `HOST_CLAUDE_DATA_DIR` | `/home/devuser/.claude` | Claude Code plugins, settings, memories |
+| `HOST_TMP_DIR` | `/home/devuser/tmp` | Temporary files |
+
+The Claude data directory persists installed plugins and settings across container restarts. Once inside the container, install VCP plugins the same way as a native installation:
+
+```
+/plugin marketplace add Z-M-Huang/vcp
+/plugin install vcp@vcp
+/vcp-init
+```
+
+See [`docker/README.md`](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md) for full documentation including platform-specific configuration, tmux usage, and building from source.
 
 ## Next Steps
 

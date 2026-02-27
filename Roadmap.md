@@ -2,7 +2,7 @@
 
 ## Current Status
 
-VCP is in active development (v0.2.5). The VCP plugin is functional with 41 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
+VCP is in active development (v0.2.6). The VCP plugin is functional with 41 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
 
 ## Done
 
@@ -41,6 +41,7 @@ VCP is in active development (v0.2.5). The VCP plugin is functional with 41 stan
 - [x] [Desktop Security](https://github.com/Z-M-Huang/vcp/issues/44) — Electron context isolation, Tauri capabilities, IPC validation
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell injection, argument injection, exit codes, signals, XDG
 - [x] [Dev Buddy plugin](https://github.com/Z-M-Huang/vcp/issues/77) — Multi-AI pipeline orchestration with configurable stages, 7 agents, 2 hooks, and multi-provider support
+- [x] [Accessibility Compliance](https://github.com/Z-M-Huang/vcp/issues/80) — ADA, Section 508/504, EAA, PSBAR, AODA, ACA, EN 301 549, WCAG conformance mapping
 
 ## Up Next
 
@@ -58,5 +59,6 @@ VCP is in active development (v0.2.5). The VCP plugin is functional with 41 stan
 |---------|--------|-----------------|
 | 0.1.0 | Done | Initial release — 35 standards across 11 scopes, 10 skills, 1 agent, 4 hooks, security gate (21 patterns / 9 CWEs) |
 | 0.2.4 | Done | One-shot runner (`/dev-buddy-once`), CLI template validation, runtime placeholder enforcement, orchestrator `--cwd` flag, VCP-aware security analysis |
-| 0.2.5 | Current | Orchestrator sequential execution enforcement, spawn/completion verification gates, JSON shape validation, requirements-gatherer defense-in-depth, agentic-ai scope (5 standards, OWASP ASI Top 10), strengthened core standards (TLS verification, framework-specific sinks, debug mode) |
+| 0.2.5 | Done | Orchestrator sequential execution enforcement, spawn/completion verification gates, JSON shape validation, requirements-gatherer defense-in-depth, agentic-ai scope (5 standards, OWASP ASI Top 10), strengthened core standards (TLS verification, framework-specific sinks, debug mode) |
+| 0.2.6 | Current | Per-stage parallel reviews, session resume, accessibility compliance standard, standard reference URLs in context, API provider timeout enforcement, Docker image |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

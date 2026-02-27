@@ -31,9 +31,13 @@ VCP（Vibe Coding Protocol）是一套原则性标准及 Claude Code 插件，�
 /vcp-init
 ```
 
+### 可以在 Docker 中使用 VCP 吗？
+
+可以。VCP 提供开箱即用的 Docker 镜像（[`zhironghuang/vcp:latest`](https://hub.docker.com/r/zhironghuang/vcp)），预装 Claude Code、Codex CLI、Gemini CLI、Bun 及所有依赖。快速开始请参阅 [[Getting Started.zh]] § Docker 安装，完整文档请参阅 [`docker/README.md`](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md)。
+
 ### 需要安装 Bun 吗？
 
-是的。VCP 的 hooks 是由 [Bun](https://bun.sh/) 直接执行的 TypeScript 文件。没有 Bun，security gate、context injection 和 stop reminder 等 hooks 将无法工作。Skills（由 AI 驱动）不依赖 Bun，仍可正常运行。
+是的。VCP 的 hooks 是由 [Bun](https://bun.sh/) 直接执行的 TypeScript 文件。没有 Bun，security gate、context injection 和 stop reminder 等 hooks 将无法工作。Skills（由 AI 驱动）不依赖 Bun，仍可正常运行。如果使用 Docker 镜像，Bun 已预装。
 
 ### `/vcp-init` 找不到插件路径怎么办？
 

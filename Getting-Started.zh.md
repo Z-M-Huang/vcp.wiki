@@ -5,6 +5,8 @@
 - **[Claude Code](https://code.claude.com/)** —— Anthropic 推出的 Claude CLI 工具
 - **[Bun](https://bun.sh/)** —— 跨平台 hook 执行所需。VCP 的 hook 是通过 `bun` 直接运行的 TypeScript 文件。
 
+**或者使用 Docker：** 跳过手动安装 —— 参见下方 [Docker 安装](#docker-安装)。
+
 ## 选择你的插件
 
 VCP 提供两个插件。根据你的需求安装一个或两个：
@@ -180,6 +182,51 @@ Dev Buddy 首次运行时自动创建配置文件（`~/.vcp/dev-buddy.json` 和 
 > **基于团队的需求收集：** 要启用 5 个专家 agent 在需求收集阶段并行探索代码库，需设置环境变量 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`。未设置此变量时，需求收集将回退为单 agent 模式。
 
 详细操作指南请参见 [[Dev Buddy 快速入门|Dev-Buddy-Quick-Start.zh]]。
+
+## Docker 安装
+
+VCP 提供开箱即用的 Docker 镜像（[`zhironghuang/vcp:latest`](https://hub.docker.com/r/zhironghuang/vcp)），预装 Claude Code、Codex CLI、Gemini CLI、Bun 及所有依赖。
+
+### 前置条件
+
+- [Docker](https://docs.docker.com/get-docker/) 和 Docker Compose
+
+### 快速开始
+
+```bash
+# 克隆仓库（获取 docker-compose.yml 和 .env.example）
+git clone https://github.com/Z-M-Huang/vcp.git
+cd vcp/docker
+
+# 配置环境
+cp .env.example .env
+# 编辑 .env —— 设置 HOST_PROJECTS_DIR 为你的代码目录，添加 API 密钥
+
+# 启动容器
+docker compose up -d
+
+# 进入容器
+docker exec -it vcp-docker bash
+```
+
+### 卷挂载
+
+| 主机变量 | 容器路径 | 用途 |
+|----------|---------|------|
+| `HOST_PROJECTS_DIR` | `/app` | 你的项目代码 |
+| `HOST_SSH_DIR` | `/home/devuser/.ssh` | Git SSH 密钥（只读） |
+| `HOST_CLAUDE_DATA_DIR` | `/home/devuser/.claude` | Claude Code 插件、设置、记忆 |
+| `HOST_TMP_DIR` | `/home/devuser/tmp` | 临时文件 |
+
+Claude 数据目录在容器重启后保持不变。进入容器后，按照与本地安装相同的方式安装 VCP 插件：
+
+```
+/plugin marketplace add Z-M-Huang/vcp
+/plugin install vcp@vcp
+/vcp-init
+```
+
+完整文档请参阅 [`docker/README.md`](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md)，包括平台特定配置、tmux 使用和从源码构建。
 
 ## 后续步骤
 

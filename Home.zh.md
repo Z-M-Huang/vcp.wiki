@@ -33,7 +33,7 @@ VCP 是一套协议，包含**两个 Claude Code 插件**，旨在让 AI 编码�
 /dev-buddy-feature-implement 添加用户认证
 ```
 
-完整安装指南请参阅 [[Getting Started.zh]]。
+完整安装指南请参阅 [[Getting Started.zh]]，包括预装所有依赖的 [Docker 方式](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md)。
 
 ## VCP 的功能
 

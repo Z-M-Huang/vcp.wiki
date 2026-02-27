@@ -33,7 +33,7 @@ VCP is a protocol with **two Claude Code plugins** that make AI coding assistant
 /dev-buddy-feature-implement Add user authentication
 ```
 
-See [[Getting Started]] for the full setup guide.
+See [[Getting Started]] for the full setup guide, including a [Docker option](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md) with all dependencies pre-installed.
 
 ## What VCP Does
 
