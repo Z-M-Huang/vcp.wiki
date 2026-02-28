@@ -102,7 +102,7 @@ Invokes an external CLI tool (like Codex CLI) with command templates.
 /dev-buddy-config
 ```
 
-The AI Presets tab provides a visual interface for managing all presets with secure credential handling (keys masked by default, reveal button with rate limiting).
+The AI Presets tab provides a visual interface for managing all presets with secure credential handling (keys masked by default, reveal button with rate limiting). You can test connectivity before or after saving — click "Test Connectivity" in the add/edit form to verify credentials without saving them first.
 
 ### CLI Management
 

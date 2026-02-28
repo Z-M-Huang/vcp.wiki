@@ -131,11 +131,20 @@ The web portal provides:
 
 | Tab | Features |
 |-----|---------|
-| **AI Presets** | List, add, update, remove presets; reveal/hide API keys |
+| **AI Presets** | List, add, update, remove presets; reveal/hide API keys; test connectivity before or after saving |
 | **Pipeline Config** | Configure which stages each pipeline uses, with drag-and-drop ordering |
 | **Session Managers** | View health status, uptime, and recent task count |
 
 The portal runs on localhost, auto-opens your browser, and shuts down after 60 minutes of inactivity.
+
+### Testing Presets
+
+You can test preset connectivity in two ways:
+
+- **Saved presets** — Click the "Test" button on any preset card to verify connectivity using the saved credentials
+- **Before saving** — While adding or editing a preset, click "Test Connectivity" (API) or "Test Command" (CLI) to verify credentials before saving
+
+API presets test each model by sending a minimal request to the provider endpoint. CLI presets verify the command exists on `$PATH`. Subscription presets need no connectivity test.
 
 ## CLI Management
 

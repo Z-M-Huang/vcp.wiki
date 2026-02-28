@@ -131,11 +131,20 @@ Web 门户提供：
 
 | 标签页 | 功能 |
 |--------|------|
-| **AI Presets** | 列出、添加、更新、移除 preset；显示/隐藏 API 密钥 |
+| **AI Presets** | 列出、添加、更新、移除 preset；显示/隐藏 API 密钥；保存前后均可测试连通性 |
 | **Pipeline Config** | 配置每个 pipeline 使用哪些阶段，支持拖拽排序 |
 | **Session Managers** | 查看健康状态、运行时间和近期任务数 |
 
 门户运行在 localhost，自动打开浏览器，60 分钟无活动后自动关闭。
+
+### 测试 Preset
+
+你可以通过两种方式测试 preset 连通性：
+
+- **已保存的 preset** —— 点击 preset 卡片上的 "Test" 按钮，使用已保存的凭据验证连通性
+- **保存前测试** —— 在添加或编辑 preset 时，点击 "Test Connectivity"（API）或 "Test Command"（CLI）在保存前验证凭据
+
+API preset 通过向 provider 端点发送最小请求来测试每个模型。CLI preset 验证命令是否存在于 `$PATH` 中。Subscription preset 无需连通性测试。
 
 ## CLI 管理
 

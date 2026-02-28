@@ -102,7 +102,7 @@ API preset 通过 pipeline 执行期间在本地运行的 session manager 进行
 /dev-buddy-config
 ```
 
-AI Presets 标签页提供可视化界面管理所有 preset，具有安全的凭据处理（密钥默认脱敏，带速率限制的显示按钮）。
+AI Presets 标签页提供可视化界面管理所有 preset，具有安全的凭据处理（密钥默认脱敏，带速率限制的显示按钮）。你可以在保存前后测试连通性 —— 在添加/编辑表单中点击 "Test Connectivity" 即可在保存前验证凭据。
 
 ### CLI 管理
 
