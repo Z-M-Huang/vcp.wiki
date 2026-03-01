@@ -33,7 +33,7 @@ Connects to any Claude API-compatible endpoint. Requires an API key.
 }
 ```
 
-API presets communicate via a session manager that runs locally during pipeline execution.
+API presets use a per-invocation task runner (`api-task-runner.ts`) that creates a V2 Agent SDK session, runs one task, outputs JSON to stdout, and exits. Each invocation is independent — multiple instances run in parallel safely.
 
 ### CLI Preset
 

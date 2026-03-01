@@ -154,7 +154,6 @@ Each reviewer checks:
 When all reviews approve:
 1. Results are reported to the user
 2. The pipeline team is deleted (cleans up task state)
-3. Session managers are shut down
 
 ## Dynamic Fix Tasks and Re-Review
 

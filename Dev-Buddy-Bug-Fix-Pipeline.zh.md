@@ -90,7 +90,7 @@ Implementer agent 应用解决根因的**最小化修复**。不重构，不做�
 
 ### 阶段 6：完成
 
-与功能开发 pipeline 相同 —— 报告结果、清理团队、关闭 session manager。
+与功能开发 pipeline 相同 —— 报告结果并清理 pipeline 团队。
 
 ## RCA 汇总触发条件
 

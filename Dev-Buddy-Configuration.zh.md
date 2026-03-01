@@ -133,7 +133,6 @@ Web 门户提供：
 |--------|------|
 | **AI Presets** | 列出、添加、更新、移除 preset；显示/隐藏 API 密钥；保存前后均可测试连通性 |
 | **Pipeline Config** | 配置每个 pipeline 使用哪些阶段，支持拖拽排序 |
-| **Session Managers** | 查看健康状态、运行时间和近期任务数 |
 
 门户运行在 localhost，自动打开浏览器，60 分钟无活动后自动关闭。
 

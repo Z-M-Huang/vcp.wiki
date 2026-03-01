@@ -133,7 +133,6 @@ The web portal provides:
 |-----|---------|
 | **AI Presets** | List, add, update, remove presets; reveal/hide API keys; test connectivity before or after saving |
 | **Pipeline Config** | Configure which stages each pipeline uses, with drag-and-drop ordering |
-| **Session Managers** | View health status, uptime, and recent task count |
 
 The portal runs on localhost, auto-opens your browser, and shuts down after 60 minutes of inactivity.
 

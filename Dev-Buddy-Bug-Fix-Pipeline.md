@@ -90,7 +90,7 @@ Code reviewers verify the fix against the 4 acceptance criteria. Same review pro
 
 ### Phase 6: Completion
 
-Same as feature pipeline — report results, clean up team, shut down session managers.
+Same as feature pipeline — report results and clean up the pipeline team.
 
 ## RCA Consolidation Trigger
 

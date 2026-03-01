@@ -33,7 +33,7 @@ Dev Buddy 支持三种 preset 类型：
 }
 ```
 
-API preset 通过 pipeline 执行期间在本地运行的 session manager 进行通信。
+API preset 使用按需调用的任务运行器（`api-task-runner.ts`），创建 V2 Agent SDK 会话，执行单个任务，将 JSON 输出到 stdout 后退出。每次调用都是独立的 —— 多个实例可以安全并行运行。
 
 ### CLI Preset
 
