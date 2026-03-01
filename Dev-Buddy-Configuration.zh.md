@@ -44,12 +44,12 @@ Pipeline 通过 `~/.vcp/dev-buddy.json` 配置。包含两个有序的阶段数�
 
 | 类型 | 单例 | 允许用于 | Agent | 输出文件 |
 |------|------|----------|-------|----------|
-| `requirements` | 是 | 仅 feature | requirements-gatherer | `user-story.json` |
-| `planning` | 是 | 仅 feature | planner | `plan-refined.json` |
-| `plan-review` | 否 | feature, bugfix | plan-reviewer | `plan-review-{index}.json` |
+| `requirements` | 是 | 仅 feature | requirements-gatherer | `user-story/`（多文件目录） |
+| `planning` | 是 | 仅 feature | planner | `plan/`（多文件目录） |
+| `plan-review` | 否 | feature, bugfix | plan-reviewer | `plan-review-{provider}-{model}-{index}-v{V}.json` |
 | `implementation` | 是 | feature, bugfix | implementer | `impl-result.json` |
-| `code-review` | 否 | feature, bugfix | code-reviewer | `code-review-{index}.json` |
-| `rca` | 否 | 仅 bugfix | root-cause-analyst | `rca-{index}.json` |
+| `code-review` | 否 | feature, bugfix | code-reviewer | `code-review-{provider}-{model}-{index}-v{V}.json` |
+| `rca` | 否 | 仅 bugfix | root-cause-analyst | `rca-{provider}-{model}-{index}-v{V}.json` |
 
 ### 阶段条目格式
 
@@ -60,6 +60,7 @@ Pipeline 通过 `~/.vcp/dev-buddy.json` 配置。包含两个有序的阶段数�
 - **`type`** —— 上述 6 种阶段类型之一
 - **`provider`** —— 在 `~/.vcp/ai-presets.json` 中定义的 preset 名称
 - **`model`** —— 模型标识符（必须匹配 `/^[a-zA-Z0-9._-]+$/`）
+- **`parallel`** *（可选）* —— 设置为 `true` 可与相邻的 parallel 阶段并发运行（形成并行组）
 
 ### 约束条件
 

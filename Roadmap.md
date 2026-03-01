@@ -2,7 +2,7 @@
 
 ## Current Status
 
-VCP is in active development (v0.2.6). The VCP plugin is functional with 41 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
+VCP is in active development (v0.2.10). The VCP plugin is functional with 41 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
 
 ## Done
 
@@ -60,5 +60,6 @@ VCP is in active development (v0.2.6). The VCP plugin is functional with 41 stan
 | 0.1.0 | Done | Initial release — 35 standards across 11 scopes, 10 skills, 1 agent, 4 hooks, security gate (21 patterns / 9 CWEs) |
 | 0.2.4 | Done | One-shot runner (`/dev-buddy-once`), CLI template validation, runtime placeholder enforcement, orchestrator `--cwd` flag, VCP-aware security analysis |
 | 0.2.5 | Done | Orchestrator sequential execution enforcement, spawn/completion verification gates, JSON shape validation, requirements-gatherer defense-in-depth, agentic-ai scope (5 standards, OWASP ASI Top 10), strengthened core standards (TLS verification, framework-specific sinks, debug mode) |
-| 0.2.6 | Current | Per-stage parallel reviews, session resume, accessibility compliance standard, standard reference URLs in context, API provider timeout enforcement, Docker image |
+| 0.2.6 | Done | Per-stage parallel reviews, session resume, accessibility compliance standard, standard reference URLs in context, API provider timeout enforcement, Docker image |
+| 0.2.10 | Current | Versioned stage file naming, multi-file output directories (`user-story/`, `plan/`), lightweight API task runner, in-form preset testing, stages validation, consolidated review guidelines |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

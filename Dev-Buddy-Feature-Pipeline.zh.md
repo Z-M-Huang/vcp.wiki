@@ -107,27 +107,27 @@ Pipeline 使用 Claude Code 的 `TaskCreate`/`TaskUpdate`/`TaskList` 工具通�
 
 #### 步骤 5：综合
 
-**requirements-gatherer** agent 在综合模式下运行，验证输出和已批准专家列表包含在其提示中。它读取所有分析文件，与用户验证范围，并写入 `user-story.json`。
+**requirements-gatherer** agent 在综合模式下运行，验证输出和已批准专家列表包含在其提示中。它读取所有分析文件，与用户验证范围，并写入 `user-story/` 多文件目录（`manifest.json`、`meta.json`、`requirements.json`、`acceptance-criteria.json`、`scope.json`、`test-criteria.json`）。
 
 requirements-gatherer 还执行自身的纵深防御预检查 —— 验证提示中包含已批准专家列表，以及预期文件存在后才继续。
 
 #### 步骤 6：关闭
 
-验证 `user-story.json` 存在且有效后，关闭专家并将需求任务标记为完成。控制权返回主循环（编排器不手动启动下一阶段）。
+验证 `user-story/manifest.json` 存在且有效后，关闭专家并将需求任务标记为完成。控制权返回主循环（编排器不手动启动下一阶段）。
 
 ### 阶段 2：规划
 
-**planner** agent（架构师 + 全栈开发者混合）读取 `user-story.json` 并生成 `plan-refined.json`，包含：
-- 技术方案和步骤
-- 测试计划
-- 风险评估
-- 完成承诺
+**planner** agent（架构师 + 全栈开发者混合）读取 `user-story/` 目录并生成 `plan/` 多文件目录，包含：
+- `meta.json` — 技术方案、实现配置
+- `steps/` — 逐步实现文件（每步一个文件）
+- `test-plan.json`、`risk-assessment.json`、`dependencies.json`、`files.json`
+- `manifest.json`（最后写入 — 标志完成，包含完成承诺）
 
-### 阶段 3：计划评审（顺序执行）
+### 阶段 3：计划评审（顺序或并行执行）
 
-Pipeline 配置中的每个 plan-review 阶段顺序运行。默认 pipeline 有 3 次计划评审（Sonnet → Opus → Sonnet），但可配置。
+Plan-review 阶段默认顺序运行。配置了 `parallel: true` 的阶段形成并行组 — 同一组内的阶段并发运行，下一阶段等待所有组成员完成。默认 pipeline 有 3 次计划评审（Sonnet → Opus → Sonnet），但可配置。
 
-每个评审者读取 `user-story.json` 和 `plan-refined.json`，然后将评审写入 `plan-review-{N}.json`，包含：
+每个评审者读取 `user-story/acceptance-criteria.json` 和 `plan/manifest.json`（含步骤文件），然后将评审写入 `plan-review-{provider}-{model}-{N}-v{V}.json`，包含：
 - `status`：`approved`、`needs_changes`、`needs_clarification` 或 `rejected`
 - `requirements_coverage`：验收标准到计划步骤的映射
 
@@ -139,15 +139,15 @@ Pipeline 配置中的每个 plan-review 阶段顺序运行。默认 pipeline 有
 
 implementer 可以通过保留的上下文恢复，用于迭代修复。
 
-### 阶段 5：代码评审（顺序执行）
+### 阶段 5：代码评审（顺序或并行执行）
 
-每个 code-review 阶段顺序运行。默认有 3 次代码评审（Sonnet → Opus → Sonnet），可配置。
+Code-review 阶段默认顺序运行。配置了 `parallel: true` 的阶段形成并行组 — 同一组内的阶段并发运行，下一阶段等待所有组成员完成。默认有 3 次代码评审（Sonnet → Opus → Sonnet），可配置。
 
 每个评审者检查：
 - OWASP Top 10 安全检查清单
 - 错误处理、资源管理、配置
 - 代码质量、并发、日志
-- 验收标准验证（`user-story.json` 中的每个 AC 必须被验证）
+- 验收标准验证（`user-story/acceptance-criteria.json` 中的每个 AC 必须被验证）
 
 ### 阶段 6：完成
 
@@ -163,7 +163,7 @@ implementer 可以通过保留的上下文恢复，用于迭代修复。
 2. 为**同一阶段索引**创建**重新评审任务**，被修复阻塞
 3. Pipeline 中的下一个阶段被重新评审阻塞
 
-重新评审覆写相同的输出文件（例如 `code-review-2.json`）。下一个评审者在当前评审者批准之前无法开始。
+重新评审创建带递增版本号的新文件（例如 `code-review-anthropic-subscription-sonnet-2-v1.json` → `...-v2.json`）。之前的版本会被保留（仅追加）。下一个评审者在当前评审者批准之前无法开始。
 
 所有阶段的总重新评审次数达到 `max_iterations` 后，pipeline 升级给用户处理。
 
@@ -186,9 +186,9 @@ implementer 可以通过保留的上下文恢复，用于迭代修复。
 | 文件 | 创建者 | 内容 |
 |------|--------|------|
 | `pipeline-tasks.json` | 编排器 | 团队名称、已解析配置快照、阶段到任务的映射 |
-| `user-story.json` | Requirements gatherer | 标题、需求、验收标准、范围 |
-| `plan-refined.json` | Planner | 技术方案、步骤、测试计划、风险评估 |
-| `plan-review-{N}.json` | Plan reviewer | 状态、摘要、需求覆盖 |
+| `user-story/` | Requirements gatherer | 多文件目录：`manifest.json`、`meta.json`、`requirements.json`、`acceptance-criteria.json`、`scope.json`、`test-criteria.json` |
+| `plan/` | Planner | 多文件目录：`manifest.json`、`meta.json`、`steps/`、`test-plan.json`、`risk-assessment.json`、`dependencies.json`、`files.json` |
+| `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewer | 状态、摘要、需求覆盖 |
 | `impl-result.json` | Implementer | 状态、已更改文件、测试结果 |
-| `code-review-{N}.json` | Code reviewer | 状态、检查清单、问题、AC 验证 |
+| `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewer | 状态、检查清单、问题、AC 验证 |
 | `analysis-*.json` | 专家队友 | 特定领域的分析发现 |

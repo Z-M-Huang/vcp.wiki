@@ -28,7 +28,7 @@ Hook 通过检查哪些 `.vcp/task/*.json` 文件存在来确定当前阶段：
 
 通过 JSON 向 stdout 发出系统消息。指导包括：
 - 当前阶段名称和描述
-- 验收标准数量提醒（当 `user-story.json` 存在时）
+- 验收标准数量提醒（当 `user-story/` 目录存在时）
 - 阶段特定提醒（例如"不要跳过 plan review"、"验证所有 AC"）
 
 ### 关键设计选择
@@ -56,15 +56,15 @@ Hook 通过检查哪些 `.vcp/task/*.json` 文件存在来确定当前阶段：
 
 Hook 在以下 agent 类型完成时运行：`plan-reviewer`、`code-reviewer`、`cli-executor`。
 
-**对于 plan review（`plan-review-{N}.json`）：**
+**对于 plan review（`plan-review-{provider}-{model}-{N}-v{V}.json`）：**
 - 评审必须包含 `status` 字段
 - 评审必须包含 `requirements_coverage` 映射
 - 如果 status 为 `approved`，需求覆盖不得有缺失项
 
-**对于 code review（`code-review-{N}.json`）：**
+**对于 code review（`code-review-{provider}-{model}-{N}-v{V}.json`）：**
 - 评审必须包含 `status` 字段
 - 评审必须包含 `acceptance_criteria_verification`
-- `user-story.json` 中的所有验收标准必须被验证
+- `user-story/acceptance-criteria.json` 中的所有验收标准必须被验证
 - 如果 status 为 `approved`，不得有 AC 缺失或标记为未实现
 - 拦截批准但有未验证验收标准的评审
 
@@ -81,7 +81,7 @@ Hook 在以下 agent 类型完成时运行：`plan-reviewer`、`code-reviewer`�
 
 ### 派生文件列表
 
-Hook 从 `pipeline-tasks.json` 中的 `resolved_config` **动态**派生预期评审文件列表。它读取阶段类型和索引以确定预期的 `plan-review-{N}.json` 和 `code-review-{N}.json` 文件。
+Hook 从 `pipeline-tasks.json` 中的 `resolved_config` **动态**派生预期评审文件列表。它读取阶段类型和索引以确定预期的 `plan-review-{provider}-{model}-{N}-v{V}.json` 和 `code-review-{provider}-{model}-{N}-v{V}.json` 文件。
 
 ### 重新评审限制
 

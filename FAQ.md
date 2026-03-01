@@ -221,12 +221,12 @@ Yes. The default configuration uses only `anthropic-subscription` (your Claude C
 
 Dev Buddy creates a `.vcp/task/` directory in your project root during pipeline execution. It contains:
 - `pipeline-tasks.json` — Pipeline state and configuration snapshot
-- `user-story.json` — Requirements and acceptance criteria
-- `plan-refined.json` — Implementation plan
-- `rca-*.json` — Root cause analysis outputs (bug-fix only)
-- `plan-review-*.json` — Plan review results
+- `user-story/` — Requirements and acceptance criteria (multi-file directory)
+- `plan/` — Implementation plan (multi-file directory)
+- `rca-{provider}-{model}-{N}-v{V}.json` — Root cause analysis outputs (bug-fix only)
+- `plan-review-{provider}-{model}-{N}-v{V}.json` — Plan review results
 - `impl-result.json` — Implementation results
-- `code-review-*.json` — Code review results
+- `code-review-{provider}-{model}-{N}-v{V}.json` — Code review results
 - `analysis-*.json` — Specialist analysis files (feature only)
 
 These files are cleaned up when the pipeline resets. Consider adding `.vcp/task/` to your `.gitignore`.

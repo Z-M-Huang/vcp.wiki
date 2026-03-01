@@ -44,7 +44,7 @@ Each root-cause-analyst:
 - Is **autonomous** — no user interaction, no `AskUserQuestion`
 - Is **read-only** — cannot edit source files (no Edit tool), only writes diagnostic output
 - Follows a 5-phase process: Understand → Reproduce → Localize → Root Cause → Document
-- Writes structured output to `rca-{N}.json` with:
+- Writes structured output to `rca-{provider}-{model}-{N}-v{V}.json` with:
   - `root_cause.summary` — one-sentence diagnosis
   - `root_cause.root_file` — file where bug originates
   - `root_cause.confidence` — high / medium / low
@@ -66,15 +66,15 @@ After the last RCA stage completes, the orchestrator consolidates findings **inl
 - Presents both diagnoses to the user via `AskUserQuestion`
 - User selects which diagnosis is correct, or chooses "all may be contributing factors"
 
-The orchestrator then writes two files:
+The orchestrator then writes two multi-file directories:
 
-- **`user-story.json`** — Bug-fix user story with 4 fixed acceptance criteria:
+- **`user-story/`** — Bug-fix user story with 4 fixed acceptance criteria:
   1. Bug is resolved — expected behavior is restored
   2. Regression test covers the exact bug scenario
   3. No existing tests are broken by the fix
   4. Root cause is addressed, not just symptoms patched
 
-- **`plan-refined.json`** — Minimal fix plan emphasizing the smallest possible change
+- **`plan/`** — Minimal fix plan emphasizing the smallest possible change
 
 ### Phase 3: Plan Review (Optional Validation)
 
@@ -86,7 +86,7 @@ An implementer agent applies the **smallest possible fix** addressing the root c
 
 ### Phase 5: Code Reviews (Sequential)
 
-Code reviewers verify the fix against the 4 acceptance criteria. Same review process as the feature pipeline — sequential, with dynamic fix tasks on `needs_changes`.
+Code reviewers verify the fix against the 4 acceptance criteria. Same review process as the feature pipeline — sequential by default (parallel groups where configured), with dynamic fix tasks on `needs_changes`.
 
 ### Phase 6: Completion
 
@@ -119,9 +119,9 @@ This correctly handles any number of consecutive RCA stages (not just 2).
 | File | Created By | Contents |
 |------|-----------|----------|
 | `pipeline-tasks.json` | Orchestrator | Team name, resolved config, stage mapping |
-| `rca-{N}.json` | Root-cause-analyst | Root cause, confidence, impact analysis, fix constraints |
-| `user-story.json` | Orchestrator (consolidation) | Bug-fix user story with 4 fixed ACs |
-| `plan-refined.json` | Orchestrator (consolidation) | Minimal fix plan |
-| `plan-review-{N}.json` | Plan reviewers | Status, validation of RCA + plan |
+| `rca-{provider}-{model}-{N}-v{V}.json` | Root-cause-analyst | Root cause, confidence, impact analysis, fix constraints |
+| `user-story/` | Orchestrator (consolidation) | Bug-fix user story with 4 fixed ACs (multi-file directory) |
+| `plan/` | Orchestrator (consolidation) | Minimal fix plan (multi-file directory) |
+| `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewers | Status, validation of RCA + plan |
 | `impl-result.json` | Implementer | Status, changed files, test results |
-| `code-review-{N}.json` | Code reviewers | Status, checklist, AC verification |
+| `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewers | Status, checklist, AC verification |

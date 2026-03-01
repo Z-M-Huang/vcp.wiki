@@ -29,7 +29,7 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 - **Synthesis pre-check (defense-in-depth):** Before reading files, verifies the orchestrator's `APPROVED SPECIALISTS` list is present in its prompt, checks that each approved specialist has a corresponding valid analysis file, and stops if any expected file is missing without approved partial data
 - Validates scope with the user via `AskUserQuestion`
 - Gets explicit user approval before writing the final user story
-- Produces `user-story.json` with title, requirements, acceptance criteria, scope, and test criteria
+- Produces `user-story/` multi-file directory (`manifest.json`, `meta.json`, `requirements.json`, `acceptance-criteria.json`, `scope.json`, `test-criteria.json`)
 
 ---
 
@@ -42,8 +42,8 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 **Used in:** Feature pipeline (planning phase)
 
 **Key behaviors:**
-- Reads `user-story.json` and explores the codebase
-- Produces `plan-refined.json` with technical approach, step-by-step plan, test plan, and risk assessment
+- Reads `user-story/` directory and explores the codebase
+- Produces `plan/` multi-file directory (`manifest.json`, `meta.json`, `steps/`, `test-plan.json`, `risk-assessment.json`, `dependencies.json`, `files.json`)
 - Includes a completion promise (`<promise>IMPLEMENTATION_COMPLETE</promise>`)
 - Maps each acceptance criterion to specific implementation steps
 
@@ -69,7 +69,7 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 - 2+ `warning` concerns → `needs_changes`
 - Only `suggestion` concerns → `approved`
 
-**Output format:** `plan-review-{N}.json` with status, summary, concerns, and requirements coverage mapping.
+**Output format:** `plan-review-{provider}-{model}-{N}-v{V}.json` with status, summary, concerns, and requirements coverage mapping.
 
 ---
 
@@ -82,7 +82,7 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 **Used in:** Feature pipeline (implementation), Bug-fix pipeline (implementation)
 
 **Key behaviors:**
-- Reads `user-story.json` and `plan-refined.json`
+- Reads `user-story/` and `plan/` directories (with fallback to legacy `user-story.json` / `plan-refined.json`)
 - Writes actual code changes
 - Can be resumed with preserved context for iterative fixes
 - For bug fixes: applies the smallest possible change addressing the root cause
@@ -120,9 +120,9 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 - 2+ `warning` → `needs_changes`
 - Only `suggestion` → `approved`
 
-**Required:** All reviews must verify every acceptance criterion from `user-story.json`. The `SubagentStop` hook enforces this — reviews that skip AC verification are blocked.
+**Required:** All reviews must verify every acceptance criterion from `user-story/acceptance-criteria.json` (or legacy `user-story.json`). The `SubagentStop` hook enforces this — reviews that skip AC verification are blocked.
 
-**Output format:** `code-review-{N}.json` with status, checklist results, issues, and acceptance criteria verification details.
+**Output format:** `code-review-{provider}-{model}-{N}-v{V}.json` with status, checklist results, issues, and acceptance criteria verification details.
 
 ---
 
@@ -147,7 +147,7 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 4. **Root Cause** — Identify the underlying cause
 5. **Document** — Write structured diagnostic output
 
-**Output format:** `rca-{N}.json` with root cause summary, root file/line, confidence, category, impact analysis, fix constraints, and recommended approach.
+**Output format:** `rca-{provider}-{model}-{N}-v{V}.json` with root cause summary, root file/line, confidence, category, impact analysis, fix constraints, and recommended approach.
 
 ---
 

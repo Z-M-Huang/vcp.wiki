@@ -94,8 +94,10 @@ vcp/
 │   └── dev-buddy/       # Dev Buddy plugin — multi-AI pipeline orchestration
 │       ├── agents/      # 7 agents (requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, cli-executor)
 │       ├── hooks/       # 2 hooks (guidance-hook, review-validator)
+│       ├── docs/        # Review guidelines and documentation
 │       ├── scripts/     # Pipeline orchestrator, config server, CLI executor
-│       ├── skills/      # 4 skills
+│       ├── skills/      # 5 skills
+│       ├── types/       # Stage definitions and type utilities
 │       └── web/         # Configuration portal (Alpine.js SPA)
 ├── schemas/             # JSON schemas (vcp.schema.json, dev-buddy.schema.json)
 └── .claude-plugin/      # Marketplace manifest

@@ -107,27 +107,27 @@ Compares validated files against the `approved_specialists` list:
 
 #### Step 5: Synthesis
 
-A **requirements-gatherer** agent runs in synthesis mode with the validation output and approved specialists list included in its prompt. It reads all analysis files, validates scope with the user, and writes `user-story.json`.
+A **requirements-gatherer** agent runs in synthesis mode with the validation output and approved specialists list included in its prompt. It reads all analysis files, validates scope with the user, and writes the `user-story/` multi-file directory (with `manifest.json` written last to signal completion).
 
 The requirements-gatherer also performs its own defense-in-depth pre-check — verifying the approved specialists list is present in its prompt and that expected files exist before proceeding.
 
 #### Step 6: Shutdown
 
-After verifying `user-story.json` exists and is valid, specialists are shut down and the requirements task is marked completed. Control returns to the main loop (the orchestrator does not manually start the next stage).
+After verifying `user-story/manifest.json` exists and is valid, specialists are shut down and the requirements task is marked completed. Control returns to the main loop (the orchestrator does not manually start the next stage).
 
 ### Phase 2: Planning
 
-A **planner** agent (Architect + Fullstack Developer hybrid) reads `user-story.json` and produces `plan-refined.json` containing:
-- Technical approach and steps
-- Test plan
-- Risk assessment
-- Completion promise
+A **planner** agent (Architect + Fullstack Developer hybrid) reads the `user-story/` directory and produces the `plan/` multi-file directory containing:
+- `meta.json` — Technical approach, implementation config
+- `steps/` — Individual step files (one per step)
+- `test-plan.json`, `risk-assessment.json`, `dependencies.json`, `files.json`
+- `manifest.json` (written last — signals completion, includes completion promise)
 
-### Phase 3: Plan Reviews (Sequential)
+### Phase 3: Plan Reviews (Sequential or Parallel)
 
-Each plan-review stage in the pipeline config runs sequentially. The default pipeline has 3 plan reviews (Sonnet → Opus → Sonnet), but this is configurable.
+Plan-review stages run sequentially by default. Stages configured with `parallel: true` form parallel groups — stages in the same group run concurrently, and the next stage waits for all group members to complete. The default pipeline has 3 plan reviews (Sonnet → Opus → Sonnet).
 
-Each reviewer reads `user-story.json` and `plan-refined.json`, then writes a review to `plan-review-{N}.json` with:
+Each reviewer reads `user-story/acceptance-criteria.json` and `plan/manifest.json` (with step files), then writes a review to `plan-review-{provider}-{model}-{N}-v{V}.json` with:
 - `status`: `approved`, `needs_changes`, `needs_clarification`, or `rejected`
 - `requirements_coverage`: mapping of acceptance criteria to plan steps
 
@@ -139,15 +139,15 @@ An **implementer** agent reads the user story and plan, then writes code. Output
 
 The implementer can be resumed with preserved context for iterative fixes.
 
-### Phase 5: Code Reviews (Sequential)
+### Phase 5: Code Reviews (Sequential or Parallel)
 
-Each code-review stage runs sequentially. The default has 3 code reviews (Sonnet → Opus → Sonnet), configurable.
+Code-review stages run sequentially by default. Stages configured with `parallel: true` form parallel groups — stages in the same group run concurrently, and the next stage waits for all group members. The default has 3 code reviews (Sonnet → Opus → Sonnet), configurable.
 
 Each reviewer checks:
 - OWASP Top 10 security checklist
 - Error handling, resource management, configuration
 - Code quality, concurrency, logging
-- Acceptance criteria verification (every AC from `user-story.json` must be verified)
+- Acceptance criteria verification (every AC from `user-story/acceptance-criteria.json` must be verified)
 
 ### Phase 6: Completion
 
@@ -163,7 +163,7 @@ When a review returns `needs_changes`:
 2. A **re-review task** is created for the **same stage index**, blocked by the fix
 3. The next stage in the pipeline is blocked by the re-review
 
-The re-review overwrites the same output file (e.g., `code-review-2.json`). The next reviewer cannot start until the current reviewer approves.
+Re-reviews create new files with an incremented version (e.g., `code-review-anthropic-subscription-sonnet-2-v1.json` → `...-v2.json`). Previous versions are preserved (append-only). The next reviewer cannot start until the current reviewer approves.
 
 After `max_iterations` total re-reviews across all stages, the pipeline escalates to the user.
 
@@ -186,9 +186,9 @@ Before marking each task completed, the orchestrator extracts key context (max 5
 | File | Created By | Contents |
 |------|-----------|----------|
 | `pipeline-tasks.json` | Orchestrator | Team name, resolved config snapshot, stage-to-task mapping |
-| `user-story.json` | Requirements gatherer | Title, requirements, acceptance criteria, scope |
-| `plan-refined.json` | Planner | Technical approach, steps, test plan, risk assessment |
-| `plan-review-{N}.json` | Plan reviewers | Status, summary, requirements coverage |
+| `user-story/` | Requirements gatherer | Multi-file directory: `manifest.json`, `meta.json`, `requirements.json`, `acceptance-criteria.json`, `scope.json`, `test-criteria.json` |
+| `plan/` | Planner | Multi-file directory: `manifest.json`, `meta.json`, `steps/`, `test-plan.json`, `risk-assessment.json`, `dependencies.json`, `files.json` |
+| `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewers | Status, summary, requirements coverage |
 | `impl-result.json` | Implementer | Status, changed files, test results |
-| `code-review-{N}.json` | Code reviewers | Status, checklist, issues, AC verification |
+| `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewers | Status, checklist, issues, AC verification |
 | `analysis-*.json` | Specialist teammates | Domain-specific analysis findings |

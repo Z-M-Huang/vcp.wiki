@@ -29,7 +29,7 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 - **综合预检查（纵深防御）：** 读取文件前，验证编排器的 `APPROVED SPECIALISTS` 列表存在于提示中，检查每个已批准专家是否有对应的有效分析文件，如果有预期文件缺失且未批准部分数据则停止
 - 通过 `AskUserQuestion` 与用户验证范围
 - 在写入最终用户故事之前获取用户明确批准
-- 生成 `user-story.json`，包含标题、需求、验收标准、范围和测试标准
+- 生成 `user-story/` 多文件目录（`manifest.json`、`meta.json`、`requirements.json`、`acceptance-criteria.json`、`scope.json`、`test-criteria.json`）
 
 ---
 
@@ -42,8 +42,8 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 **用于：** Feature pipeline（规划阶段）
 
 **关键行为：**
-- 读取 `user-story.json` 并探索代码库
-- 生成 `plan-refined.json`，包含技术方案、分步计划、测试计划和风险评估
+- 读取 `user-story/` 目录并探索代码库
+- 生成 `plan/` 多文件目录（`manifest.json`、`meta.json`、`steps/`、`test-plan.json`、`risk-assessment.json`、`dependencies.json`、`files.json`）
 - 包含完成承诺（`<promise>IMPLEMENTATION_COMPLETE</promise>`）
 - 将每个验收标准映射到具体的实现步骤
 
@@ -69,7 +69,7 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 - 2 个以上 `warning` 关注 → `needs_changes`
 - 仅有 `suggestion` 关注 → `approved`
 
-**输出格式：** `plan-review-{N}.json`，包含状态、摘要、关注点和需求覆盖映射。
+**输出格式：** `plan-review-{provider}-{model}-{N}-v{V}.json`，包含状态、摘要、关注点和需求覆盖映射。
 
 ---
 
@@ -82,7 +82,7 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 **用于：** Feature pipeline（实现）、Bug-fix pipeline（实现）
 
 **关键行为：**
-- 读取 `user-story.json` 和 `plan-refined.json`
+- 读取 `user-story/` 和 `plan/` 目录（支持回退到旧版 `user-story.json` / `plan-refined.json`）
 - 编写实际代码更改
 - 可通过保留的上下文恢复，用于迭代修复
 - 对于 bug 修复：应用解决根因的最小化改动
@@ -120,9 +120,9 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 - 2 个以上 `warning` → `needs_changes`
 - 仅有 `suggestion` → `approved`
 
-**要求：** 所有评审必须验证 `user-story.json` 中的每个验收标准。`SubagentStop` hook 强制执行此要求 —— 跳过 AC 验证的评审会被拦截。
+**要求：** 所有评审必须验证 `user-story/acceptance-criteria.json`（或旧版 `user-story.json`）中的每个验收标准。`SubagentStop` hook 强制执行此要求 —— 跳过 AC 验证的评审会被拦截。
 
-**输出格式：** `code-review-{N}.json`，包含状态、检查清单结果、问题和验收标准验证详情。
+**输出格式：** `code-review-{provider}-{model}-{N}-v{V}.json`，包含状态、检查清单结果、问题和验收标准验证详情。
 
 ---
 
@@ -147,7 +147,7 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 4. **根因** —— 识别根本原因
 5. **记录** —— 写入结构化诊断输出
 
-**输出格式：** `rca-{N}.json`，包含根因摘要、根文件/行、置信度、类别、影响分析、修复约束和建议方案。
+**输出格式：** `rca-{provider}-{model}-{N}-v{V}.json`，包含根因摘要、根文件/行、置信度、类别、影响分析、修复约束和建议方案。
 
 ---
 

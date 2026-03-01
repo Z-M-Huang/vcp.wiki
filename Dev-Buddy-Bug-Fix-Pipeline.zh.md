@@ -44,7 +44,7 @@ Code Reviews（顺序执行，可配置数量）
 - **自主运行** —— 无用户交互，不使用 `AskUserQuestion`
 - **只读** —— 无法编辑源文件（无 Edit 工具），只写诊断输出
 - 遵循 5 个阶段的流程：理解 → 复现 → 定位 → 根因 → 记录
-- 将结构化输出写入 `rca-{N}.json`，包含：
+- 将结构化输出写入 `rca-{provider}-{model}-{N}-v{V}.json`，包含：
   - `root_cause.summary` —— 一句话诊断
   - `root_cause.root_file` —— bug 发源的文件
   - `root_cause.confidence` —— high / medium / low
@@ -66,15 +66,15 @@ Code Reviews（顺序执行，可配置数量）
 - 通过 `AskUserQuestion` 向用户展示两种诊断
 - 用户选择哪个诊断正确，或选择"全部可能是贡献因素"
 
-编排器随后写入两个文件：
+编排器随后写入两个多文件目录：
 
-- **`user-story.json`** —— Bug 修复用户故事，包含 4 个固定验收标准：
+- **`user-story/`** —— Bug 修复用户故事，包含 4 个固定验收标准：
   1. Bug 已解决 —— 预期行为已恢复
   2. 回归测试覆盖了确切的 bug 场景
   3. 修复没有破坏现有测试
   4. 根因已被解决，而非仅修补症状
 
-- **`plan-refined.json`** —— 最小化修复计划，强调最小可能的改动
+- **`plan/`** —— 最小化修复计划，强调最小可能的改动
 
 ### 阶段 3：Plan Review（可选验证）
 
@@ -86,7 +86,7 @@ Implementer agent 应用解决根因的**最小化修复**。不重构，不做�
 
 ### 阶段 5：代码评审（顺序执行）
 
-代码评审者针对 4 个验收标准验证修复。与功能开发 pipeline 相同的评审流程 —— 顺序执行，`needs_changes` 时创建动态修复任务。
+代码评审者针对 4 个验收标准验证修复。与功能开发 pipeline 相同的评审流程 —— 默认顺序执行（配置了并行组的阶段并发运行），`needs_changes` 时创建动态修复任务。
 
 ### 阶段 6：完成
 
@@ -119,9 +119,9 @@ Implementer agent 应用解决根因的**最小化修复**。不重构，不做�
 | 文件 | 创建者 | 内容 |
 |------|--------|------|
 | `pipeline-tasks.json` | 编排器 | 团队名称、已解析配置、阶段映射 |
-| `rca-{N}.json` | Root-cause-analyst | 根因、置信度、影响分析、修复约束 |
-| `user-story.json` | 编排器（汇总） | Bug 修复用户故事，4 个固定 AC |
-| `plan-refined.json` | 编排器（汇总） | 最小化修复计划 |
-| `plan-review-{N}.json` | Plan reviewer | 状态、RCA + 计划验证 |
+| `rca-{provider}-{model}-{N}-v{V}.json` | Root-cause-analyst | 根因、置信度、影响分析、修复约束 |
+| `user-story/` | 编排器（汇总） | Bug 修复用户故事，4 个固定 AC（多文件目录） |
+| `plan/` | 编排器（汇总） | 最小化修复计划（多文件目录） |
+| `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewer | 状态、RCA + 计划验证 |
 | `impl-result.json` | Implementer | 状态、已更改文件、测试结果 |
-| `code-review-{N}.json` | Code reviewer | 状态、检查清单、AC 验证 |
+| `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewer | 状态、检查清单、AC 验证 |

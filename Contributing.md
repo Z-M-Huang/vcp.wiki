@@ -79,12 +79,12 @@ Skills are AI-driven and tested by running them in Claude Code:
 
 ```
 vcp/
-├── standards/           # AI-optimized principled standards (32 across 11 scopes)
+├── standards/           # AI-optimized principled standards (41 across 12 scopes)
 │   ├── manifest.json    # v2 manifest — indexes scope manifests
 │   ├── scopes/          # Per-scope manifest files (core.json, web-backend.json, etc.)
 │   ├── core-security.md # Flat: all .md files in root with {scope}-{topic}.md naming
 │   ├── core-architecture.md
-│   └── ...              # (32 total standard files)
+│   └── ...              # (41 total standard files)
 ├── plugins/             # Claude Code plugins
 │   ├── vcp/             # VCP plugin — standards enforcement
 │   │   ├── agents/      # 1 agent (migration-planner)
@@ -94,8 +94,10 @@ vcp/
 │   └── dev-buddy/       # Dev Buddy plugin — multi-AI pipeline orchestration
 │       ├── agents/      # 7 agents (requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, cli-executor)
 │       ├── hooks/       # 2 hooks (guidance-hook, review-validator)
+│       ├── docs/        # Review guidelines and documentation
 │       ├── scripts/     # Pipeline orchestrator, config server, CLI executor
-│       ├── skills/      # 4 skills
+│       ├── skills/      # 5 skills
+│       ├── types/       # Stage definitions and type utilities
 │       └── web/         # Configuration portal (Alpine.js SPA)
 ├── schemas/             # JSON schemas (vcp.schema.json, dev-buddy.schema.json)
 └── .claude-plugin/      # Marketplace manifest

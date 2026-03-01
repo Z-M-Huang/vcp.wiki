@@ -28,7 +28,7 @@ The hook determines the current phase by checking which `.vcp/task/*.json` files
 
 Emits system messages via JSON to stdout. Guidance includes:
 - Current phase name and description
-- Acceptance criteria count reminders (when `user-story.json` exists)
+- Acceptance criteria count reminders (when `user-story/` directory exists)
 - Phase-specific reminders (e.g., "don't skip plan review", "verify all ACs")
 
 ### Key Design Choices
@@ -56,15 +56,15 @@ Validates reviewer outputs when agents finish their tasks. Ensures reviews are t
 
 The hook runs when any of these agent types complete: `plan-reviewer`, `code-reviewer`, `cli-executor`.
 
-**For plan reviews (`plan-review-{N}.json`):**
+**For plan reviews (`plan-review-{provider}-{model}-{N}-v{V}.json`):**
 - Review must contain a `status` field
 - Review must contain `requirements_coverage` mapping
 - If status is `approved`, the requirements coverage must not have missing items
 
-**For code reviews (`code-review-{N}.json`):**
+**For code reviews (`code-review-{provider}-{model}-{N}-v{V}.json`):**
 - Review must contain a `status` field
 - Review must contain `acceptance_criteria_verification`
-- All acceptance criteria from `user-story.json` must be verified
+- All acceptance criteria from `user-story/acceptance-criteria.json` must be verified
 - If status is `approved`, no ACs can be missing or marked as unimplemented
 - Blocks reviews that approve with unverified acceptance criteria
 
@@ -81,7 +81,7 @@ Returns `{"decision": "block", "reason": "..."}` when:
 
 ### Derived File Lists
 
-The hook derives the list of expected review files **dynamically** from `resolved_config` in `pipeline-tasks.json`. It reads the stage types and indices to know which `plan-review-{N}.json` and `code-review-{N}.json` files to expect.
+The hook derives the list of expected review files **dynamically** from `resolved_config` in `pipeline-tasks.json`. It reads the stage types and indices to know which `plan-review-{provider}-{model}-{N}-v{V}.json` and `code-review-{provider}-{model}-{N}-v{V}.json` files to expect.
 
 ### Re-Review Limit
 

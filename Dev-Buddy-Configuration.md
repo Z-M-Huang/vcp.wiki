@@ -44,12 +44,12 @@ Each stage entry has three required fields: `type`, `provider`, and `model`.
 
 | Type | Singleton | Allowed In | Agent | Output File |
 |------|-----------|-----------|-------|-------------|
-| `requirements` | yes | feature only | requirements-gatherer | `user-story.json` |
-| `planning` | yes | feature only | planner | `plan-refined.json` |
-| `plan-review` | no | feature, bugfix | plan-reviewer | `plan-review-{index}.json` |
+| `requirements` | yes | feature only | requirements-gatherer | `user-story/` (multi-file directory) |
+| `planning` | yes | feature only | planner | `plan/` (multi-file directory) |
+| `plan-review` | no | feature, bugfix | plan-reviewer | `plan-review-{provider}-{model}-{index}-v{V}.json` |
 | `implementation` | yes | feature, bugfix | implementer | `impl-result.json` |
-| `code-review` | no | feature, bugfix | code-reviewer | `code-review-{index}.json` |
-| `rca` | no | bugfix only | root-cause-analyst | `rca-{index}.json` |
+| `code-review` | no | feature, bugfix | code-reviewer | `code-review-{provider}-{model}-{index}-v{V}.json` |
+| `rca` | no | bugfix only | root-cause-analyst | `rca-{provider}-{model}-{index}-v{V}.json` |
 
 ### Stage Entry Format
 
@@ -60,6 +60,7 @@ Each stage entry has three required fields: `type`, `provider`, and `model`.
 - **`type`** — One of the 6 stage types above
 - **`provider`** — Name of a preset defined in `~/.vcp/ai-presets.json`
 - **`model`** — Model identifier (must match `/^[a-zA-Z0-9._-]+$/`)
+- **`parallel`** *(optional)* — Set to `true` to run this stage concurrently with adjacent parallel stages (forms a parallel group)
 
 ### Constraints
 
