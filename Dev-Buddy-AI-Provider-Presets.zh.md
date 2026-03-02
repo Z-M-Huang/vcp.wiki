@@ -21,7 +21,7 @@ Dev Buddy 支持三种 preset 类型：
 
 ### API Preset
 
-连接到任何 Claude API 兼容的端点。需要 API 密钥。
+连接到任何 Anthropic 兼容或 OpenAI 兼容的端点。需要 API 密钥。
 
 ```json
 {
@@ -33,7 +33,38 @@ Dev Buddy 支持三种 preset 类型：
 }
 ```
 
-API preset 使用按需调用的任务运行器（`api-task-runner.ts`），创建 V2 Agent SDK 会话，执行单个任务，将 JSON 输出到 stdout 后退出。每次调用都是独立的 —— 多个实例可以安全并行运行。
+API preset 使用按需调用的任务运行器（`api-task-runner.ts`），根据 `protocol` 字段路由到 Anthropic Claude Agent SDK 或 OpenAI Codex SDK，执行单个任务，将 JSON 输出到 stdout 后退出。每次调用都是独立的 —— 多个实例可以安全并行运行。
+
+**可选 API 字段：**
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API 协议 —— 决定使用哪个 SDK 和环境变量 |
+| `reasoning_effort` | string | — | 仅 OpenAI：`'minimal'`、`'low'`、`'medium'`、`'high'` 或 `'xhigh'` |
+| `timeout_ms` | number | 300000 | 每任务超时时间（毫秒，默认 5 分钟） |
+
+**协议路由：**
+
+| 协议 | SDK | 认证环境变量 | Base URL 环境变量 |
+|------|-----|-------------|-----------------|
+| `anthropic`（默认） | Claude Agent SDK | `ANTHROPIC_API_KEY` | `ANTHROPIC_BASE_URL` |
+| `openai` | OpenAI Codex SDK | `CODEX_API_KEY` | `OPENAI_BASE_URL` |
+
+**示例：OpenAI 兼容 API preset：**
+
+```json
+{
+  "type": "api",
+  "name": "My OpenAI Provider",
+  "protocol": "openai",
+  "base_url": "https://api.example.com",
+  "api_key": "sk-...",
+  "models": ["gpt-5"],
+  "reasoning_effort": "medium"
+}
+```
+
+`protocol` 字段在 Web 门户中始终可编辑。Base URL 规范化会在保存时自动去除尾部的 `/v1` 或 `/v1/`。
 
 ### CLI Preset
 
@@ -82,6 +113,15 @@ API preset 使用按需调用的任务运行器（`api-task-runner.ts`），创�
       "base_url": "https://openrouter.ai/api/v1",
       "api_key": "sk-or-...",
       "models": ["anthropic/claude-sonnet-4-5"]
+    },
+    "my-openai-provider": {
+      "type": "api",
+      "name": "My OpenAI Provider",
+      "protocol": "openai",
+      "base_url": "https://api.example.com",
+      "api_key": "sk-...",
+      "models": ["gpt-5"],
+      "reasoning_effort": "medium"
     },
     "codex-cli": {
       "type": "cli",
@@ -137,3 +177,5 @@ AI Presets 标签页提供可视化界面管理所有 preset，具有安全的�
 - **自动关闭** —— Web 门户在 60 分钟无活动后关闭
 - **环境变量** —— 优先通过环境变量而非硬编码提供凭据
 - **模型验证** —— 模型标识符必须匹配 `/^[a-zA-Z0-9._-]+$/` 以防止 shell 元字符注入
+- **文件权限** —— Preset 文件（`~/.vcp/ai-presets.json`）以 `0o600` 权限写入（仅所有者可读写）
+- **环境隔离** —— API 任务运行器从安全主机变量白名单构建子进程环境，而非 `...process.env`

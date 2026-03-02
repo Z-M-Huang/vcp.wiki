@@ -21,7 +21,7 @@ This is the default — an `anthropic-subscription` preset is auto-created on fi
 
 ### API Preset
 
-Connects to any Claude API-compatible endpoint. Requires an API key.
+Connects to any Anthropic-compatible or OpenAI-compatible endpoint. Requires an API key.
 
 ```json
 {
@@ -33,7 +33,38 @@ Connects to any Claude API-compatible endpoint. Requires an API key.
 }
 ```
 
-API presets use a per-invocation task runner (`api-task-runner.ts`) that creates a V2 Agent SDK session, runs one task, outputs JSON to stdout, and exits. Each invocation is independent — multiple instances run in parallel safely.
+API presets use a per-invocation task runner (`api-task-runner.ts`) that routes to either the Anthropic Claude Agent SDK or the OpenAI Codex SDK based on the `protocol` field, runs one task, outputs JSON to stdout, and exits. Each invocation is independent — multiple instances run in parallel safely.
+
+**Optional API fields:**
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API protocol — determines which SDK and env vars are used |
+| `reasoning_effort` | string | — | OpenAI only: `'minimal'`, `'low'`, `'medium'`, `'high'`, or `'xhigh'` |
+| `timeout_ms` | number | 300000 | Per-task wall-clock timeout in milliseconds (default 5 min) |
+
+**Protocol routing:**
+
+| Protocol | SDK | Auth Env Var | Base URL Env Var |
+|----------|-----|-------------|-----------------|
+| `anthropic` (default) | Claude Agent SDK | `ANTHROPIC_API_KEY` | `ANTHROPIC_BASE_URL` |
+| `openai` | OpenAI Codex SDK | `CODEX_API_KEY` | `OPENAI_BASE_URL` |
+
+**Example: OpenAI-compatible API preset:**
+
+```json
+{
+  "type": "api",
+  "name": "My OpenAI Provider",
+  "protocol": "openai",
+  "base_url": "https://api.example.com",
+  "api_key": "sk-...",
+  "models": ["gpt-5"],
+  "reasoning_effort": "medium"
+}
+```
+
+The `protocol` field is always editable in the web portal. Base URL normalization automatically strips trailing `/v1` or `/v1/` on save.
 
 ### CLI Preset
 
@@ -82,6 +113,15 @@ Invokes an external CLI tool (like Codex CLI) with command templates.
       "base_url": "https://openrouter.ai/api/v1",
       "api_key": "sk-or-...",
       "models": ["anthropic/claude-sonnet-4-5"]
+    },
+    "my-openai-provider": {
+      "type": "api",
+      "name": "My OpenAI Provider",
+      "protocol": "openai",
+      "base_url": "https://api.example.com",
+      "api_key": "sk-...",
+      "models": ["gpt-5"],
+      "reasoning_effort": "medium"
     },
     "codex-cli": {
       "type": "cli",
@@ -137,3 +177,5 @@ The `model` value must be in the preset's `models` array (for API/CLI presets) o
 - **Auto-shutdown** — The web portal shuts down after 60 minutes of inactivity
 - **Environment variables** — Prefer providing credentials via environment variables rather than hardcoding
 - **Model validation** — Model identifiers must match `/^[a-zA-Z0-9._-]+$/` to prevent shell metacharacter injection
+- **File permissions** — Preset file (`~/.vcp/ai-presets.json`) is written with `0o600` permissions (owner read/write only)
+- **Environment isolation** — API task runner builds subprocess env from an allowlist of safe host vars, not `...process.env`
