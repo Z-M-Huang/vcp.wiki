@@ -41,6 +41,7 @@ API presets use a per-invocation task runner (`api-task-runner.ts`) that routes 
 |-------|------|---------|-------------|
 | `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API protocol — determines which SDK and env vars are used |
 | `reasoning_effort` | string | — | OpenAI only: `'minimal'`, `'low'`, `'medium'`, `'high'`, or `'xhigh'` |
+| `max_output_tokens` | number | 16384 | OpenAI only: maximum output tokens per API call. Must be a positive integer ≤ 1,000,000 |
 | `timeout_ms` | number | 300000 | Per-task wall-clock timeout in milliseconds (default 5 min) |
 
 **Protocol routing:**
@@ -60,11 +61,12 @@ API presets use a per-invocation task runner (`api-task-runner.ts`) that routes 
   "base_url": "https://api.example.com",
   "api_key": "sk-...",
   "models": ["gpt-5"],
-  "reasoning_effort": "medium"
+  "reasoning_effort": "medium",
+  "max_output_tokens": 4096
 }
 ```
 
-The `protocol` field is always editable in the web portal. Base URL normalization automatically strips trailing `/v1` or `/v1/` on save.
+The `protocol` field is always editable in the web portal. When `max_output_tokens` is set, connectivity tests use that value; if the model rejects it (HTTP 400 with a token-limit error), the portal shows a hint suggesting you lower the value. Base URL normalization automatically strips trailing `/v1` or `/v1/` on save.
 
 ### CLI Preset
 
@@ -121,7 +123,8 @@ Invokes an external CLI tool (like Codex CLI) with command templates.
       "base_url": "https://api.example.com",
       "api_key": "sk-...",
       "models": ["gpt-5"],
-      "reasoning_effort": "medium"
+      "reasoning_effort": "medium",
+      "max_output_tokens": 4096
     },
     "codex-cli": {
       "type": "cli",

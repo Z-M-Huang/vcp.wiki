@@ -41,6 +41,7 @@ API preset 使用按需调用的任务运行器（`api-task-runner.ts`），根�
 |------|------|--------|------|
 | `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API 协议 —— 决定使用哪个 SDK 和环境变量 |
 | `reasoning_effort` | string | — | 仅 OpenAI：`'minimal'`、`'low'`、`'medium'`、`'high'` 或 `'xhigh'` |
+| `max_output_tokens` | number | 16384 | 仅 OpenAI：每次 API 调用的最大输出 token 数。必须为正整数且 ≤ 1,000,000 |
 | `timeout_ms` | number | 300000 | 每任务超时时间（毫秒，默认 5 分钟） |
 
 **协议路由：**
@@ -60,11 +61,12 @@ API preset 使用按需调用的任务运行器（`api-task-runner.ts`），根�
   "base_url": "https://api.example.com",
   "api_key": "sk-...",
   "models": ["gpt-5"],
-  "reasoning_effort": "medium"
+  "reasoning_effort": "medium",
+  "max_output_tokens": 4096
 }
 ```
 
-`protocol` 字段在 Web 门户中始终可编辑。Base URL 规范化会在保存时自动去除尾部的 `/v1` 或 `/v1/`。
+`protocol` 字段在 Web 门户中始终可编辑。设置 `max_output_tokens` 后，连通性测试会使用该值；如果模型拒绝该值（HTTP 400 token 限制错误），门户会显示提示建议降低该值。Base URL 规范化会在保存时自动去除尾部的 `/v1` 或 `/v1/`。
 
 ### CLI Preset
 
@@ -121,7 +123,8 @@ API preset 使用按需调用的任务运行器（`api-task-runner.ts`），根�
       "base_url": "https://api.example.com",
       "api_key": "sk-...",
       "models": ["gpt-5"],
-      "reasoning_effort": "medium"
+      "reasoning_effort": "medium",
+      "max_output_tokens": 4096
     },
     "codex-cli": {
       "type": "cli",
