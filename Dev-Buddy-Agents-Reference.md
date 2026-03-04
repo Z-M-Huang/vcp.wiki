@@ -1,6 +1,6 @@
 # Agents Reference
 
-Dev Buddy uses 7 specialized agent types across its pipelines. Model selection is controlled by the orchestrator via the Task tool, not hardcoded in agent definitions.
+Dev Buddy uses 8 specialized agent types across its pipelines. Model selection is controlled by the orchestrator via the Task tool, not hardcoded in agent definitions.
 
 ## Summary
 
@@ -11,6 +11,7 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 | **plan-reviewer** | Architect + Security + QA hybrid | sonnet, opus | Feature, Bug-fix |
 | **implementer** | Fullstack + TDD + Quality hybrid | sonnet | Feature, Bug-fix |
 | **code-reviewer** | Security + Performance + QA hybrid | sonnet, opus | Feature, Bug-fix |
+| **phased-reviewer** | Lightweight per-step reviewer | sonnet | Feature, Bug-fix (phased) |
 | **root-cause-analyst** | Debugging + fault isolation | sonnet, opus | Bug-fix only |
 | **cli-executor** | CLI tool wrapper | external | Feature, Bug-fix |
 
@@ -123,6 +124,27 @@ Dev Buddy uses 7 specialized agent types across its pipelines. Model selection i
 **Required:** All reviews must verify every acceptance criterion from `user-story/acceptance-criteria.json` (or legacy `user-story.json`). The `SubagentStop` hook enforces this — reviews that skip AC verification are blocked.
 
 **Output format:** `code-review-{provider}-{model}-{N}-v{V}.json` with status, checklist results, issues, and acceptance criteria verification details.
+
+---
+
+## phased-reviewer
+
+**Purpose:** Lightweight per-step code reviewer for incremental quality validation during phased implementation.
+
+**Tools:** Read, Write, Glob, Grep, Bash
+
+**Used in:** Feature pipeline (phased implementation), Bug-fix pipeline (phased implementation)
+
+**Key behaviors:**
+- Reviews a **single plan step** at a time (not the entire implementation)
+- Reads the plan step file and the corresponding impl-step output
+- Produces a verdict: `approved` or `needs_changes` with specific issues
+- Runs before the next step begins — defects are caught where they are introduced
+- Multiple phased reviewers can run in parallel (when configured with `parallel: true`)
+
+**Output format:** `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` with status, issues, and summary.
+
+See [[Phased Reviews|Dev-Buddy-Phased-Reviews]] for the full workflow.
 
 ---
 

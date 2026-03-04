@@ -107,6 +107,32 @@ Each stage entry has three required fields: `type`, `provider`, and `model`.
 | 6 | code-review | code-reviewer | opus |
 | 7 | code-review | code-reviewer | sonnet |
 
+## `phased_reviews` (Implementation Stage)
+
+Optional array on `implementation` stage entries. Configures per-step reviewers that verify each plan step before the next begins.
+
+```json
+{
+  "type": "implementation",
+  "provider": "anthropic-subscription",
+  "model": "sonnet",
+  "phased_reviews": [
+    { "provider": "anthropic-subscription", "model": "sonnet" },
+    { "provider": "my-api-preset", "model": "claude-sonnet-4", "parallel": true }
+  ]
+}
+```
+
+Each entry has `provider` (string, required), `model` (string, required), and `parallel` (boolean, optional). Maximum 10 entries per implementation stage. Setting `phased_reviews` on non-implementation stages fails validation.
+
+See [[Phased Reviews|Dev-Buddy-Phased-Reviews]] for the full workflow and artifact details.
+
+## `max_phased_iterations`
+
+Controls the maximum number of fix/re-review cycles **per step** during phased implementation before escalating to the user. Default: `3`.
+
+When a phased reviewer returns `needs_changes`, the orchestrator creates a fix + re-review task for that step. After `max_phased_iterations` attempts, the pipeline pauses and asks the user to intervene.
+
 ## `max_iterations`
 
 Controls the maximum number of fix/re-review cycles across all pipeline stages before escalating to the user. Default: `10`.

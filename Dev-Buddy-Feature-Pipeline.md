@@ -139,6 +139,12 @@ An **implementer** agent reads the user story and plan, then writes code. Output
 
 The implementer can be resumed with preserved context for iterative fixes.
 
+#### Phased Reviews (Optional)
+
+When `phased_reviews` is configured on the implementation stage, the orchestrator switches to **per-step execution**: each plan step is implemented individually, then reviewed by one or more reviewer models before the next step begins. This catches defects close to where they are introduced.
+
+See [[Phased Reviews|Dev-Buddy-Phased-Reviews]] for configuration details, workflow, and artifact structure.
+
 ### Phase 5: Code Reviews (Sequential or Parallel)
 
 Code-review stages run sequentially by default. Stages configured with `parallel: true` form parallel groups — stages in the same group run concurrently, and the next stage waits for all group members. The default has 3 code reviews (Sonnet → Opus → Sonnet), configurable.
@@ -190,5 +196,7 @@ Before marking each task completed, the orchestrator extracts key context (max 5
 | `plan/` | Planner | Multi-file directory: `manifest.json`, `meta.json`, `steps/`, `test-plan.json`, `risk-assessment.json`, `dependencies.json`, `files.json` |
 | `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewers | Status, summary, requirements coverage |
 | `impl-result.json` | Implementer | Status, changed files, test results |
+| `impl-steps/impl-step-{N}-v{V}.json` | Implementer (phased) | Per-step implementation result |
+| `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` | Phased reviewer | Per-step review verdict |
 | `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewers | Status, checklist, issues, AC verification |
 | `analysis-*.json` | Specialist teammates | Domain-specific analysis findings |

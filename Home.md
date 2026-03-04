@@ -1,15 +1,15 @@
 # VCP — Vibe Coding Protocol
 
-**Proactive standards enforcement for AI-generated code — security, architecture, and quality.**
+**Multi-AI development pipelines with built-in security enforcement.**
 
-VCP is a protocol with **two Claude Code plugins** that make AI coding assistants produce maintainable, secure, and architecturally sound code. It addresses the documented [2.74x higher security vulnerability rate](https://www.coderabbit.ai/whitepapers/state-of-AI-vs-human-code-generation-report) and systematic quality problems in AI-generated code.
+VCP is a protocol with **two Claude Code plugins** that orchestrate multiple AI models through structured development pipelines and enforce 41 security and quality standards with real-time blocking. It addresses the documented [2.74x higher security vulnerability rate](https://www.coderabbit.ai/whitepapers/state-of-AI-vs-human-code-generation-report) and systematic quality problems in AI-generated code.
 
 ## Plugins
 
 | Plugin | Purpose | Skills | Hooks |
 |--------|---------|--------|-------|
-| **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent | 4 hooks |
 | **Dev Buddy** | Multi-AI pipeline orchestration — requirements, planning, reviews, implementation | 5 skills | 2 hooks |
+| **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent | 4 hooks |
 
 ## Quick Start
 
@@ -35,18 +35,6 @@ VCP is a protocol with **two Claude Code plugins** that make AI coding assistant
 
 See [[Getting Started]] for the full setup guide, including a [Docker option](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md) with all dependencies pre-installed.
 
-## What VCP Does
-
-VCP enforces standards through three complementary layers:
-
-| Layer | Mechanism | When |
-|-------|-----------|------|
-| **Proactive Context** | `SessionStart` hook + `/vcp-context` skill | At session start and on demand |
-| **On-Demand Scanning** | 10 skills | When you run them |
-| **Real-Time Blocking** | `security-gate.ts` hook | Every Write/Edit/Bash call |
-
-See [[Three‐Layer Enforcement Model]] for details.
-
 ## What Dev Buddy Does
 
 Dev Buddy orchestrates multi-AI pipelines for feature development and bug fixing:
@@ -60,7 +48,25 @@ Pipelines use task-based enforcement (`blockedBy` dependencies) to prevent phase
 
 See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 
+## What VCP Does
+
+VCP enforces standards through three complementary layers:
+
+| Layer | Mechanism | When |
+|-------|-----------|------|
+| **Proactive Context** | `SessionStart` hook + `/vcp-context` skill | At session start and on demand |
+| **On-Demand Scanning** | 10 skills | When you run them |
+| **Real-Time Blocking** | `security-gate.ts` hook | Every Write/Edit/Bash call |
+
+See [[Three‐Layer Enforcement Model]] for details.
+
 ## At a Glance
+
+### Dev Buddy Plugin
+- **5 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-once`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
+- **7 agents** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, cli-executor
+- **2 hooks** — `guidance-hook.ts` (UserPromptSubmit), `review-validator.ts` (SubagentStop)
+- **Configurable pipelines** with multi-provider support (subscription, API, CLI)
 
 ### VCP Plugin
 - **41 standards** across 12 scopes — security, architecture, quality, data access, mobile, desktop, CLI, DevOps, agentic AI, and compliance
@@ -69,22 +75,7 @@ See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 - **4 hooks** — `security-context.ts` (SessionStart), `security-gate.ts` (PreToolUse), `test-quality-warning.ts` (PostToolUse), `stop-reminder.ts` (Stop)
 - **21 regex patterns** blocking 9 CWE categories in real time
 
-### Dev Buddy Plugin
-- **5 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-once`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
-- **7 agents** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, cli-executor
-- **2 hooks** — `guidance-hook.ts` (UserPromptSubmit), `review-validator.ts` (SubagentStop)
-- **Configurable pipelines** with multi-provider support (subscription, API, CLI)
-
 ## Wiki Contents
-
-### VCP Plugin
-- **[[Getting Started]]** — Installation, initialization, first scan
-- **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance, ignore rules
-- **[[Skills Reference]]** — All 10 skills with usage, options, and output formats
-- **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work together
-- **[[Hooks Reference]]** — All 4 hooks with triggers, behavior, and exit codes
-- **[[Security Gate Patterns]]** — All 21 regex patterns across 9 CWEs
-- **[[Shared Modules]]** — `vcp-context-core.ts`, `resolve-config.ts`, `generate-context.ts`
 
 ### Dev Buddy Plugin
 - **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation, first pipeline run
@@ -94,6 +85,15 @@ See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Subscription, API, and CLI presets
 - **[[Agents Reference|Dev-Buddy-Agents-Reference]]** — All 7 agent types
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference]]** — Guidance hook and review validator
+
+### VCP Plugin
+- **[[Getting Started]]** — Installation, initialization, first scan
+- **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance, ignore rules
+- **[[Skills Reference]]** — All 10 skills with usage, options, and output formats
+- **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work together
+- **[[Hooks Reference]]** — All 4 hooks with triggers, behavior, and exit codes
+- **[[Security Gate Patterns]]** — All 21 regex patterns across 9 CWEs
+- **[[Shared Modules]]** — `vcp-context-core.ts`, `resolve-config.ts`, `generate-context.ts`
 
 ### Standards
 - **[[Standards Overview]]** — All 41 standards organized by scope
