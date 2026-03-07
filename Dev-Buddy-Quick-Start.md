@@ -10,6 +10,7 @@ Key capabilities:
 - **Configurable stages** — Add, remove, or reorder pipeline stages
 - **Multi-provider support** — Use Claude (subscription), API providers, or CLI tools like Codex as reviewers
 - **Task-based enforcement** — `blockedBy` dependencies prevent phase skipping (data-driven, not instruction-driven)
+- **Multi-model chatroom** — Fan out topics to N AI models for critique and consensus
 
 ## Prerequisites
 
@@ -70,6 +71,7 @@ Once installed, two hooks run automatically during pipeline execution:
 
 | Skill | Purpose |
 |-------|---------|
+| `/dev-buddy-chatroom` | Multi-model deliberation — fan out a topic to N AI models for consensus |
 | `/dev-buddy-config` | Launch a web portal to visually configure presets and pipeline stages |
 | `/dev-buddy-manage-presets` | CLI-based preset management (list, add, update, remove AI providers) |
 
@@ -79,3 +81,4 @@ Once installed, two hooks run automatically during pipeline execution:
 - **[[Feature Pipeline|Dev-Buddy-Feature-Pipeline]]** — Deep dive into the feature development pipeline
 - **[[Bug Fix Pipeline|Dev-Buddy-Bug-Fix-Pipeline]]** — Deep dive into the bug-fix pipeline
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Configure Claude, API providers, and CLI tools like Codex
+- **[[Chatroom|Dev-Buddy-Chatroom]]** — Multi-model deliberation workflow

@@ -8,7 +8,7 @@ VCP 是一套协议，包含**两个 Claude Code 插件**，通过结构化开�
 
 | 插件 | 用途 | Skill | Hook |
 |------|------|-------|------|
-| **Dev Buddy** | 多 AI pipeline 编排 —— 需求、规划、评审、实现 | 5 个 skill | 2 个 hook |
+| **Dev Buddy** | 多 AI pipeline 编排 —— 需求、规划、评审、实现、chatroom | 6 个 skill | 2 个 hook |
 | **VCP** | 标准执行 —— 安全、架构、质量扫描 | 10 个 skill, 1 个 agent | 4 个 hook |
 
 ## 快速开始
@@ -63,7 +63,7 @@ VCP 通过三个互补层来执行标准：
 ## 概览
 
 ### Dev Buddy 插件
-- **5 个 skill** —— `/dev-buddy-feature-implement`、`/dev-buddy-bug-fix`、`/dev-buddy-once`、`/dev-buddy-config`、`/dev-buddy-manage-presets`
+- **6 个 skill** —— `/dev-buddy-feature-implement`、`/dev-buddy-bug-fix`、`/dev-buddy-chatroom`、`/dev-buddy-once`、`/dev-buddy-config`、`/dev-buddy-manage-presets`
 - **8 个 agent** —— requirements-gatherer、planner、plan-reviewer、implementer、code-reviewer、phased-reviewer、root-cause-analyst、cli-executor
 - **2 个 hook** —— `guidance-hook.ts`（UserPromptSubmit）、`review-validator.ts`（SubagentStop）
 - **可配置 pipeline**，支持多 provider（subscription、API、CLI）
@@ -86,6 +86,7 @@ VCP 通过三个互补层来执行标准：
 - **[[Agent 参考|Dev-Buddy-Agents-Reference.zh]]** —— 全部 8 种 agent 类型
 - **[[分步评审|Dev-Buddy-Phased-Reviews.zh]]** —— 逐步实现评审
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference.zh]]** —— Guidance hook 和 review validator
+- **[[Chatroom|Dev-Buddy-Chatroom.zh]]** —— 多模型讨论，用于协作创意
 
 ### VCP 插件
 - **[[Getting Started.zh]]** —— 安装、初始化、首次扫描

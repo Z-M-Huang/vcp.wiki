@@ -10,6 +10,7 @@ Dev Buddy 是一个用于**多 AI pipeline 编排**的 Claude Code 插件。它�
 - **可配置阶段** —— 添加、移除或重新排列 pipeline 阶段
 - **多 provider 支持** —— 使用 Claude（subscription）、API provider 或 Codex 等 CLI 工具作为评审者
 - **基于任务的执行** —— `blockedBy` 依赖关系防止阶段跳过（数据驱动，而非指令驱动）
+- **多模型 chatroom** —— 将话题分发给 N 个 AI 模型进行分析和共识
 
 ## 前置条件
 
@@ -70,6 +71,7 @@ Pipeline 将执行：
 
 | Skill | 用途 |
 |-------|------|
+| `/dev-buddy-chatroom` | 多模型讨论 —— 将话题分发给 N 个 AI 模型以达成共识 |
 | `/dev-buddy-config` | 启动 Web 门户以可视化配置 preset 和 pipeline 阶段 |
 | `/dev-buddy-manage-presets` | 基于 CLI 的 preset 管理（列出、添加、更新、移除 AI provider） |
 
@@ -79,3 +81,4 @@ Pipeline 将执行：
 - **[[功能开发 Pipeline|Dev-Buddy-Feature-Pipeline.zh]]** —— 深入了解功能开发 pipeline
 - **[[Bug 修复 Pipeline|Dev-Buddy-Bug-Fix-Pipeline.zh]]** —— 深入了解 bug 修复 pipeline
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]** —— 配置 Claude、API provider 和 Codex 等 CLI 工具
+- **[[Chatroom|Dev-Buddy-Chatroom.zh]]** —— 多模型讨论工作流

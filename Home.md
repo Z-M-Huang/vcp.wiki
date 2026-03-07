@@ -8,7 +8,7 @@ VCP is a protocol with **two Claude Code plugins** that orchestrate multiple AI 
 
 | Plugin | Purpose | Skills | Hooks |
 |--------|---------|--------|-------|
-| **Dev Buddy** | Multi-AI pipeline orchestration — requirements, planning, reviews, implementation | 5 skills | 2 hooks |
+| **Dev Buddy** | Multi-AI pipeline orchestration — requirements, planning, reviews, implementation, chatroom | 6 skills | 2 hooks |
 | **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent | 4 hooks |
 
 ## Quick Start
@@ -63,7 +63,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 ## At a Glance
 
 ### Dev Buddy Plugin
-- **5 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-once`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
+- **6 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-chatroom`, `/dev-buddy-once`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
 - **8 agents** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, phased-reviewer, root-cause-analyst, cli-executor
 - **2 hooks** — `guidance-hook.ts` (UserPromptSubmit), `review-validator.ts` (SubagentStop)
 - **Configurable pipelines** with multi-provider support (subscription, API, CLI)
@@ -86,6 +86,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 - **[[Agents Reference|Dev-Buddy-Agents-Reference]]** — All 8 agent types
 - **[[Phased Reviews|Dev-Buddy-Phased-Reviews]]** — Per-step implementation reviews
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference]]** — Guidance hook and review validator
+- **[[Chatroom|Dev-Buddy-Chatroom]]** — Multi-model deliberation for collaborative ideation
 
 ### VCP Plugin
 - **[[Getting Started]]** — Installation, initialization, first scan

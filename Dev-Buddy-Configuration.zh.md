@@ -6,6 +6,7 @@
 |------|------|----------|
 | `~/.vcp/dev-buddy.json` | Pipeline 阶段配置（哪些阶段、provider、模型） | 首次运行时自动创建默认配置 |
 | `~/.vcp/ai-presets.json` | AI provider preset（subscription、API、CLI） | 自动创建 `anthropic-subscription` 默认值 |
+| `~/.vcp/dev-buddy-chatroom.json` | Chatroom 参与者和最大轮数 | 首次运行时自动创建默认配置 |
 
 ## Pipeline 配置 Schema
 
@@ -152,6 +153,37 @@ Implementation 阶段条目上的可选数组。配置逐步评审者，在下�
 - `{BASENAME}` —— 项目路径的最后一个目录组件（清洗后，最多 20 字符）
 - `{HASH}` —— 规范化项目路径的 SHA-256 哈希的前 6 个字符
 
+## Chatroom 配置
+
+Chatroom 独立于 pipeline 配置，通过 `~/.vcp/dev-buddy-chatroom.json` 管理：
+
+```json
+{
+  "participants": [
+    { "preset": "MiniMax-API", "model": "MiniMax-M2.5" },
+    { "preset": "Qwen-API", "model": "qwen3.5-plus" }
+  ],
+  "max_rounds": 3
+}
+```
+
+### `participants`
+
+0–10 个参与者对象的数组。每个参与者引用一个 AI preset 和模型：
+
+| 字段 | 类型 | 必需 | 描述 |
+|------|------|------|------|
+| `preset` | 字符串 | 是 | `~/.vcp/ai-presets.json` 中的 preset 名称 |
+| `model` | 字符串 | 是 | 模型标识符（必须匹配 `/^[a-zA-Z0-9._-]+$/`） |
+
+用作参与者的 CLI preset 必须配置 `one_shot_args_template`。配置允许 0 个参与者用于保存，但 `/dev-buddy-chatroom` 执行时至少需要 1 个。
+
+### `max_rounds`
+
+整数 1–10。默认：`3`。控制在达成共识前的最大讨论轮数。
+
+完整使用和工作流文档请参阅 [[Chatroom|Dev-Buddy-Chatroom.zh]]。
+
 ## Web 门户
 
 启动可视化配置界面：
@@ -166,6 +198,7 @@ Web 门户提供：
 |--------|------|
 | **AI Presets** | 列出、添加、更新、移除 preset；显示/隐藏 API 密钥；保存前后均可测试连通性 |
 | **Pipeline Config** | 配置每个 pipeline 使用哪些阶段，支持拖拽排序 |
+| **Chatroom** | 配置 chatroom 参与者（preset + 模型）和最大讨论轮数 |
 
 门户运行在 localhost，自动打开浏览器，60 分钟无活动后自动关闭。
 

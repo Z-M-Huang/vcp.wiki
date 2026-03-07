@@ -6,6 +6,7 @@
 |------|---------|------------|
 | `~/.vcp/dev-buddy.json` | Pipeline stage configuration (which stages, providers, models) | Auto-created with defaults on first run |
 | `~/.vcp/ai-presets.json` | AI provider presets (subscription, API, CLI) | Auto-created with `anthropic-subscription` default |
+| `~/.vcp/dev-buddy-chatroom.json` | Chatroom participants and max rounds | Auto-created with defaults on first run |
 
 ## Pipeline Config Schema
 
@@ -152,6 +153,37 @@ Controls the naming pattern for the pipeline's task team. Default: `"pipeline-{B
 - `{BASENAME}` — Last directory component of the project path (sanitized, max 20 chars)
 - `{HASH}` — First 6 characters of SHA-256 hash of the canonicalized project path
 
+## Chatroom Config
+
+The chatroom is configured separately from pipelines via `~/.vcp/dev-buddy-chatroom.json`:
+
+```json
+{
+  "participants": [
+    { "preset": "MiniMax-API", "model": "MiniMax-M2.5" },
+    { "preset": "Qwen-API", "model": "qwen3.5-plus" }
+  ],
+  "max_rounds": 3
+}
+```
+
+### `participants`
+
+Array of 0–10 participant objects. Each participant references an AI preset and model:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `preset` | string | yes | Name of a preset from `~/.vcp/ai-presets.json` |
+| `model` | string | yes | Model identifier (must match `/^[a-zA-Z0-9._-]+$/`) |
+
+CLI presets used as participants must have `one_shot_args_template` configured. The config allows 0 participants for saving, but `/dev-buddy-chatroom` requires at least 1 to execute.
+
+### `max_rounds`
+
+Integer 1–10. Default: `3`. Controls the maximum number of deliberation rounds before the chatroom presents results regardless of consensus.
+
+See [[Chatroom|Dev-Buddy-Chatroom]] for the full usage and workflow documentation.
+
 ## Web Portal
 
 Launch a visual configuration interface:
@@ -166,6 +198,7 @@ The web portal provides:
 |-----|---------|
 | **AI Presets** | List, add, update, remove presets; reveal/hide API keys; test connectivity before or after saving |
 | **Pipeline Config** | Configure which stages each pipeline uses, with drag-and-drop ordering |
+| **Chatroom** | Configure chatroom participants (preset + model) and max deliberation rounds |
 
 The portal runs on localhost, auto-opens your browser, and shuts down after 60 minutes of inactivity.
 

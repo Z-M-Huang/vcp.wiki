@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-VCP 目前处于活跃开发阶段（v0.2.10）。VCP 插件已可使用，包含 41 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发和 bug 修复的多 AI pipeline 编排。
+VCP 目前处于活跃开发阶段（v0.3.0）。VCP 插件已可使用，包含 41 项标准、10 个 skill 和实时 security gate 执行。Dev Buddy 插件增加了用于功能开发、bug 修复和多模型讨论的多 AI pipeline 编排。
 
 ## 已完成
 
@@ -42,6 +42,7 @@ VCP 目前处于活跃开发阶段（v0.2.10）。VCP 插件已可使用，包�
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell 注入、参数注入、退出码、信号处理、XDG
 - [x] [Dev Buddy 插件](https://github.com/Z-M-Huang/vcp/issues/77) — 多 AI pipeline 编排，可配置阶段、8 个 agent、2 个 hook、多 provider 支持
 - [x] [Accessibility Compliance](https://github.com/Z-M-Huang/vcp/issues/80) — ADA、Section 508/504、EAA、PSBAR、AODA、ACA、EN 301 549、WCAG 合规映射
+- [x] 多模型 chatroom —— 独立的 `/dev-buddy-chatroom` skill，用于多模型讨论，支持可配置参与者和共识轮数
 
 ## 下一步计划
 
@@ -61,5 +62,9 @@ VCP 目前处于活跃开发阶段（v0.2.10）。VCP 插件已可使用，包�
 | 0.2.4 | 已完成 | 一次性任务运行器（`/dev-buddy-once`）、CLI 模板验证、运行时占位符强制、编排器 `--cwd` 标志、VCP 感知安全分析 |
 | 0.2.5 | 已完成 | 编排器顺序执行强制、生成/完成验证门控、JSON 结构验证、requirements-gatherer 纵深防御、agentic-ai 作用域（5 项标准，OWASP ASI Top 10）、强化核心标准（TLS 验证、框架特定 sink、调试模式） |
 | 0.2.6 | 已完成 | 阶段内并行评审、会话恢复、无障碍合规标准、上下文中的标准参考 URL、API provider 超时执行、Docker 镜像 |
-| 0.2.10 | 当前 | 版本化阶段文件命名、多文件输出目录（`user-story/`、`plan/`）、轻量级 API 任务运行器、表单内 preset 测试、阶段验证、整合评审指南 |
+| 0.2.10 | 已完成 | 版本化阶段文件命名、多文件输出目录（`user-story/`、`plan/`）、轻量级 API 任务运行器、表单内 preset 测试、阶段验证、整合评审指南 |
+| 0.2.13 | 已完成 | OpenAI preset 可配置 `max_output_tokens` |
+| 0.2.14 | 已完成 | 分步实现评审、流式一次性输出 |
+| 0.2.15 | 已完成 | 批量分步评审，支持 `review_interval` |
+| 0.3.0 | 当前 | 多模型 chatroom（`/dev-buddy-chatroom`）、chatroom 配置 + Web 门户标签页、加载器语义验证 |
 | 1.0.0 | 待定 | 市场发布、固定标准版本、合规性模型 |

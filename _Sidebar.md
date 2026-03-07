@@ -20,6 +20,7 @@
 - [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]
 - [[Agents Reference|Dev-Buddy-Agents-Reference]]
 - [[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference]]
+- [[Chatroom|Dev-Buddy-Chatroom]]
 
 **Standards**
 - [[Standards Overview]]
@@ -55,6 +56,7 @@
 - [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]
 - [[Agent 参考|Dev-Buddy-Agents-Reference.zh]]
 - [[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference.zh]]
+- [[Chatroom|Dev-Buddy-Chatroom.zh]]
 
 **标准**
 - [[标准概览|Standards-Overview.zh]]

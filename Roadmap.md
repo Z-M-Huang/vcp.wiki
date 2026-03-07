@@ -2,7 +2,7 @@
 
 ## Current Status
 
-VCP is in active development (v0.2.10). The VCP plugin is functional with 41 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development and bug fixing.
+VCP is in active development (v0.3.0). The VCP plugin is functional with 41 standards, 10 skills, and real-time security gate enforcement. The Dev Buddy plugin adds multi-AI pipeline orchestration for feature development, bug fixing, and multi-model deliberation.
 
 ## Done
 
@@ -42,6 +42,7 @@ VCP is in active development (v0.2.10). The VCP plugin is functional with 41 sta
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell injection, argument injection, exit codes, signals, XDG
 - [x] [Dev Buddy plugin](https://github.com/Z-M-Huang/vcp/issues/77) — Multi-AI pipeline orchestration with configurable stages, 8 agents, 2 hooks, and multi-provider support
 - [x] [Accessibility Compliance](https://github.com/Z-M-Huang/vcp/issues/80) — ADA, Section 508/504, EAA, PSBAR, AODA, ACA, EN 301 549, WCAG conformance mapping
+- [x] Multi-model chatroom — Standalone `/dev-buddy-chatroom` skill for multi-model deliberation with configurable participants and consensus rounds
 
 ## Up Next
 
@@ -61,5 +62,9 @@ VCP is in active development (v0.2.10). The VCP plugin is functional with 41 sta
 | 0.2.4 | Done | One-shot runner (`/dev-buddy-once`), CLI template validation, runtime placeholder enforcement, orchestrator `--cwd` flag, VCP-aware security analysis |
 | 0.2.5 | Done | Orchestrator sequential execution enforcement, spawn/completion verification gates, JSON shape validation, requirements-gatherer defense-in-depth, agentic-ai scope (5 standards, OWASP ASI Top 10), strengthened core standards (TLS verification, framework-specific sinks, debug mode) |
 | 0.2.6 | Done | Per-stage parallel reviews, session resume, accessibility compliance standard, standard reference URLs in context, API provider timeout enforcement, Docker image |
-| 0.2.10 | Current | Versioned stage file naming, multi-file output directories (`user-story/`, `plan/`), lightweight API task runner, in-form preset testing, stages validation, consolidated review guidelines |
+| 0.2.10 | Done | Versioned stage file naming, multi-file output directories (`user-story/`, `plan/`), lightweight API task runner, in-form preset testing, stages validation, consolidated review guidelines |
+| 0.2.13 | Done | Configurable `max_output_tokens` for OpenAI presets |
+| 0.2.14 | Done | Phased implementation reviews, streaming one-shot output |
+| 0.2.15 | Done | Batched phased reviews with `review_interval` |
+| 0.3.0 | Current | Multi-model chatroom (`/dev-buddy-chatroom`), chatroom config + web portal tab, loader semantic validation |
 | 1.0.0 | TBD | Marketplace publication, pinned standard releases, conformance model |

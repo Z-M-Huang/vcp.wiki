@@ -96,7 +96,7 @@ vcp/
 │       ├── hooks/       # 2 hooks (guidance-hook, review-validator)
 │       ├── docs/        # Review guidelines and documentation
 │       ├── scripts/     # Pipeline driver (7 modules), orchestrator, config server, task runners
-│       ├── skills/      # 5 skills
+│       ├── skills/      # 6 skills
 │       ├── types/       # Stage definitions and type utilities
 │       └── web/         # Configuration portal (Alpine.js SPA)
 ├── schemas/             # JSON schemas (vcp.schema.json, dev-buddy.schema.json)
