@@ -64,7 +64,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 
 ### Dev Buddy Plugin
 - **5 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-once`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
-- **7 agents** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, cli-executor
+- **8 agents** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, phased-reviewer, root-cause-analyst, cli-executor
 - **2 hooks** — `guidance-hook.ts` (UserPromptSubmit), `review-validator.ts` (SubagentStop)
 - **Configurable pipelines** with multi-provider support (subscription, API, CLI)
 
@@ -83,7 +83,8 @@ See [[Three‐Layer Enforcement Model]] for details.
 - **[[Feature Pipeline|Dev-Buddy-Feature-Pipeline]]** — Team-based requirements, plan reviews, code reviews
 - **[[Bug Fix Pipeline|Dev-Buddy-Bug-Fix-Pipeline]]** — RCA, consolidation, minimal fix
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Subscription, API, and CLI presets
-- **[[Agents Reference|Dev-Buddy-Agents-Reference]]** — All 7 agent types
+- **[[Agents Reference|Dev-Buddy-Agents-Reference]]** — All 8 agent types
+- **[[Phased Reviews|Dev-Buddy-Phased-Reviews]]** — Per-step implementation reviews
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference]]** — Guidance hook and review validator
 
 ### VCP Plugin

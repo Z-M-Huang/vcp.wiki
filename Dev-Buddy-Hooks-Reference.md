@@ -54,7 +54,7 @@ Validates reviewer outputs when agents finish their tasks. Ensures reviews are t
 
 ### What It Validates
 
-The hook runs when any of these agent types complete: `plan-reviewer`, `code-reviewer`, `cli-executor`.
+The hook runs when any of these agent types complete: `plan-reviewer`, `code-reviewer`, `phased-reviewer`, `cli-executor`.
 
 **For plan reviews (`plan-review-{provider}-{model}-{N}-v{V}.json`):**
 - Review must contain a `status` field
@@ -67,6 +67,11 @@ The hook runs when any of these agent types complete: `plan-reviewer`, `code-rev
 - All acceptance criteria from `user-story/acceptance-criteria.json` must be verified
 - If status is `approved`, no ACs can be missing or marked as unimplemented
 - Blocks reviews that approve with unverified acceptance criteria
+
+**For phased reviews (`phased-review-{provider}-{model}-step-{N}-v{V}.json`):**
+- Review must be valid JSON with a `status` field and `issues` array
+- Missing phased-review output files are blocked
+- Does NOT require acceptance criteria verification (lighter validation than full code reviews)
 
 **For CLI executor reviews:**
 - Verifies the CLI script was actually executed (transcript inspection)

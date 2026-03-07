@@ -139,6 +139,12 @@ Plan-review 阶段默认顺序运行。配置了 `parallel: true` 的阶段形�
 
 implementer 可以通过保留的上下文恢复，用于迭代修复。
 
+#### 分步评审（可选）
+
+当 implementation 阶段配置了 `phased_reviews` 时，编排器切换到**逐步执行**模式：每个计划步骤单独实现，每 `review_interval` 个步骤（默认 1）触发一次评审。这可以在缺陷引入处附近就捕获它们。
+
+详情请参阅 [[分步评审|Dev-Buddy-Phased-Reviews.zh]]。
+
 ### 阶段 5：代码评审（顺序或并行执行）
 
 Code-review 阶段默认顺序运行。配置了 `parallel: true` 的阶段形成并行组 — 同一组内的阶段并发运行，下一阶段等待所有组成员完成。默认有 3 次代码评审（Sonnet → Opus → Sonnet），可配置。
@@ -190,5 +196,7 @@ Code-review 阶段默认顺序运行。配置了 `parallel: true` 的阶段形�
 | `plan/` | Planner | 多文件目录：`manifest.json`、`meta.json`、`steps/`、`test-plan.json`、`risk-assessment.json`、`dependencies.json`、`files.json` |
 | `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewer | 状态、摘要、需求覆盖 |
 | `impl-result.json` | Implementer | 状态、已更改文件、测试结果 |
+| `impl-steps/impl-step-{N}-v{V}.json` | Implementer（分步） | 逐步实现结果 |
+| `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` | Phased reviewer | 批次评审裁定 |
 | `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewer | 状态、检查清单、问题、AC 验证 |
 | `analysis-*.json` | 专家队友 | 特定领域的分析发现 |

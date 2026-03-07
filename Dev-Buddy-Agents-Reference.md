@@ -136,10 +136,10 @@ Dev Buddy uses 8 specialized agent types across its pipelines. Model selection i
 **Used in:** Feature pipeline (phased implementation), Bug-fix pipeline (phased implementation)
 
 **Key behaviors:**
-- Reviews a **single plan step** at a time (not the entire implementation)
-- Reads the plan step file and the corresponding impl-step output
+- Reviews **one or more plan steps** per batch, depending on `review_interval` (default 1 = every step)
+- Reads plan step files and corresponding impl-step outputs for the batch
 - Produces a verdict: `approved` or `needs_changes` with specific issues
-- Runs before the next step begins — defects are caught where they are introduced
+- Runs before the next batch begins — defects are caught close to where they are introduced
 - Multiple phased reviewers can run in parallel (when configured with `parallel: true`)
 
 **Output format:** `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` with status, issues, and summary.

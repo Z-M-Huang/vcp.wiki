@@ -84,6 +84,12 @@ Code Reviews（顺序执行，可配置数量）
 
 Implementer agent 应用解决根因的**最小化修复**。不重构，不做修复本身以外的清理。输出写入 `impl-result.json`。
 
+#### 分步评审（可选）
+
+当 implementation 阶段配置了 `phased_reviews` 时，编排器切换到**逐步执行**模式 —— 每个计划步骤单独实现，每 `review_interval` 个步骤（默认 1）触发一次评审。这与功能开发 pipeline 应用相同的增量验证，但使用 bug 修复特定的措辞（针对根因的最小化修复）。
+
+详情请参阅 [[分步评审|Dev-Buddy-Phased-Reviews.zh]]。
+
 ### 阶段 5：代码评审（顺序执行）
 
 代码评审者针对 4 个验收标准验证修复。与功能开发 pipeline 相同的评审流程 —— 默认顺序执行（配置了并行组的阶段并发运行），`needs_changes` 时创建动态修复任务。
@@ -124,4 +130,6 @@ Implementer agent 应用解决根因的**最小化修复**。不重构，不做�
 | `plan/` | 编排器（汇总） | 最小化修复计划（多文件目录） |
 | `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewer | 状态、RCA + 计划验证 |
 | `impl-result.json` | Implementer | 状态、已更改文件、测试结果 |
+| `impl-steps/impl-step-{N}-v{V}.json` | Implementer（分步） | 逐步实现结果 |
+| `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` | Phased reviewer | 批次评审裁定 |
 | `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewer | 状态、检查清单、AC 验证 |

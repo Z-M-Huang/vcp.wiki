@@ -40,7 +40,7 @@ VCP is in active development (v0.2.10). The VCP plugin is functional with 41 sta
 - [x] [Caching Security](https://github.com/Z-M-Huang/vcp/issues/43) — Cache poisoning, cache deception, sensitive data in caches
 - [x] [Desktop Security](https://github.com/Z-M-Huang/vcp/issues/44) — Electron context isolation, Tauri capabilities, IPC validation
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell injection, argument injection, exit codes, signals, XDG
-- [x] [Dev Buddy plugin](https://github.com/Z-M-Huang/vcp/issues/77) — Multi-AI pipeline orchestration with configurable stages, 7 agents, 2 hooks, and multi-provider support
+- [x] [Dev Buddy plugin](https://github.com/Z-M-Huang/vcp/issues/77) — Multi-AI pipeline orchestration with configurable stages, 8 agents, 2 hooks, and multi-provider support
 - [x] [Accessibility Compliance](https://github.com/Z-M-Huang/vcp/issues/80) — ADA, Section 508/504, EAA, PSBAR, AODA, ACA, EN 301 549, WCAG conformance mapping
 
 ## Up Next

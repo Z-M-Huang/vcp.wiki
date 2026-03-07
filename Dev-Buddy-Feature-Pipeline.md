@@ -141,7 +141,7 @@ The implementer can be resumed with preserved context for iterative fixes.
 
 #### Phased Reviews (Optional)
 
-When `phased_reviews` is configured on the implementation stage, the orchestrator switches to **per-step execution**: each plan step is implemented individually, then reviewed by one or more reviewer models before the next step begins. This catches defects close to where they are introduced.
+When `phased_reviews` is configured on the implementation stage, the orchestrator switches to **per-step execution**: each plan step is implemented individually, with reviews triggered after every `review_interval` steps (default 1). This catches defects close to where they are introduced.
 
 See [[Phased Reviews|Dev-Buddy-Phased-Reviews]] for configuration details, workflow, and artifact structure.
 
@@ -197,6 +197,6 @@ Before marking each task completed, the orchestrator extracts key context (max 5
 | `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewers | Status, summary, requirements coverage |
 | `impl-result.json` | Implementer | Status, changed files, test results |
 | `impl-steps/impl-step-{N}-v{V}.json` | Implementer (phased) | Per-step implementation result |
-| `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` | Phased reviewer | Per-step review verdict |
+| `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` | Phased reviewer | Per-batch review verdict |
 | `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewers | Status, checklist, issues, AC verification |
 | `analysis-*.json` | Specialist teammates | Domain-specific analysis findings |

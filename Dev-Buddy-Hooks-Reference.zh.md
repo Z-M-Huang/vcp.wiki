@@ -54,7 +54,7 @@ Hook 通过检查哪些 `.vcp/task/*.json` 文件存在来确定当前阶段：
 
 ### 验证内容
 
-Hook 在以下 agent 类型完成时运行：`plan-reviewer`、`code-reviewer`、`cli-executor`。
+Hook 在以下 agent 类型完成时运行：`plan-reviewer`、`code-reviewer`、`phased-reviewer`、`cli-executor`。
 
 **对于 plan review（`plan-review-{provider}-{model}-{N}-v{V}.json`）：**
 - 评审必须包含 `status` 字段
@@ -67,6 +67,11 @@ Hook 在以下 agent 类型完成时运行：`plan-reviewer`、`code-reviewer`�
 - `user-story/acceptance-criteria.json` 中的所有验收标准必须被验证
 - 如果 status 为 `approved`，不得有 AC 缺失或标记为未实现
 - 拦截批准但有未验证验收标准的评审
+
+**对于 phased review（`phased-review-{provider}-{model}-step-{N}-v{V}.json`）：**
+- 评审必须是有效的 JSON，包含 `status` 字段和 `issues` 数组
+- 缺少 phased-review 输出文件会被拦截
+- 不要求验收标准验证（比完整代码评审更轻量的验证）
 
 **对于 CLI executor 评审：**
 - 验证 CLI 脚本确实被执行（transcript 检查）

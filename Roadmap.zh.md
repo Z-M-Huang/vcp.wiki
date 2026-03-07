@@ -40,7 +40,7 @@ VCP 目前处于活跃开发阶段（v0.2.10）。VCP 插件已可使用，包�
 - [x] [Caching Security](https://github.com/Z-M-Huang/vcp/issues/43) — 缓存投毒、缓存欺骗、缓存中的敏感数据
 - [x] [Desktop Security](https://github.com/Z-M-Huang/vcp/issues/44) — Electron 上下文隔离、Tauri 能力模型、IPC 验证
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell 注入、参数注入、退出码、信号处理、XDG
-- [x] [Dev Buddy 插件](https://github.com/Z-M-Huang/vcp/issues/77) — 多 AI pipeline 编排，可配置阶段、7 个 agent、2 个 hook、多 provider 支持
+- [x] [Dev Buddy 插件](https://github.com/Z-M-Huang/vcp/issues/77) — 多 AI pipeline 编排，可配置阶段、8 个 agent、2 个 hook、多 provider 支持
 - [x] [Accessibility Compliance](https://github.com/Z-M-Huang/vcp/issues/80) — ADA、Section 508/504、EAA、PSBAR、AODA、ACA、EN 301 549、WCAG 合规映射
 
 ## 下一步计划

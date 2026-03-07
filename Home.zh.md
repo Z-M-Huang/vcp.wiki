@@ -64,7 +64,7 @@ VCP 通过三个互补层来执行标准：
 
 ### Dev Buddy 插件
 - **5 个 skill** —— `/dev-buddy-feature-implement`、`/dev-buddy-bug-fix`、`/dev-buddy-once`、`/dev-buddy-config`、`/dev-buddy-manage-presets`
-- **7 个 agent** —— requirements-gatherer、planner、plan-reviewer、implementer、code-reviewer、root-cause-analyst、cli-executor
+- **8 个 agent** —— requirements-gatherer、planner、plan-reviewer、implementer、code-reviewer、phased-reviewer、root-cause-analyst、cli-executor
 - **2 个 hook** —— `guidance-hook.ts`（UserPromptSubmit）、`review-validator.ts`（SubagentStop）
 - **可配置 pipeline**，支持多 provider（subscription、API、CLI）
 
@@ -83,7 +83,8 @@ VCP 通过三个互补层来执行标准：
 - **[[功能开发 Pipeline|Dev-Buddy-Feature-Pipeline.zh]]** —— 团队需求、计划评审、代码评审
 - **[[Bug 修复 Pipeline|Dev-Buddy-Bug-Fix-Pipeline.zh]]** —— RCA、汇总、最小化修复
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]** —— Subscription、API 和 CLI preset
-- **[[Agent 参考|Dev-Buddy-Agents-Reference.zh]]** —— 全部 7 种 agent 类型
+- **[[Agent 参考|Dev-Buddy-Agents-Reference.zh]]** —— 全部 8 种 agent 类型
+- **[[分步评审|Dev-Buddy-Phased-Reviews.zh]]** —— 逐步实现评审
 - **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference.zh]]** —— Guidance hook 和 review validator
 
 ### VCP 插件

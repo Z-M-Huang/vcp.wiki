@@ -1,6 +1,6 @@
 # Agent 参考
 
-Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由编排器通过 Task 工具控制，而非在 agent 定义中硬编码。
+Dev Buddy 在其 pipeline 中使用 8 种专业 agent 类型。模型选择由编排器通过 Task 工具控制，而非在 agent 定义中硬编码。
 
 ## 概览
 
@@ -11,6 +11,7 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 | **plan-reviewer** | 架构师 + 安全 + QA 混合 | sonnet, opus | Feature, Bug-fix |
 | **implementer** | 全栈 + TDD + 质量混合 | sonnet | Feature, Bug-fix |
 | **code-reviewer** | 安全 + 性能 + QA 混合 | sonnet, opus | Feature, Bug-fix |
+| **phased-reviewer** | 轻量级逐步评审 | sonnet | Feature, Bug-fix（phased） |
 | **root-cause-analyst** | 调试 + 故障隔离 | sonnet, opus | 仅 Bug-fix |
 | **cli-executor** | CLI 工具包装器 | external | Feature, Bug-fix |
 
@@ -123,6 +124,27 @@ Dev Buddy 在其 pipeline 中使用 7 种专业 agent 类型。模型选择由�
 **要求：** 所有评审必须验证 `user-story/acceptance-criteria.json`（或旧版 `user-story.json`）中的每个验收标准。`SubagentStop` hook 强制执行此要求 —— 跳过 AC 验证的评审会被拦截。
 
 **输出格式：** `code-review-{provider}-{model}-{N}-v{V}.json`，包含状态、检查清单结果、问题和验收标准验证详情。
+
+---
+
+## phased-reviewer
+
+**用途：** 在分步实现过程中进行轻量级逐步代码评审，实现增量质量验证。
+
+**工具：** Read, Write, Glob, Grep, Bash
+
+**用于：** Feature pipeline（分步实现）、Bug-fix pipeline（分步实现）
+
+**关键行为：**
+- 每次评审**一个或多个计划步骤**，取决于 `review_interval`（默认 1 = 每步评审）
+- 读取批次内的计划步骤文件和对应的 impl-step 输出
+- 产出裁定：`approved` 或 `needs_changes`（附带具体问题）
+- 在下一批次开始前运行 —— 缺陷在引入处附近即被捕获
+- 多个 phased-reviewer 可并行运行（配置 `parallel: true` 时）
+
+**输出格式：** `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json`，包含状态、问题和摘要。
+
+详情请参阅 [[分步评审|Dev-Buddy-Phased-Reviews.zh]]。
 
 ---
 

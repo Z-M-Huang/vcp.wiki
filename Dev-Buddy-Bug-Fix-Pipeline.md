@@ -86,7 +86,7 @@ An implementer agent applies the **smallest possible fix** addressing the root c
 
 #### Phased Reviews (Optional)
 
-When `phased_reviews` is configured on the implementation stage, the orchestrator switches to **per-step execution** — each plan step is implemented and reviewed individually before proceeding. This applies the same incremental verification as the feature pipeline, with bug-fix-specific wording (minimal fix targeting root cause).
+When `phased_reviews` is configured on the implementation stage, the orchestrator switches to **per-step execution** — each plan step is implemented individually, with reviews triggered after every `review_interval` steps (default 1). This applies the same incremental verification as the feature pipeline, with bug-fix-specific wording (minimal fix targeting root cause).
 
 See [[Phased Reviews|Dev-Buddy-Phased-Reviews]] for configuration details.
 
@@ -131,5 +131,5 @@ This correctly handles any number of consecutive RCA stages (not just 2).
 | `plan-review-{provider}-{model}-{N}-v{V}.json` | Plan reviewers | Status, validation of RCA + plan |
 | `impl-result.json` | Implementer | Status, changed files, test results |
 | `impl-steps/impl-step-{N}-v{V}.json` | Implementer (phased) | Per-step implementation result |
-| `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` | Phased reviewer | Per-step review verdict |
+| `phased-reviews/phased-review-{provider}-{model}-step-{N}-v{V}.json` | Phased reviewer | Per-batch review verdict |
 | `code-review-{provider}-{model}-{N}-v{V}.json` | Code reviewers | Status, checklist, AC verification |

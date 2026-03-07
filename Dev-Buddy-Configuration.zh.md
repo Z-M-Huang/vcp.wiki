@@ -107,6 +107,38 @@ Pipeline 通过 `~/.vcp/dev-buddy.json` 配置。包含两个有序的阶段数�
 | 6 | code-review | code-reviewer | opus |
 | 7 | code-review | code-reviewer | sonnet |
 
+## `phased_reviews`（Implementation 阶段）
+
+Implementation 阶段条目上的可选数组。配置逐步评审者，在下一步骤开始前验证每个计划步骤。
+
+```json
+{
+  "type": "implementation",
+  "provider": "anthropic-subscription",
+  "model": "sonnet",
+  "phased_reviews": [
+    { "provider": "anthropic-subscription", "model": "sonnet" },
+    { "provider": "my-api-preset", "model": "claude-sonnet-4", "parallel": true }
+  ]
+}
+```
+
+每个条目有 `provider`（字符串，必需）、`model`（字符串，必需）和 `parallel`（布尔值，可选）。每个 implementation 阶段最多 10 个条目。在非 implementation 阶段设置 `phased_reviews` 会导致验证失败。
+
+详情请参阅 [[分步评审|Dev-Buddy-Phased-Reviews.zh]]。
+
+## `max_phased_iterations`
+
+控制分步实现期间**每个评审批次**的修复/重新评审循环最大次数。默认：`3`。
+
+当 phased reviewer 返回 `needs_changes` 时，编排器为该批次创建修复 + 重新评审任务。达到 `max_phased_iterations` 次尝试后，pipeline 暂停并要求用户介入。批次被批准后计数器重置。
+
+## `review_interval`
+
+控制分步评审的触发频率。默认：`1`（每个步骤后评审）。
+
+设为 `N` 则每 N 个步骤触发一次评审批次，而非每步都评审。例如 `"review_interval": 3` 表示每实现 3 个步骤后运行一次评审批次。
+
 ## `max_iterations`
 
 控制所有 pipeline 阶段中修复/重新评审循环的最大次数。默认：`10`。

@@ -129,9 +129,15 @@ See [[Phased Reviews|Dev-Buddy-Phased-Reviews]] for the full workflow and artifa
 
 ## `max_phased_iterations`
 
-Controls the maximum number of fix/re-review cycles **per step** during phased implementation before escalating to the user. Default: `3`.
+Controls the maximum number of fix/re-review cycles **per review batch** during phased implementation before escalating to the user. Default: `3`.
 
-When a phased reviewer returns `needs_changes`, the orchestrator creates a fix + re-review task for that step. After `max_phased_iterations` attempts, the pipeline pauses and asks the user to intervene.
+When a phased reviewer returns `needs_changes`, the orchestrator creates a fix + re-review task for that batch. After `max_phased_iterations` attempts, the pipeline pauses and asks the user to intervene. The counter resets when a batch is approved.
+
+## `review_interval`
+
+Controls how frequently phased reviews trigger. Default: `1` (review after every step).
+
+Set to `N` to run a review batch every N steps instead of after each step. For example, `"review_interval": 3` means reviews run after every 3 implementation steps.
 
 ## `max_iterations`
 
