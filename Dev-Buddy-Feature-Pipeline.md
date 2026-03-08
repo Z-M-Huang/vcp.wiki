@@ -62,7 +62,23 @@ The requirements gathering phase enforces **strict sequential execution** to pre
 
 ### Phase 1: Requirements Gathering (Team-Based)
 
-Five specialist teammates are spawned into the pipeline team to explore the codebase in parallel:
+Five specialist teammates are spawned into the pipeline team to explore the codebase in parallel. The user's feature description is transported to the driver via `--description-file` (safe from shell injection) and included in every specialist's prompt.
+
+#### Specialist Mission Briefs
+
+Each specialist receives a rich **Mission Brief** prompt containing:
+
+| Section | Contents |
+|---------|----------|
+| **Role** | Specialist's domain focus and expertise |
+| **Mission** | The user's feature description and analysis goals |
+| **Scope** | Domain-specific focus areas and analysis boundaries |
+| **Output Schema** | Expected JSON structure (`findings`, `questions_for_user`, `out_of_scope`, `assumptions`) |
+| **Team** | Names of sibling specialists (for awareness, not coordination) |
+| **Q&A Protocol** | How to ask the user clarifying questions during analysis |
+| **Completion Protocol** | How to signal analysis is complete |
+
+Security specialists additionally receive VCP-specific output fields (`vcp_active`, `vcp_standards_referenced`, `vcp_rule` per finding).
 
 | Specialist | Focus | Output File |
 |-----------|-------|-------------|
@@ -85,19 +101,39 @@ After all spawn calls return, the orchestrator verifies results:
 
 The `approved_specialists` list carries forward to determine which analysis files are expected later.
 
-#### Step 3: Interactive Loop [INTERACTIVE LOOP]
+#### Step 3: Interactive Loop with Q&A Relay [INTERACTIVE LOOP]
 
-Each iteration follows a strict sequential order:
-1. Receive incoming messages from specialists
-2. Summarize specialist questions → `AskUserQuestion`
-3. Wait for the user's answer
-4. `SendMessage` to relay the answer to relevant specialists
+The interactive loop monitors specialist messages and relays clarifying questions to the user. Specialists can ask questions by tagging their `SendMessage` summary with `[QUESTION]`.
 
-No agent spawning, synthesis, or file checks during this loop.
+**Q&A Relay Flow:**
+
+```
+Specialist → SendMessage(summary: "[QUESTION] What auth framework?") → Lead
+     ↓
+receive_messages → driver detects [QUESTION] → appends to pending_questions[]
+     ↓
+next() → driver pops first question → emits ask_user
+     ↓
+ask_user report (user answers) → driver stores answer in active_relay
+     ↓
+next() → driver emits send_message to specialist with answer
+     ↓
+send_message report → persist to qa_transcript[], clear active_relay
+     ↓
+If pending_questions[] has more → pop next → repeat
+Else → resume receive_messages polling
+```
+
+**Key behaviors:**
+- Questions are queued in a FIFO array (`pending_questions[]`) — no dropped questions
+- One question is relayed at a time (one-command-per-`next()` pattern preserved)
+- **Deferred completion:** If a specialist sends both a `[QUESTION]` and a completion signal in the same poll, the driver defers marking it `completed` until all its pending questions are answered
+- **Two-pass message processing:** Pass 1 collects ALL questions from the poll, Pass 2 processes completions with awareness of queued questions (prevents order-dependent bugs)
+- All answered Q&A pairs are persisted in `qa_transcript[]` for use during synthesis
 
 #### Step 4: Validate Analysis Files
 
-When the interactive loop winds down, the orchestrator validates analysis files by checking both existence AND JSON shape (specialist field, findings array with area fields).
+When the interactive loop winds down (all specialists completed/shutdown/failed and no pending questions), the orchestrator validates analysis files by checking both existence AND JSON shape (specialist field, findings array with area fields).
 
 #### Step 4.1: Completion Verification Gate
 
@@ -107,7 +143,12 @@ Compares validated files against the `approved_specialists` list:
 
 #### Step 5: Synthesis
 
-A **requirements-gatherer** agent runs in synthesis mode with the validation output and approved specialists list included in its prompt. It reads all analysis files, validates scope with the user, and writes the `user-story/` multi-file directory (with `manifest.json` written last to signal completion).
+A **requirements-gatherer** agent runs in synthesis mode. Its prompt includes:
+- The user's **feature description** (`FEATURE REQUEST:`)
+- The **approved specialists** list
+- The **Q&A transcript** from specialist interactions (questions already answered, so the gatherer can avoid re-asking)
+
+It reads all analysis files, validates scope with the user, and writes the `user-story/` multi-file directory (with `manifest.json` written last to signal completion).
 
 The requirements-gatherer also performs its own defense-in-depth pre-check — verifying the approved specialists list is present in its prompt and that expected files exist before proceeding.
 

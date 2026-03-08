@@ -62,7 +62,23 @@ Pipeline 使用 Claude Code 的 `TaskCreate`/`TaskUpdate`/`TaskList` 工具通�
 
 ### 阶段 1：需求收集（基于团队）
 
-5 个专家队友被生成到 pipeline 团队中并行探索代码库：
+5 个专家队友被生成到 pipeline 团队中并行探索代码库。用户的功能描述通过 `--description-file` 传递给驱动器（防止 shell 注入），并包含在每个专家的提示中。
+
+#### 专家任务简报
+
+每个专家收到一个丰富的**任务简报（Mission Brief）**提示，包含：
+
+| 部分 | 内容 |
+|------|------|
+| **角色** | 专家的领域焦点和专业能力 |
+| **任务** | 用户的功能描述和分析目标 |
+| **范围** | 特定领域的关注点和分析边界 |
+| **输出 Schema** | 预期的 JSON 结构（`findings`、`questions_for_user`、`out_of_scope`、`assumptions`） |
+| **团队** | 兄弟专家的名称（仅供知悉，非协调用途） |
+| **Q&A 协议** | 分析期间如何向用户提出澄清问题 |
+| **完成协议** | 如何通知分析已完成 |
+
+安全专家额外收到 VCP 特定输出字段（`vcp_active`、`vcp_standards_referenced`、每个发现的 `vcp_rule`）。
 
 | 专家 | 关注点 | 输出文件 |
 |------|--------|----------|
@@ -85,19 +101,39 @@ Pipeline 使用 Claude Code 的 `TaskCreate`/`TaskUpdate`/`TaskList` 工具通�
 
 `approved_specialists` 列表会传递到后续步骤，决定期望哪些分析文件。
 
-#### 步骤 3：交互循环 [INTERACTIVE LOOP]
+#### 步骤 3：带 Q&A 中继的交互循环 [INTERACTIVE LOOP]
 
-每次迭代遵循严格的顺序：
-1. 接收专家的消息
-2. 汇总专家问题 → `AskUserQuestion`
-3. 等待用户回答
-4. `SendMessage` 将回答转发给相关专家
+交互循环监控专家消息并将澄清问题中继给用户。专家可以通过在 `SendMessage` 摘要中标记 `[QUESTION]` 来提问。
 
-循环期间不进行 agent 生成、综合或文件检查。
+**Q&A 中继流程：**
+
+```
+专家 → SendMessage(summary: "[QUESTION] 项目使用什么认证框架?") → Lead
+     ↓
+receive_messages → 驱动器检测 [QUESTION] → 追加到 pending_questions[]
+     ↓
+next() → 驱动器弹出第一个问题 → 发出 ask_user
+     ↓
+ask_user report（用户回答）→ 驱动器将答案存入 active_relay
+     ↓
+next() → 驱动器发出 send_message 将答案发给专家
+     ↓
+send_message report → 持久化到 qa_transcript[]，清除 active_relay
+     ↓
+如果 pending_questions[] 还有更多 → 弹出下一个 → 重复
+否则 → 恢复 receive_messages 轮询
+```
+
+**关键行为：**
+- 问题在 FIFO 数组（`pending_questions[]`）中排队 —— 不会丢弃任何问题
+- 每次中继一个问题（保持每次 `next()` 一个命令的模式）
+- **延迟完成：** 如果专家在同一次轮询中同时发送 `[QUESTION]` 和完成信号，驱动器会推迟标记其为 `completed`，直到所有待处理问题得到回答
+- **两遍消息处理：** 第 1 遍收集轮询中的所有问题，第 2 遍在已知排队问题的情况下处理完成信号（防止顺序相关的 bug）
+- 所有已回答的 Q&A 对持久化在 `qa_transcript[]` 中供综合阶段使用
 
 #### 步骤 4：验证分析文件
 
-交互循环结束后，编排器验证分析文件的存在性和 JSON 结构（specialist 字段、带 area 字段的 findings 数组）。
+交互循环结束后（所有专家已完成/关闭/失败且无待处理问题），编排器验证分析文件的存在性和 JSON 结构（specialist 字段、带 area 字段的 findings 数组）。
 
 #### 步骤 4.1：完成验证门控
 
@@ -107,7 +143,12 @@ Pipeline 使用 Claude Code 的 `TaskCreate`/`TaskUpdate`/`TaskList` 工具通�
 
 #### 步骤 5：综合
 
-**requirements-gatherer** agent 在综合模式下运行，验证输出和已批准专家列表包含在其提示中。它读取所有分析文件，与用户验证范围，并写入 `user-story/` 多文件目录（`manifest.json`、`meta.json`、`requirements.json`、`acceptance-criteria.json`、`scope.json`、`test-criteria.json`）。
+**requirements-gatherer** agent 在综合模式下运行。其提示包含：
+- 用户的**功能描述**（`FEATURE REQUEST:`）
+- **已批准专家**列表
+- 专家交互中的 **Q&A 记录**（已回答的问题，使 gatherer 避免重复提问）
+
+它读取所有分析文件，与用户验证范围，并写入 `user-story/` 多文件目录（`manifest.json`、`meta.json`、`requirements.json`、`acceptance-criteria.json`、`scope.json`、`test-criteria.json`）。
 
 requirements-gatherer 还执行自身的纵深防御预检查 —— 验证提示中包含已批准专家列表，以及预期文件存在后才继续。
 
