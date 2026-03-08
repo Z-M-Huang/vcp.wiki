@@ -34,7 +34,7 @@ The chatroom follows a 7-step flow:
 2. **Load config** — Read `~/.vcp/dev-buddy-chatroom.json`, validate participants and presets
 3. **Formulate draft** — Claude writes an initial approach/design/analysis
 4. **Fan out** — Send the draft to all configured participants in parallel
-5. **Collect** — Gather responses from all participants (noting any failures)
+5. **Collect** — Poll each participant's response **one at a time** (noting any failures)
 6. **Evaluate consensus** — Check for AGREE/DISAGREE; if disagreement and rounds remain, update draft and repeat from step 4
 7. **Present** — Show the complete deliberation history and final synthesis
 
@@ -48,7 +48,20 @@ Participants can be any preset type supported by Dev Buddy:
 | **API** | One-shot runner → API task runner — spawns external process |
 | **CLI** | One-shot runner → CLI tool (e.g., Codex) — spawns external process |
 
-All participants run in parallel within each round.
+All participants are **launched** in parallel within each round. However, responses are **collected sequentially** — one participant at a time — due to a Claude Code limitation (see [Response Collection](#response-collection) below).
+
+## Response Collection
+
+**Responses must be polled one at a time.** Claude Code cascades `TaskOutput` failures to all sibling tool calls in the same message ("Sibling tool call errored"). If multiple `TaskOutput` calls are made in a single message and one fails, all fail.
+
+The chatroom uses a two-phase retrieval pattern for API/CLI participants:
+
+1. **Wait for completion** — Call `TaskOutput(task_id, block: true, timeout: ...)` with the preset's timeout (not the default 30s)
+2. **Read the output file** — Read `/tmp/.vcp/oneshot/<output-id>.json` for the actual result (background task stdout capture is unreliable)
+
+**Fallback:** If `TaskOutput` itself errors (e.g., task already cleaned up), the output file is read directly — the task may have already completed and written its result.
+
+Subscription participants don't need polling — their results are returned directly by the Task tool.
 
 ## Configuration
 

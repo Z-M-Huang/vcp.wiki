@@ -102,6 +102,12 @@ The orchestrator's sequential execution rules, verification gates, and interacti
 
 **Mitigation:** The requirements-gatherer agent has its own defense-in-depth pre-check that verifies the approved specialists list and file completeness independently of the orchestrator. The main loop's `blockedBy` enforcement (for planning, reviews, implementation) remains structural.
 
+### Claude Code TaskOutput sibling cascade
+
+When multiple `TaskOutput` calls are made in the same message, if one fails (timeout, task not found, etc.), Claude Code cascades the failure to all other `TaskOutput` calls in that message with "Sibling tool call errored". This affects the chatroom and any workflow that polls multiple background tasks.
+
+**Mitigation:** The chatroom skill polls participants **one at a time** (one `TaskOutput` per message turn). API/CLI task results are written to output files (`/tmp/.vcp/oneshot/<id>.json`), so even if `TaskOutput` fails, the result can be read from the file directly.
+
 ## Platform
 
 ### Windows path handling

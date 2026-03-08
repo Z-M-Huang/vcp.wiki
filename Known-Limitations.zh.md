@@ -102,6 +102,12 @@ Prisma 的 `$queryRaw` 使用标签模板字面量时是参数化的，本身安
 
 **缓解措施：** requirements-gatherer agent 有自己的纵深防御预检查，独立于编排器验证已批准专家列表和文件完整性。主循环的 `blockedBy` 执行（用于规划、评审、实现）仍然是结构化的。
 
+### Claude Code TaskOutput 兄弟级联故障
+
+当同一消息中发起多个 `TaskOutput` 调用时，如果其中一个失败（超时、任务未找到等），Claude Code 会将失败级联传播到该消息中的所有其他 `TaskOutput` 调用，显示 "Sibling tool call errored"。这会影响 chatroom 以及任何需要轮询多个后台任务的工作流。
+
+**缓解措施：** Chatroom skill **逐个**轮询参与者（每条消息只调用一次 `TaskOutput`）。API/CLI 任务的结果写入输出文件（`/tmp/.vcp/oneshot/<id>.json`），因此即使 `TaskOutput` 失败，仍可直接从文件读取结果。
+
 ## 平台
 
 ### Windows 路径处理

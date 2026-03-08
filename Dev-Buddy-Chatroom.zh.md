@@ -34,7 +34,7 @@ Chatroom 遵循 7 步流程：
 2. **加载配置** —— 读取 `~/.vcp/dev-buddy-chatroom.json`，验证参与者和 preset
 3. **拟定草案** —— Claude 撰写初始方案/设计/分析
 4. **分发** —— 将草案并行发送给所有已配置的参与者
-5. **收集** —— 收集所有参与者的响应（记录任何失败）
+5. **收集** —— **逐个**轮询每个参与者的响应（记录任何失败）
 6. **评估共识** —— 检查 AGREE/DISAGREE；若存在分歧且仍有剩余轮数，更新草案并从第 4 步重复
 7. **展示** —— 显示完整的讨论历史和最终综合结果
 
@@ -48,7 +48,20 @@ Chatroom 遵循 7 步流程：
 | **API** | One-shot runner → API task runner —— 生成外部进程 |
 | **CLI** | One-shot runner → CLI 工具（如 Codex）—— 生成外部进程 |
 
-每轮中所有参与者并行运行。
+每轮中所有参与者**并行启动**。但响应需要**逐个收集** —— 每次只轮询一个参与者 —— 这是由于 Claude Code 的限制（见下方[响应收集](#响应收集)）。
+
+## 响应收集
+
+**响应必须逐个轮询。** Claude Code 会将 `TaskOutput` 的失败级联传播到同一消息中的所有兄弟工具调用（"Sibling tool call errored"）。如果在一条消息中发起多个 `TaskOutput` 调用且其中一个失败，则全部失败。
+
+Chatroom 对 API/CLI 参与者使用两阶段检索模式：
+
+1. **等待完成** —— 调用 `TaskOutput(task_id, block: true, timeout: ...)` 并使用 preset 的超时时间（而非默认的 30 秒）
+2. **读取输出文件** —— 读取 `/tmp/.vcp/oneshot/<output-id>.json` 获取实际结果（后台任务的 stdout 捕获不可靠）
+
+**降级方案：** 如果 `TaskOutput` 本身出错（例如任务已被清理），则直接读取输出文件 —— 任务可能已经完成并写入了结果。
+
+Subscription 参与者不需要轮询 —— 它们的结果由 Task 工具直接返回。
 
 ## 配置
 
