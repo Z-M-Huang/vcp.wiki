@@ -1,8 +1,8 @@
-# Dev Buddy Chatroom
+# Dev Buddy Chatroom (PK Stage)
 
 ## What is the Chatroom?
 
-The chatroom is a **standalone orchestration skill** for multi-model deliberation. It sends a topic to N configured AI models for critique, iterates until consensus or max rounds, then presents a synthesis to the user.
+The chatroom is a **standalone orchestration skill** for multi-AI competitive debate. It sends a topic to all configured AI participants + Claude simultaneously, synthesizes the best approach, then iterates until consensus or max rounds.
 
 Unlike the feature and bug-fix pipelines, the chatroom manages its own multi-round deliberation loop directly — no pipeline-driver, no task infrastructure, no staged execution.
 
@@ -28,15 +28,18 @@ Unlike the feature and bug-fix pipelines, the chatroom manages its own multi-rou
 
 ## How It Works
 
-The chatroom follows a 7-step flow:
+The chatroom follows a 6-step flow:
 
-1. **Parse topic** — Extract the deliberation topic from the user's message
-2. **Load config** — Read `~/.vcp/dev-buddy-chatroom.json`, validate participants and presets
-3. **Formulate draft** — Claude writes an initial approach/design/analysis
-4. **Fan out** — Send the draft to all configured participants in parallel
-5. **Collect** — Poll each participant's response **one at a time** (noting any failures)
-6. **Evaluate consensus** — Check for AGREE/DISAGREE; if disagreement and rounds remain, update draft and repeat from step 4
-7. **Present** — Show the complete deliberation history and final synthesis
+1. **Parse & Load Config** — Extract topic, load `~/.vcp/dev-buddy-chatroom.json`, validate participants against presets, generate session ID
+2. **Opening Round (Fan-Out)** — Dispatch topic to all participants in parallel + Claude generates its own position inline
+3. **Collect Responses** — Poll each participant's response **one at a time** sequentially (noting any failures)
+4. **Synthesize & Check Consensus** — Combine best ideas, check for AGREE/DISAGREE/PARTIAL keywords
+5. **Subsequent Rounds** — If disagreement remains, refine synthesis and repeat fan-out (back to step 2 pattern)
+6. **Present Results & Cleanup** — Show final synthesis with participant positions, clean up session files
+
+### Claude as Participant
+
+Claude is **always a participant** in the debate. While external participants are dispatched as background tasks, Claude generates its own opening position inline during the fan-out step. This means every debate has at least Claude's analysis plus external responses.
 
 ### Participant Types
 
@@ -50,6 +53,29 @@ Participants can be any preset type supported by Dev Buddy:
 
 All participants are **launched** in parallel within each round. However, responses are **collected sequentially** — one participant at a time — due to a Claude Code limitation (see [Response Collection](#response-collection) below).
 
+## Session Management
+
+Each chatroom session generates a unique session ID: `{PROJHASH}-{timestamp}-{random}`, where:
+- `{PROJHASH}` — first 8 chars of SHA-256 hash of the project directory
+- `{timestamp}` — `Date.now()` at session start
+- `{random}` — 4 hex chars from `crypto.randomBytes(2)`
+
+Participants are assigned zero-based indices (`p0`, `p1`, `p2`, ...).
+
+### Output ID Mechanism
+
+API/CLI participant results are captured via the `--output-id` flag on `one-shot-runner.ts`. Each dispatch gets a unique output ID:
+
+```
+cr-{SESSION_ID}-p{index}-r{round}
+```
+
+The one-shot runner writes result JSON to `{TMPDIR}/.vcp/oneshot/{output-id}.json` using `O_CREAT | O_EXCL | O_WRONLY` with mode `0o600` — ensuring atomic, non-clobbering, permission-safe file creation.
+
+### Heredoc Delimiter Safety
+
+Each dispatch round generates a random heredoc delimiter (`VCPTASK_{8-hex-chars}`) to prevent injection from task content. A fixed delimiter like `TASK_EOF` would break if the prompt text contained the same string.
+
 ## Response Collection
 
 **Responses must be polled one at a time.** Claude Code cascades `TaskOutput` failures to all sibling tool calls in the same message ("Sibling tool call errored"). If multiple `TaskOutput` calls are made in a single message and one fails, all fail.
@@ -57,22 +83,30 @@ All participants are **launched** in parallel within each round. However, respon
 The chatroom uses a two-phase retrieval pattern for API/CLI participants:
 
 1. **Wait for completion** — Call `TaskOutput(task_id, block: true, timeout: ...)` with the preset's timeout (not the default 30s)
-2. **Read the output file** — Read `/tmp/.vcp/oneshot/<output-id>.json` for the actual result (background task stdout capture is unreliable)
+2. **Read the output file** — Read `{TMPDIR}/.vcp/oneshot/cr-{SESSION_ID}-p{i}-r{round}.json` for the actual result
 
 **Fallback:** If `TaskOutput` itself errors (e.g., task already cleaned up), the output file is read directly — the task may have already completed and written its result.
 
 Subscription participants don't need polling — their results are returned directly by the Task tool.
 
+### CLI Output Normalization
+
+CLI tools (e.g., Codex) may emit ANSI escape sequences, banners, and progress output alongside the actual response. The chatroom strips ANSI sequences using the pattern `/\x1b\[[0-9;]*[a-zA-Z]/g` and searches for consensus keywords **anywhere** in the response, not just at the start.
+
+### Quorum Rule
+
+The chatroom needs at least **1 external response + Claude's own** to proceed. If ALL external participants fail, it reports the error and stops.
+
 ## Configuration
 
-The chatroom is configured via `~/.vcp/dev-buddy-chatroom.json`. Use `/dev-buddy-config` to manage it through the web portal's Chatroom tab.
+The chatroom is configured via `~/.vcp/dev-buddy-chatroom.json`. Edit this file manually — the web portal does not currently support chatroom configuration.
 
 ```json
 {
   "participants": [
-    { "preset": "MiniMax-API", "model": "MiniMax-M2.5" },
-    { "preset": "Qwen-API", "model": "qwen3.5-plus" },
-    { "preset": "Kimi-API", "model": "kimi-k2.5" }
+    { "preset": "minimax", "model": "MiniMax-M2.5" },
+    { "preset": "Bailian", "model": "qwen3.5-plus" },
+    { "preset": "Bailian", "model": "kimi-k2.5" }
   ],
   "max_rounds": 3
 }
@@ -94,46 +128,57 @@ The chatroom is configured via `~/.vcp/dev-buddy-chatroom.json`. Use `/dev-buddy
 
 CLI presets used as chatroom participants must have `one_shot_args_template` configured.
 
-See [[Dev Buddy Configuration|Dev-Buddy-Configuration]] for full config details and the web portal.
+See [[Dev Buddy Configuration|Dev-Buddy-Configuration]] for full config details and [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]] for preset setup.
 
 ## Deliberation Rounds
 
 Each round follows this pattern:
 
-1. Claude presents a draft (or updated draft based on prior feedback)
-2. All participants receive the draft with a deliberation prompt
-3. Each participant responds with **AGREE** or **DISAGREE** at the start, followed by analysis
-4. If all agree → consensus reached, proceed to synthesis
-5. If any disagree and rounds remain → Claude updates the draft and starts the next round
-6. If max rounds reached → proceed to synthesis regardless
+1. Claude presents a synthesis (or generates its own analysis in Round 1)
+2. All participants receive the topic/synthesis with a deliberation prompt
+3. Each participant responds with **AGREE**, **DISAGREE**, or **PARTIAL**, followed by analysis
+4. If all agree → consensus reached, proceed to results
+5. If any disagree and rounds remain → Claude refines the synthesis and starts the next round
+6. If max rounds reached → proceed to results regardless
 
 ### Consensus Detection
 
-The chatroom looks for explicit **AGREE** or **DISAGREE** statements at the start of each response. If ambiguous, overall sentiment is interpreted.
+The chatroom searches for consensus keywords **anywhere** in each response (not just at the start):
+
+- **AGREE** — participant accepts the synthesis
+- **DISAGREE: `<reason>`** — participant rejects with specific reason
+- **PARTIAL: `<accepted>` / `<contested>`** — partial agreement
+
+If no keyword is found, overall sentiment is interpreted to classify as agree/disagree/partial.
 
 ### Round Prompts
 
-**Round 1** asks participants to:
-- State AGREE or DISAGREE clearly
-- Identify strengths
-- Identify gaps or improvements
-- Propose alternatives if they disagree
+**Round 1** asks participants to provide their analysis, recommendations, and reasoning on the topic.
 
-**Subsequent rounds** include the conversation history and ask whether the updated approach addresses prior concerns.
+**Subsequent rounds** include the original topic, debate history summary, current synthesis, and ask participants to respond with AGREE/DISAGREE/PARTIAL.
 
 ## Error Handling
 
 | Scenario | Behavior |
 |----------|----------|
-| No config file | Error — suggests `/dev-buddy-config` |
-| 0 participants | Error — requires at least 1 participant to execute |
+| No config file | Error — suggests editing `~/.vcp/dev-buddy-chatroom.json` |
+| 0 participants | Error — requires at least 1 participant |
+| Config validation fails | Reports the specific error |
 | Preset not found | Error — reports which preset is missing |
 | Model not in preset | Error — lists available models for that preset |
 | Participant timeout | Notes timeout, continues with other responses |
 | Participant error | Notes error, continues with other responses |
-| All participants failed | Reports all failures, suggests checking preset configs |
+| All participants failed | Reports all failures (quorum not met) |
 
-Failed or timed-out participants do not block the deliberation — the chatroom continues with whatever responses were collected.
+Failed or timed-out participants do not block the deliberation — the chatroom continues with whatever responses were collected, as long as the quorum rule is met.
+
+## Known Limitations
+
+1. **Participant repo mutation:** Both API participants (via api-task-runner's Write/Edit/Bash tools) and CLI participants (via their native shell access, e.g., Codex `--full-auto`) retain the ability to modify the repo despite the prompt instruction to only read and analyze. This is prompt-level enforcement only.
+
+2. **CLI output noise:** CLI tools may emit banners, ANSI sequences, progress output, or debug text alongside the actual response. The chatroom strips ANSI and searches for consensus keywords anywhere in the response, but noisy output may still confuse synthesis.
+
+3. **No web portal integration:** Configuration is manual via `~/.vcp/dev-buddy-chatroom.json`. Web portal support is a follow-up.
 
 ## Differences from Pipelines
 

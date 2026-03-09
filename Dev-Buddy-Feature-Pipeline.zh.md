@@ -172,6 +172,8 @@ Plan-review 阶段默认顺序运行。配置了 `parallel: true` 的阶段形�
 - `status`：`approved`、`needs_changes`、`needs_clarification` 或 `rejected`
 - `requirements_coverage`：验收标准到计划步骤的映射
 
+> **状态值自动规范化：** API 模型可能返回同义值（如 `passed`、`pass`、`completed`、`done`、`changes_needed`）。Pipeline 会自动将这些规范化为上述标准值。状态匹配不区分大小写。如果顶层 `status` 字段缺失，Pipeline 还会检查 `review.status` 作为回退。
+
 如果评审者返回 `needs_changes`，编排器为**同一阶段索引**（不是下一个评审者）创建修复任务 + 重新评审任务。
 
 ### 阶段 4：实现

@@ -184,6 +184,7 @@ See [[Phased Reviews|Dev-Buddy-Phased-Reviews]] for the full workflow.
 
 **Key behaviors:**
 - Runs `cli-executor.ts` with `--preset`, `--model`, and `--output-file` flags
+- **Preset names are case-sensitive and must match exactly** — e.g., `"Codex CLI"` (not `"codex-cli"`). The script does a direct key lookup in `~/.vcp/ai-presets.json` with no normalization
 - The preset's `args_template` is substituted with runtime values
 - Does NOT receive the `model` parameter via the Task tool — model is passed to the CLI tool via command flags
 - Has a configurable timeout (default 20 minutes)

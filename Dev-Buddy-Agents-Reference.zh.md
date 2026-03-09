@@ -184,6 +184,7 @@ Dev Buddy 在其 pipeline 中使用 8 种专业 agent 类型。模型选择由�
 
 **关键行为：**
 - 运行 `cli-executor.ts`，传递 `--preset`、`--model` 和 `--output-file` 标志
+- **Preset 名称区分大小写，必须精确匹配** —— 例如 `"Codex CLI"`（不是 `"codex-cli"`）。脚本在 `~/.vcp/ai-presets.json` 中直接查找键名，不做任何规范化处理
 - Preset 的 `args_template` 在运行时用实际值替换
 - 不通过 Task 工具接收 `model` 参数 —— 模型通过命令标志传递给 CLI 工具
 - 可配置的超时时间（默认 20 分钟）

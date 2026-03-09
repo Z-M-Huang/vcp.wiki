@@ -172,6 +172,8 @@ Each reviewer reads `user-story/acceptance-criteria.json` and `plan/manifest.jso
 - `status`: `approved`, `needs_changes`, `needs_clarification`, or `rejected`
 - `requirements_coverage`: mapping of acceptance criteria to plan steps
 
+> **Status normalization:** API models may return synonym values (e.g., `passed`, `pass`, `completed`, `done`, `changes_needed`). The pipeline normalizes these automatically to the standard values above. Status matching is case-insensitive. If the top-level `status` field is missing, the pipeline also checks `review.status` as a fallback.
+
 If a reviewer returns `needs_changes`, the orchestrator creates a fix task + re-review task for the **same stage index** (not the next reviewer).
 
 ### Phase 4: Implementation
