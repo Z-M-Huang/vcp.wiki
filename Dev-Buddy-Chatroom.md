@@ -99,7 +99,7 @@ The chatroom needs at least **1 external response + Claude's own** to proceed. I
 
 ## Configuration
 
-The chatroom is configured via `~/.vcp/dev-buddy-chatroom.json`. Edit this file manually — the web portal does not currently support chatroom configuration.
+The chatroom is configured via `~/.vcp/dev-buddy-chatroom.json`. Use the `/dev-buddy-config` web portal (Chatroom tab) or edit the file manually.
 
 ```json
 {
@@ -178,7 +178,7 @@ Failed or timed-out participants do not block the deliberation — the chatroom 
 
 2. **CLI output noise:** CLI tools may emit banners, ANSI sequences, progress output, or debug text alongside the actual response. The chatroom strips ANSI and searches for consensus keywords anywhere in the response, but noisy output may still confuse synthesis.
 
-3. **No web portal integration:** Configuration is manual via `~/.vcp/dev-buddy-chatroom.json`. Web portal support is a follow-up.
+3. **Web portal:** Configuration is available via `/dev-buddy-config` web portal (Chatroom tab) or manual editing of `~/.vcp/dev-buddy-chatroom.json`.
 
 ## Differences from Pipelines
 

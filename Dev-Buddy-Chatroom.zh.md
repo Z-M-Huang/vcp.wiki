@@ -99,7 +99,7 @@ Chatroom 至少需要 **1 个外部响应 + Claude 自身的响应**才能继续
 
 ## 配置
 
-Chatroom 通过 `~/.vcp/dev-buddy-chatroom.json` 配置。手动编辑此文件 —— Web 门户目前不支持 chatroom 配置。
+Chatroom 通过 `~/.vcp/dev-buddy-chatroom.json` 配置。可使用 `/dev-buddy-config` Web 门户（Chatroom 标签页）或手动编辑此文件。
 
 ```json
 {
@@ -178,7 +178,7 @@ Chatroom 在每个响应的**任何位置**搜索共识关键词（不仅仅是�
 
 2. **CLI 输出噪音：** CLI 工具可能在实际响应旁边发出横幅、ANSI 序列、进度输出或调试文本。Chatroom 会剥离 ANSI 并在响应的任何位置搜索共识关键词，但噪音输出仍可能干扰综合。
 
-3. **无 Web 门户集成：** 配置需要手动编辑 `~/.vcp/dev-buddy-chatroom.json`。Web 门户支持为后续功能。
+3. **Web 门户：** 配置已支持通过 `/dev-buddy-config` Web 门户（Chatroom 标签页）或手动编辑 `~/.vcp/dev-buddy-chatroom.json`。
 
 ## 与 Pipeline 的区别
 
