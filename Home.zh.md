@@ -77,6 +77,15 @@ VCP 通过三个互补层来执行标准：
 
 ## Wiki 目录
 
+### 指南（从这里开始）
+- **[[首次配置指南|First-Time-Setup-Guide.zh]]** —— 从安装到首次运行的逐步指南
+- **[[配置工作原理|How-Configuration-Works.zh]]** —— 每个设置的下游效果和决策指导
+- **[[配置方案|Configuration-Recipes.zh]]** —— 个人开发、团队、合规、预算等场景的配置示例
+- **[[Web 门户指南|Web-Portal-Guide.zh]]** —— Dev Buddy Web 门户逐标签页指南
+- **[[运行第一个流水线|Running-Your-First-Pipeline.zh]]** —— 每个阶段的预期和交互方式
+- **[[日常 VCP 工作流|Daily-VCP-Workflow.zh]]** —— 何时使用哪个技能，推荐日常流程
+- **[[故障排除|Troubleshooting.zh]]** —— 常见错误、调试模式、产物解读、恢复方法
+
 ### Dev Buddy 插件
 - **[[Dev Buddy 快速入门|Dev-Buddy-Quick-Start.zh]]** —— 安装、首次 pipeline 运行
 - **[[Dev Buddy 配置|Dev-Buddy-Configuration.zh]]** —— Pipeline 阶段、provider、模型

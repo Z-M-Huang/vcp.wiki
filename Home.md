@@ -77,6 +77,15 @@ See [[Three‐Layer Enforcement Model]] for details.
 
 ## Wiki Contents
 
+### Guides (Start Here)
+- **[[First-Time Setup Guide]]** — Step-by-step from install to first run, both plugins
+- **[[How Configuration Works]]** — What each setting does downstream, decision guidance
+- **[[Configuration Recipes]]** — Ready-to-use configs for solo dev, team, compliance, budget, and more
+- **[[Web Portal Guide]]** — Tab-by-tab walk-through of the Dev Buddy web portal
+- **[[Running Your First Pipeline]]** — What to expect at each stage, how to interact
+- **[[Daily VCP Workflow]]** — When to use which skill, recommended daily flow
+- **[[Troubleshooting]]** — Common errors, debug mode, artifact reading, recovery
+
 ### Dev Buddy Plugin
 - **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation, first pipeline run
 - **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Pipeline stages, providers, models

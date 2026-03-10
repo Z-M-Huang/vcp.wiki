@@ -3,6 +3,15 @@
 - [[Home]]
 - [[Getting Started]]
 
+**Guides**
+- [[First-Time Setup Guide]]
+- [[How Configuration Works]]
+- [[Configuration Recipes]]
+- [[Web Portal Guide]]
+- [[Running Your First Pipeline]]
+- [[Daily VCP Workflow]]
+- [[Troubleshooting]]
+
 **VCP Plugin**
 - [[Configuration]]
 - [[Skills Reference]]
@@ -38,6 +47,15 @@
 
 - [[首页|Home.zh]]
 - [[快速开始|Getting-Started.zh]]
+
+**指南**
+- [[首次配置指南|First-Time-Setup-Guide.zh]]
+- [[配置工作原理|How-Configuration-Works.zh]]
+- [[配置方案|Configuration-Recipes.zh]]
+- [[Web 门户指南|Web-Portal-Guide.zh]]
+- [[运行第一个流水线|Running-Your-First-Pipeline.zh]]
+- [[日常 VCP 工作流|Daily-VCP-Workflow.zh]]
+- [[故障排除|Troubleshooting.zh]]
 
 **VCP 插件**
 - [[配置|Configuration.zh]]
