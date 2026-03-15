@@ -224,9 +224,10 @@ Dev Buddy 在 pipeline 执行期间在项目根目录创建 `.vcp/task/` 目录�
 - `user-story/` —— 需求和验收标准（多文件目录）
 - `plan/` —— 实现计划（多文件目录）
 - `rca-{provider}-{model}-{N}-v{V}.json` —— 根因分析输出（仅 bug 修复）
-- `plan-review-{provider}-{model}-{N}-v{V}.json` —— 计划评审结果
+- `plan-review-{system_prompt}-{provider}-{model}-{N}.json` —— 计划评审结果
 - `impl-result.json` —— 实现结果
-- `code-review-{provider}-{model}-{N}-v{V}.json` —— 代码评审结果
+- `code-review-{system_prompt}-{provider}-{model}-{N}.json` —— 代码评审结果
+- `pipeline-tasks.json` —— Pipeline 状态（由 orchestrator 创建）
 - `analysis-*.json` —— 专家分析文件（仅功能开发）
 
 Pipeline 重置时会清理这些文件。建议将 `.vcp/task/` 添加到 `.gitignore`。

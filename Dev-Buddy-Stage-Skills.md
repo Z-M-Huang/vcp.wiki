@@ -168,7 +168,8 @@ Each acceptance criterion tracks its `source`:
 | Stage Type | Naming Pattern |
 |------------|---------------|
 | Singleton (requirements, planning, implementation) | Fixed path (e.g., `plan/manifest.json`) |
-| Multi-instance (plan-review, code-review, rca) | `{stage}-{executor}-{provider}-{model}-{index}-v{version}.json` |
+| Review (plan-review, code-review) | `{stage}-{system_prompt}-{provider}-{model}-{index}.json` |
+| RCA | `rca-{system_prompt}-{provider}-{model}-{index}-v{version}.json` |
 
 All artifacts are stored in `${CLAUDE_PROJECT_DIR}/.vcp/task/` (project-local).
 

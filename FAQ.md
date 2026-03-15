@@ -224,9 +224,10 @@ Dev Buddy creates a `.vcp/task/` directory in your project root during pipeline 
 - `user-story/` — Requirements and acceptance criteria (multi-file directory)
 - `plan/` — Implementation plan (multi-file directory)
 - `rca-{provider}-{model}-{N}-v{V}.json` — Root cause analysis outputs (bug-fix only)
-- `plan-review-{provider}-{model}-{N}-v{V}.json` — Plan review results
+- `plan-review-{system_prompt}-{provider}-{model}-{N}.json` — Plan review results
 - `impl-result.json` — Implementation results
-- `code-review-{provider}-{model}-{N}-v{V}.json` — Code review results
+- `code-review-{system_prompt}-{provider}-{model}-{N}.json` — Code review results
+- `pipeline-tasks.json` — Pipeline state (created by orchestrators)
 - `analysis-*.json` — Specialist analysis files (feature only)
 
 These files are cleaned up when the pipeline resets. Consider adding `.vcp/task/` to your `.gitignore`.
