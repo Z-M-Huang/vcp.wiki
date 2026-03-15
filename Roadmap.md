@@ -19,7 +19,7 @@ VCP is in active development (v0.3.0). The VCP plugin is functional with 41 stan
 - [x] [Dependency Management](https://github.com/Z-M-Huang/vcp/issues/11) — Prevent slopsquatting and supply chain attacks
 - [x] [Backend Security](https://github.com/Z-M-Huang/vcp/issues/13) — Injection prevention, auth, secrets management
 - [x] [Backend Data Access](https://github.com/Z-M-Huang/vcp/issues/15) — Query safety, migration patterns, connection management
-- [x] [Guard skills](https://github.com/Z-M-Huang/vcp/issues/22) — Enforcement hooks and skills (4 skills, 2 hooks)
+- [x] [Guard skills](https://github.com/Z-M-Huang/vcp/issues/22) — Enforcement hooks and skills (4 skills, 0 hooks)
 - [x] [Audit skills](https://github.com/Z-M-Huang/vcp/issues/23) — Codebase assessment (2 skills, 1 agent)
 - [x] [Testing skills](https://github.com/Z-M-Huang/vcp/issues/24) — Test quality enforcement (3 skills, 1 hook)
 - [x] [GDPR & CCPA/CPRA](https://github.com/Z-M-Huang/vcp/issues/27) — Data deletion, retention, consent, PII handling
@@ -40,7 +40,7 @@ VCP is in active development (v0.3.0). The VCP plugin is functional with 41 stan
 - [x] [Caching Security](https://github.com/Z-M-Huang/vcp/issues/43) — Cache poisoning, cache deception, sensitive data in caches
 - [x] [Desktop Security](https://github.com/Z-M-Huang/vcp/issues/44) — Electron context isolation, Tauri capabilities, IPC validation
 - [x] [CLI Security & Quality](https://github.com/Z-M-Huang/vcp/issues/45) — Shell injection, argument injection, exit codes, signals, XDG
-- [x] [Dev Buddy plugin](https://github.com/Z-M-Huang/vcp/issues/77) — Multi-AI pipeline orchestration with configurable stages, 8 agents, 2 hooks, and multi-provider support
+- [x] [Dev Buddy plugin](https://github.com/Z-M-Huang/vcp/issues/77) — Multi-AI pipeline orchestration with configurable stages, 6 system prompts, 0 hooks, and multi-provider support
 - [x] [Accessibility Compliance](https://github.com/Z-M-Huang/vcp/issues/80) — ADA, Section 508/504, EAA, PSBAR, AODA, ACA, EN 301 549, WCAG conformance mapping
 - [x] Multi-model chatroom — Standalone `/dev-buddy-chatroom` skill for multi-model deliberation with configurable participants and consensus rounds
 

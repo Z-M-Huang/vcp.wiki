@@ -9,7 +9,7 @@ How to set up VCP and Dev Buddy from scratch.
 2. Run /vcp-init               →  Configure project standards
 3. Install Dev Buddy plugin    →  /plugin install vcp@dev-buddy
 4. Run /dev-buddy-config       →  Configure AI presets + pipelines
-5. Run your first pipeline     →  /dev-buddy-feature-implement <description>
+5. Run your first pipeline     →  /dev-buddy-requirements <description>
 ```
 
 You can install either plugin independently. VCP works without Dev Buddy, and Dev Buddy works without VCP (though VCP adds security-aware analysis to Dev Buddy's requirements gathering).
@@ -153,10 +153,8 @@ You should see a formatted block of rules grouped by scope. If you see core rule
 ```
 
 **What happens after install:**
-- The `guidance-hook.ts` hook activates — it reads pipeline artifacts during pipeline runs and injects phase-appropriate guidance
-- The `review-validator.ts` hook activates — it validates that reviewers check all acceptance criteria, verifies phased-review schemas, and enforces CLI/Codex provenance
 
-Dev Buddy auto-creates its config files on first use. No manual init step required.
+Dev Buddy auto-creates its config files on first use. No manual init step required. Guidance injection and review validation are handled directly by the stage skills — no separate hooks are needed.
 
 ## Step 5: Run /dev-buddy-config
 
@@ -216,7 +214,7 @@ This spawns Technical, UX/Domain, Security, Performance, and Architecture specia
 ## Step 6: Run Your First Pipeline
 
 ```
-/dev-buddy-feature-implement Add a login page with email and password
+/dev-buddy-requirements Add a login page with email and password
 ```
 
 See [[Running Your First Pipeline]] for what to expect at each stage.

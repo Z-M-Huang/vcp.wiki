@@ -91,15 +91,11 @@ This manually injects the rules. It works reliably because skills use a differen
 
 **Fix options:**
 - **Wait** — Fix cycles run automatically
-- **Reset the pipeline:**
-  ```bash
-  bun "${CLAUDE_PLUGIN_ROOT}/scripts/orchestrator.ts" reset --cwd "${CLAUDE_PROJECT_DIR}"
-  ```
 - **Delete and restart:**
   ```bash
   rm -rf .vcp/task/
   ```
-  Then run the pipeline command again.
+  Then start a fresh pipeline run.
 
 ### "Team not found" or TaskList Fails
 
@@ -107,7 +103,7 @@ This manually injects the rules. It works reliably because skills use a differen
 
 **Cause:** The pipeline team was cleaned up or never created successfully.
 
-**Fix:** Start a fresh pipeline run. The orchestrator creates a new team automatically. If it persists, delete `.vcp/task/` first.
+**Fix:** Start a fresh pipeline run. The stage skill creates the team automatically on first run. If it persists, delete `.vcp/task/` first.
 
 ### API Preset Timeout
 
@@ -148,30 +144,17 @@ This manually injects the rules. It works reliably because skills use a differen
 
 **Symptoms:** The bug-fix pipeline asks you to choose between conflicting diagnoses.
 
-This is normal. When RCA agents identify different root causes, the orchestrator asks you to decide:
+This is normal. When RCA agents identify different root causes, the stage skill asks you to decide:
 - **Select one diagnosis** — If you know which is correct
 - **"All may be contributing factors"** — If both might be valid
 
 Your choice determines the fix plan.
 
-### Review Validator Blocks a Review
-
-**Symptoms:** A review is blocked by the `review-validator.ts` hook.
-
-**Cause:** The validator checks several conditions:
-- Reviewer output didn't verify all acceptance criteria
-- Reviewer approved with unimplemented ACs
-- Output file is missing or unreadable
-- Phased-review schema is invalid
-- CLI/Codex review didn't actually run `cli-executor.ts` or lacks `_codex_verification`
-
-This is working as intended. The reviewer will retry with a more complete analysis.
-
 ### Pipeline Config Changed Between Runs
 
-**Symptoms:** The orchestrator warns about config drift when resuming.
+**Symptoms:** The stage skill warns about config drift when resuming.
 
-**Cause:** You edited `~/.vcp/dev-buddy.json` between pipeline runs. The orchestrator compares the current config hash against the hash stored in `pipeline-tasks.json`.
+**Cause:** You edited `~/.vcp/dev-buddy.json` between pipeline runs. The stage skill compares the current config hash against the hash stored in `pipeline-tasks.json`.
 
 **Options:**
 - **Continue with old config** — Resume using the config that started the pipeline
@@ -214,7 +197,7 @@ The pipeline state file. Key fields:
 ```json
 {
   "team_name": "pipeline-myproject-a1b2c3",    // Active team name
-  "pipeline_type": "feature-implement",         // Pipeline type
+  "pipeline_type": "feature",         // Pipeline type
   "config_hash": "sha256...",                   // For resume drift detection
   "resolved_config": { ... },                   // Full config snapshot
   "stages": [
@@ -292,12 +275,12 @@ If everything is broken:
 
 3. **Verify Dev Buddy config:**
    ```
-   /dev-buddy-manage-presets list
+   /dev-buddy-config list
    ```
 
 4. **Re-run from scratch:**
    ```
-   /dev-buddy-feature-implement <your description>
+   /dev-buddy-requirements <your description>
    ```
 
 The pipeline creates fresh state on every new run. Deleting `.vcp/task/` is always safe — it only contains ephemeral pipeline artifacts.

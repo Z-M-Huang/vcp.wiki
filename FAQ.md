@@ -212,7 +212,7 @@ Yes. The default configuration uses only `anthropic-subscription` (your Claude C
 1. Install the CLI tool from your provider (e.g., `npm install -g @openai/codex` for OpenAI Codex — check your provider's documentation for the correct package and installation method).
 2. Add a CLI preset via the web portal or CLI:
    ```
-   /dev-buddy-manage-presets
+   /dev-buddy-config
    ```
    Add a preset with type `cli`, the command name, and an args template with `{model}`, `{prompt}`, `{output_file}`, and `{schema_path}` placeholders.
 3. Update your pipeline config to reference the preset in plan-review or code-review stages.
@@ -234,13 +234,12 @@ These files are cleaned up when the pipeline resets. Consider adding `.vcp/task/
 ### How do I reset a stuck pipeline?
 
 If a pipeline gets stuck:
-1. Check task state with `TaskList()` (requires an active pipeline team)
-2. Check artifact files in `.vcp/task/`
-3. Reset the pipeline:
+1. Check artifact files in `.vcp/task/`
+2. Delete the `.vcp/task/` directory:
    ```bash
-   bun "${CLAUDE_PLUGIN_ROOT}/scripts/orchestrator.ts" reset
+   rm -rf .vcp/task/
    ```
-   Then start a new pipeline run.
+   Then start a fresh pipeline run.
 
 ### Can I customize the pipeline stages?
 

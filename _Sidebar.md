@@ -8,7 +8,6 @@
 - [[How Configuration Works]]
 - [[Configuration Recipes]]
 - [[Web Portal Guide]]
-- [[Running Your First Pipeline]]
 - [[Daily VCP Workflow]]
 - [[Troubleshooting]]
 
@@ -23,13 +22,14 @@
 **Dev Buddy Plugin**
 - [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]
 - [[Dev Buddy Configuration|Dev-Buddy-Configuration]]
-- [[Feature Pipeline|Dev-Buddy-Feature-Pipeline]]
-- [[Bug Fix Pipeline|Dev-Buddy-Bug-Fix-Pipeline]]
-- [[Phased Reviews|Dev-Buddy-Phased-Reviews]]
+- [[Stage Skills Guide|Dev-Buddy-Stage-Skills]]
 - [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]
-- [[Agents Reference|Dev-Buddy-Agents-Reference]]
-- [[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference]]
+- [[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]]
 - [[Chatroom|Dev-Buddy-Chatroom]]
+
+**MCP Doc Plugin**
+- [[MCP Doc Quick Start|MCP-Doc-Quick-Start]]
+- [[MCP Doc Skills Reference|MCP-Doc-Skills-Reference]]
 
 **Standards**
 - [[Standards Overview]]
@@ -53,7 +53,6 @@
 - [[配置工作原理|How-Configuration-Works.zh]]
 - [[配置方案|Configuration-Recipes.zh]]
 - [[Web 门户指南|Web-Portal-Guide.zh]]
-- [[运行第一个流水线|Running-Your-First-Pipeline.zh]]
 - [[日常 VCP 工作流|Daily-VCP-Workflow.zh]]
 - [[故障排除|Troubleshooting.zh]]
 
@@ -68,13 +67,14 @@
 **Dev Buddy 插件**
 - [[Dev Buddy 快速入门|Dev-Buddy-Quick-Start.zh]]
 - [[Dev Buddy 配置|Dev-Buddy-Configuration.zh]]
-- [[功能开发 Pipeline|Dev-Buddy-Feature-Pipeline.zh]]
-- [[Bug 修复 Pipeline|Dev-Buddy-Bug-Fix-Pipeline.zh]]
-- [[分阶段审查|Dev-Buddy-Phased-Reviews.zh]]
+- [[Stage Skills 指南|Dev-Buddy-Stage-Skills.zh]]
 - [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets.zh]]
-- [[Agent 参考|Dev-Buddy-Agents-Reference.zh]]
-- [[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference.zh]]
+- [[系统提示词参考|Dev-Buddy-System-Prompts-Reference.zh]]
 - [[Chatroom|Dev-Buddy-Chatroom.zh]]
+
+**MCP Doc 插件**
+- [[MCP Doc 快速入门|MCP-Doc-Quick-Start.zh]]
+- [[MCP Doc Skill 参考|MCP-Doc-Skills-Reference.zh]]
 
 **标准**
 - [[标准概览|Standards-Overview.zh]]

@@ -168,13 +168,13 @@ git clone https://github.com/Z-M-Huang/vcp.git
 启动功能开发 pipeline：
 
 ```
-/dev-buddy-feature-implement 添加一个带邮箱和密码的登录页面
+/dev-buddy-requirements 添加一个带邮箱和密码的登录页面
 ```
 
 或启动 bug 修复 pipeline：
 
 ```
-/dev-buddy-bug-fix 用户提交联系表单时收到 500 错误
+/dev-buddy-rca 用户提交联系表单时收到 500 错误
 ```
 
 Dev Buddy 首次运行时自动创建配置文件（`~/.vcp/dev-buddy.json` 和 `~/.vcp/ai-presets.json`），使用合理的默认值。

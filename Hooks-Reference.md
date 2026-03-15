@@ -2,6 +2,8 @@
 
 VCP registers **4 hooks** via `plugins/vcp/hooks/hooks.json`. All hooks are TypeScript files executed by Bun.
 
+> **Note (v0.3.2):** As of v0.3.2, only the VCP plugin registers hooks. Dev Buddy previously used hooks (`guidance-hook`, `review-validator`) but these were removed in v0.3.2 in favor of the executor-based architecture.
+
 ## security-context.ts
 
 **Layer 1: Proactive context injection at session start.**

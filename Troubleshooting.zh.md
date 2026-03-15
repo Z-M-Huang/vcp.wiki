@@ -132,7 +132,7 @@ API 任务运行器日志（在 `.vcp/dev-buddy.log` 中）包括：会话环境
 
 1. 删除流水线状态：`rm -rf .vcp/task/`
 2. 验证 VCP 配置：`/vcp-config show`
-3. 验证 Dev Buddy 配置：`/dev-buddy-manage-presets list`
+3. 验证 Dev Buddy 配置：`/dev-buddy-config list`
 4. 从头重新运行
 
 删除 `.vcp/task/` 始终安全 — 仅包含临时流水线产物。

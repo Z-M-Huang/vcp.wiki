@@ -9,7 +9,7 @@
 2. 运行 /vcp-init             →  配置项目标准
 3. 安装 Dev Buddy 插件        →  /plugin install vcp@dev-buddy
 4. 运行 /dev-buddy-config     →  配置 AI 预设和流水线
-5. 运行第一个流水线           →  /dev-buddy-feature-implement <描述>
+5. 运行第一个流水线           →  /dev-buddy-requirements <描述>
 ```
 
 VCP 和 Dev Buddy 可以独立安装。VCP 不依赖 Dev Buddy，Dev Buddy 也不依赖 VCP（但安装 VCP 后，Dev Buddy 的需求分析会获得安全规则增强）。
@@ -155,7 +155,7 @@ export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
 ## 第 6 步：运行第一个流水线
 
 ```
-/dev-buddy-feature-implement 添加使用邮箱和密码的登录页面
+/dev-buddy-requirements 添加使用邮箱和密码的登录页面
 ```
 
 参阅 [[运行第一个流水线|Running-Your-First-Pipeline.zh]] 了解每个阶段的详情。

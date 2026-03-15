@@ -92,11 +92,11 @@ vcp/
 │   │   ├── lib/         # Shared TypeScript modules
 │   │   └── skills/      # 10 skills
 │   └── dev-buddy/       # Dev Buddy plugin — multi-AI pipeline orchestration
-│       ├── agents/      # 8 agents (requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, phased-reviewer, cli-executor)
-│       ├── hooks/       # 2 hooks (guidance-hook, review-validator)
+│       ├── agents/      # 6 system prompts (requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst, phased-reviewer, cli-executor)
+│       ├── hooks/       # 0 hooks (guidance-hook, review-validator)
 │       ├── docs/        # Review guidelines and documentation
 │       ├── scripts/     # Pipeline driver (7 modules), orchestrator, config server, task runners
-│       ├── skills/      # 6 skills
+│       ├── skills/      # 9 skills
 │       ├── types/       # Stage definitions and type utilities
 │       └── web/         # Configuration portal (Alpine.js SPA)
 ├── schemas/             # JSON schemas (vcp.schema.json, dev-buddy.schema.json)

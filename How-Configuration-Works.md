@@ -136,6 +136,8 @@ This field is informational for most skills — only `/vcp-dependency-check` use
 
 ## Dev Buddy Configuration Flow
 
+Dev Buddy uses an **executor-based architecture**: System Prompts + Presets = Executors, assigned to Stages. Each stage skill dispatches its executors directly — there is no central orchestrator.
+
 ```
 ~/.vcp/ai-presets.json          → Defines available AI providers
 ~/.vcp/dev-buddy.json           → Defines pipeline stage sequence
@@ -211,7 +213,7 @@ Stages execute in the order they appear in the config array. Each stage becomes 
 
 ### max_iterations: When the Pipeline Stops Retrying
 
-When a reviewer returns `needs_changes`, the orchestrator creates fix + re-review tasks. `max_iterations` caps the total re-review cycles across all stages.
+When a reviewer returns `needs_changes`, the stage skill creates fix + re-review tasks. `max_iterations` caps the total re-review cycles across all stages.
 
 ```
 max_iterations: 10 (default)
@@ -281,7 +283,7 @@ review_gate on planning:
 
 ### rca_review_gate: Bug-Fix Diagnosis Approval
 
-When `rca_review_gate: true` (pipeline-level setting), the bug-fix pipeline pauses after all RCA stages complete and the orchestrator consolidates findings. You review the diagnosis and approve before the fix begins.
+When `rca_review_gate: true` (pipeline-level setting), the bug-fix pipeline pauses after all RCA stages complete and the stage skill consolidates findings. You review the diagnosis and approve before the fix begins.
 
 ### team_name_pattern: Pipeline Team Naming
 

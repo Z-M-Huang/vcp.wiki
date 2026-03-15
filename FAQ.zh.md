@@ -212,7 +212,7 @@ Dev Buddy 是一个用于多 AI pipeline 编排的 Claude Code 插件。它协�
 1. 从你的 provider 安装 CLI 工具（例如 OpenAI Codex 使用 `npm install -g @openai/codex` —— 请查阅你的 provider 文档获取正确的安装包和安装方法）。
 2. 通过 Web 门户或 CLI 添加 CLI preset：
    ```
-   /dev-buddy-manage-presets
+   /dev-buddy-config
    ```
    添加类型为 `cli`、命令名称以及包含 `{model}`、`{prompt}`、`{output_file}` 和 `{schema_path}` 占位符的参数模板的 preset。
 3. 更新 pipeline 配置，在 plan-review 或 code-review 阶段引用该 preset。

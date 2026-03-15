@@ -150,7 +150,7 @@ The AI Presets tab provides a visual interface for managing all presets with sec
 ### CLI Management
 
 ```
-/dev-buddy-manage-presets
+/dev-buddy-config
 ```
 
 Operations:

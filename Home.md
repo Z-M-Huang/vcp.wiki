@@ -2,14 +2,15 @@
 
 **Multi-AI development pipelines with built-in security enforcement.**
 
-VCP is a protocol with **two Claude Code plugins** that orchestrate multiple AI models through structured development pipelines and enforce 41 security and quality standards with real-time blocking. It addresses the documented [2.74x higher security vulnerability rate](https://www.coderabbit.ai/whitepapers/state-of-AI-vs-human-code-generation-report) and systematic quality problems in AI-generated code.
+VCP is a protocol with **three Claude Code plugins** that orchestrate multiple AI models through structured development stages and enforce 41 security and quality standards with real-time blocking.
 
 ## Plugins
 
-| Plugin | Purpose | Skills | Hooks |
-|--------|---------|--------|-------|
-| **Dev Buddy** | Multi-AI pipeline orchestration — requirements, planning, reviews, implementation, chatroom | 6 skills | 2 hooks |
-| **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent | 4 hooks |
+| Plugin | Purpose | Components |
+|--------|---------|------------|
+| **Dev Buddy** | Modular multi-AI stage orchestration with executor-based architecture | 9 skills, 6 system prompts |
+| **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent, 4 hooks |
+| **MCP Doc** | Documentation manifest generator for git-doc-mcp | 5 skills |
 
 ## Quick Start
 
@@ -17,34 +18,52 @@ VCP is a protocol with **two Claude Code plugins** that orchestrate multiple AI 
 # 1. Add the VCP marketplace
 /plugin marketplace add Z-M-Huang/vcp
 
-# 2. Install the VCP plugin (standards enforcement)
+# 2. Install plugins
 /plugin install vcp@vcp
-
-# 3. Install the Dev Buddy plugin (multi-AI pipelines)
 /plugin install vcp@dev-buddy
+/plugin install vcp@mcp-doc
 
-# 4. Initialize your project (VCP)
+# 3. Initialize your project (VCP)
 /vcp-init
 
-# 5. Run your first audit
+# 4. Run your first audit
 /vcp-audit src/
 
-# 6. Start a feature pipeline (Dev Buddy)
-/dev-buddy-feature-implement Add user authentication
+# 5. Gather requirements for a feature
+/dev-buddy-requirements Add user authentication
+
+# 6. Create a plan
+/dev-buddy-plan
+
+# 7. Implement with TDD
+/dev-buddy-implement
 ```
 
-See [[Getting Started]] for the full setup guide, including a [Docker option](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md) with all dependencies pre-installed.
+See [[Getting Started]] for the full setup guide.
 
 ## What Dev Buddy Does
 
-Dev Buddy orchestrates multi-AI pipelines for feature development and bug fixing:
+Dev Buddy uses a modular **executor-based architecture**:
 
-| Pipeline | Stages | What Happens |
-|----------|--------|--------------|
-| **Feature** (`/dev-buddy-feature-implement`) | 9 default | Team-based requirements → Planning → Plan reviews → Implementation → Code reviews |
-| **Bug Fix** (`/dev-buddy-bug-fix`) | 7 default | Sequential RCA → Consolidation → Validation → Minimal fix → Code reviews |
+```
+System Prompt + AI Preset + Model = Executor
+Executors are assigned to Stages (requirements, planning, review, implementation, rca)
+Stage Skills run executors and enforce anti-drift mechanisms
+```
 
-Pipelines use task-based enforcement (`blockedBy` dependencies) to prevent phase skipping, and support configurable stages with multiple AI providers (Claude subscription, API, CLI tools like Codex).
+| Skill | Command | Purpose |
+|-------|---------|---------|
+| Requirements | `/dev-buddy-requirements` | Gather requirements with provenance tracking |
+| Plan | `/dev-buddy-plan` | Create implementation plan with TDD test cases |
+| Review | `/dev-buddy-review` | Review plan (`--plan`) or code (`--code`) with evidence-bound findings |
+| Implement | `/dev-buddy-implement` | Implement with TDD loop — tests after each step |
+| RCA | `/dev-buddy-rca` | Root cause analysis for bugs (diagnosis only) |
+| Create Prompt | `/dev-buddy-create-prompt` | Create custom system prompts |
+| Once | `/dev-buddy-once` | Single task with any AI provider |
+| Chatroom | `/dev-buddy-chatroom` | Multi-AI competitive debate |
+| Config | `/dev-buddy-config` | Web configuration portal |
+
+**Anti-drift enforcement:** Original request injection, TDD loop, step-to-AC mapping, evidence-bound review findings, requirements provenance tracking.
 
 See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 
@@ -63,48 +82,43 @@ See [[Three‐Layer Enforcement Model]] for details.
 ## At a Glance
 
 ### Dev Buddy Plugin
-- **6 skills** — `/dev-buddy-feature-implement`, `/dev-buddy-bug-fix`, `/dev-buddy-chatroom`, `/dev-buddy-once`, `/dev-buddy-config`, `/dev-buddy-manage-presets`
-- **8 agents** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, phased-reviewer, root-cause-analyst, cli-executor
-- **2 hooks** — `guidance-hook.ts` (UserPromptSubmit), `review-validator.ts` (SubagentStop)
-- **Configurable pipelines** with multi-provider support (subscription, API, CLI)
+- **9 skills** — requirements, plan, review, implement, rca, create-prompt, once, chatroom, config
+- **6 system prompts** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst
+- **Executor-based architecture** — System Prompts + Presets = Executors, assigned to configurable Stages
+- **Multi-provider support** — Anthropic subscription, API (Anthropic/OpenAI compatible), CLI tools (Codex)
+- **TDD enforcement** — Tests run after each implementation step, escalation on failure
 
 ### VCP Plugin
-- **41 standards** across 12 scopes — security, architecture, quality, data access, mobile, desktop, CLI, DevOps, agentic AI, and compliance
-- **10 skills** — `/vcp-init`, `/vcp-context`, `/vcp-config`, `/vcp-audit`, `/vcp-dependency-check`, `/vcp-pre-commit-review`, `/vcp-root-cause-check`, `/vcp-review-tests`, `/vcp-coverage-gaps`, `/vcp-test-plan`
+- **41 standards** across 12 scopes
+- **10 skills** — audit, dependency-check, pre-commit-review, review-tests, coverage-gaps, test-plan, root-cause-check, config, context, init
 - **1 agent** — `migration-planner` (phased remediation planning)
-- **4 hooks** — `security-context.ts` (SessionStart), `security-gate.ts` (PreToolUse), `test-quality-warning.ts` (PostToolUse), `stop-reminder.ts` (Stop)
-- **21 regex patterns** blocking 9 CWE categories in real time
+- **4 hooks** — security-context, security-gate (21 regex patterns, 9 CWEs), test-quality-warning, stop-reminder
 
 ## Wiki Contents
 
-### Guides (Start Here)
-- **[[First-Time Setup Guide]]** — Step-by-step from install to first run, both plugins
-- **[[How Configuration Works]]** — What each setting does downstream, decision guidance
-- **[[Configuration Recipes]]** — Ready-to-use configs for solo dev, team, compliance, budget, and more
-- **[[Web Portal Guide]]** — Tab-by-tab walk-through of the Dev Buddy web portal
-- **[[Running Your First Pipeline]]** — What to expect at each stage, how to interact
+### Guides
+- **[[First-Time Setup Guide]]** — Step-by-step from install to first run
+- **[[How Configuration Works]]** — What each setting does, decision guidance
+- **[[Configuration Recipes]]** — Ready-to-use configs for solo dev, team, compliance
+- **[[Web Portal Guide]]** — Tab-by-tab walk-through of the config portal
 - **[[Daily VCP Workflow]]** — When to use which skill, recommended daily flow
-- **[[Troubleshooting]]** — Common errors, debug mode, artifact reading, recovery
+- **[[Troubleshooting]]** — Common errors, debug mode, recovery
 
 ### Dev Buddy Plugin
-- **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation, first pipeline run
-- **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Pipeline stages, providers, models
-- **[[Feature Pipeline|Dev-Buddy-Feature-Pipeline]]** — Team-based requirements, plan reviews, code reviews
-- **[[Bug Fix Pipeline|Dev-Buddy-Bug-Fix-Pipeline]]** — RCA, consolidation, minimal fix
+- **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation, first stage skill run
+- **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Executors, stages, pipelines (v3 config)
+- **[[Stage Skills Guide|Dev-Buddy-Stage-Skills]]** — How each stage skill works
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Subscription, API, and CLI presets
-- **[[Agents Reference|Dev-Buddy-Agents-Reference]]** — All 8 agent types
-- **[[Phased Reviews|Dev-Buddy-Phased-Reviews]]** — Per-step implementation reviews
-- **[[Dev Buddy Hooks|Dev-Buddy-Hooks-Reference]]** — Guidance hook and review validator
-- **[[Chatroom|Dev-Buddy-Chatroom]]** — Multi-model deliberation for collaborative ideation
+- **[[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]]** — Built-in + custom system prompts
+- **[[Chatroom|Dev-Buddy-Chatroom]]** — Multi-model deliberation
 
 ### VCP Plugin
-- **[[Getting Started]]** — Installation, initialization, first scan
-- **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance, ignore rules
-- **[[Skills Reference]]** — All 10 skills with usage, options, and output formats
-- **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work together
-- **[[Hooks Reference]]** — All 4 hooks with triggers, behavior, and exit codes
+- **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance
+- **[[Skills Reference]]** — All 10 skills with usage and output formats
+- **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work
+- **[[Hooks Reference]]** — All 4 hooks with triggers and behavior
 - **[[Security Gate Patterns]]** — All 21 regex patterns across 9 CWEs
-- **[[Shared Modules]]** — `vcp-context-core.ts`, `resolve-config.ts`, `generate-context.ts`
+- **[[Shared Modules]]** — Context generation, config resolution
 
 ### Standards
 - **[[Standards Overview]]** — All 41 standards organized by scope
@@ -112,6 +126,6 @@ See [[Three‐Layer Enforcement Model]] for details.
 
 ### Project
 - **[[Roadmap]]** — Current status and planned features
-- **[[FAQ]]** — Common questions and troubleshooting
-- **[[Contributing]]** — How to report problems, propose standards, and submit PRs
+- **[[FAQ]]** — Common questions
+- **[[Contributing]]** — How to report problems and submit PRs
 - **[[Known Limitations]]** — What VCP can and cannot do today

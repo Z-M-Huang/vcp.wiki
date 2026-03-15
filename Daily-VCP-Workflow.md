@@ -248,13 +248,13 @@ With both plugins installed, the typical flow looks like:
 
 ### Feature Development
 ```
-/dev-buddy-feature-implement <description>    # Build the feature
+/dev-buddy-requirements <description>    # Build the feature
 /vcp-pre-commit-review                        # Verify before committing
 ```
 
 ### Bug Fixing
 ```
-/dev-buddy-bug-fix <description>              # Diagnose and fix
+/dev-buddy-rca <description>              # Diagnose and fix
 /vcp-root-cause-check                         # Double-check the fix targets root cause
 /vcp-pre-commit-review                        # Verify before committing
 ```
@@ -288,12 +288,12 @@ With both plugins installed, the typical flow looks like:
 | Generate test cases | `/vcp-test-plan src/file.ts` |
 | Refresh VCP rules in context | `/vcp-context` |
 | View/change VCP config | `/vcp-config` |
-| Build a feature with multi-AI pipeline | `/dev-buddy-feature-implement` |
-| Fix a bug with multi-AI diagnosis | `/dev-buddy-bug-fix` |
+| Build a feature with multi-AI pipeline | `/dev-buddy-requirements` |
+| Fix a bug with multi-AI diagnosis | `/dev-buddy-rca` |
 | Get multi-AI debate on a topic | `/dev-buddy-chatroom` |
 | Run one task with a specific provider | `/dev-buddy-once` |
 | Configure Dev Buddy visually | `/dev-buddy-config` |
-| Manage presets via CLI | `/dev-buddy-manage-presets` |
+| Manage presets via CLI | `/dev-buddy-config` |
 
 ---
 

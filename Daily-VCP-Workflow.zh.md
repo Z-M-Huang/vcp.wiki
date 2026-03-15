@@ -157,13 +157,13 @@ VCP 技能在日常开发中的使用指南 — 何时使用每个技能、使�
 
 ### 功能开发
 ```
-/dev-buddy-feature-implement <描述>       # 构建功能
+/dev-buddy-requirements <描述>       # 构建功能
 /vcp-pre-commit-review                    # 提交前验证
 ```
 
 ### Bug 修复
 ```
-/dev-buddy-bug-fix <描述>                 # 诊断和修复
+/dev-buddy-rca <描述>                 # 诊断和修复
 /vcp-root-cause-check                     # 双重检查根因
 /vcp-pre-commit-review                    # 提交前验证
 ```
@@ -191,12 +191,12 @@ VCP 技能在日常开发中的使用指南 — 何时使用每个技能、使�
 | 生成测试用例 | `/vcp-test-plan src/file.ts` |
 | 刷新上下文中的 VCP 规则 | `/vcp-context` |
 | 查看/修改 VCP 配置 | `/vcp-config` |
-| 多 AI 流水线构建功能 | `/dev-buddy-feature-implement` |
-| 多 AI 诊断修复 Bug | `/dev-buddy-bug-fix` |
+| 多 AI 流水线构建功能 | `/dev-buddy-requirements` |
+| 多 AI 诊断修复 Bug | `/dev-buddy-rca` |
 | 多 AI 辩论 | `/dev-buddy-chatroom` |
 | 用特定提供商运行单任务 | `/dev-buddy-once` |
 | 可视化配置 Dev Buddy | `/dev-buddy-config` |
-| CLI 管理预设 | `/dev-buddy-manage-presets` |
+| CLI 管理预设 | `/dev-buddy-config` |
 
 ---
 

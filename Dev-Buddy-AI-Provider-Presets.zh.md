@@ -150,7 +150,7 @@ AI Presets 标签页提供可视化界面管理所有 preset，具有安全的�
 ### CLI 管理
 
 ```
-/dev-buddy-manage-presets
+/dev-buddy-config
 ```
 
 操作：

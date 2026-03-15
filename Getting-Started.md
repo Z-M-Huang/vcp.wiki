@@ -3,18 +3,19 @@
 ## Prerequisites
 
 - **[Claude Code](https://code.claude.com/)** — Anthropic's CLI for Claude
-- **[Bun](https://bun.sh/)** — Required for cross-platform hook execution. VCP hooks are TypeScript files run directly via `bun`.
+- **[Bun](https://bun.sh/)** — Required for VCP plugin hooks specifically (TypeScript files run directly via `bun`). Dev Buddy does not require Bun — as of v0.3.2, Dev Buddy no longer uses hooks, relying instead on the executor-based architecture.
 
 **Or use Docker:** Skip manual installation entirely — see [Docker Setup](#docker-setup) below.
 
 ## Choose Your Plugin
 
-VCP provides two plugins. Install one or both depending on your needs:
+VCP provides three plugins. Install any combination depending on your needs:
 
 | Plugin | Install Command | Best For |
 |--------|----------------|----------|
 | **VCP** | `/plugin install vcp@vcp` | Standards enforcement — scanning, security gate, quality rules |
 | **Dev Buddy** | `/plugin install vcp@dev-buddy` | Multi-AI pipeline orchestration — feature development and bug fixing |
+| **MCP Doc** | `/plugin install vcp@mcp-doc` | Documentation manifest generator for git-doc-mcp |
 
 ## Installing VCP
 
@@ -168,13 +169,13 @@ If you already have a `.vcp/config.json` but it's missing the `pluginRoot` field
 Start a feature development pipeline:
 
 ```
-/dev-buddy-feature-implement Add a login page with email and password
+/dev-buddy-requirements Add a login page with email and password
 ```
 
 Or start a bug-fix pipeline:
 
 ```
-/dev-buddy-bug-fix Users get a 500 error when submitting the contact form
+/dev-buddy-rca Users get a 500 error when submitting the contact form
 ```
 
 Dev Buddy auto-creates its config files (`~/.vcp/dev-buddy.json` and `~/.vcp/ai-presets.json`) on first run with sensible defaults.
