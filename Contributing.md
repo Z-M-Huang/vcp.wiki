@@ -92,8 +92,9 @@ vcp/
 │   │   ├── lib/         # Shared TypeScript modules
 │   │   └── skills/      # 10 skills
 │   └── dev-buddy/       # Dev Buddy plugin — multi-AI pipeline orchestration
-│       ├── system-prompts/built-in/  # 6 built-in system prompts (requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst)
-│       ├── docs/        # Review guidelines and documentation
+│       ├── stages/       # 6 stage definitions (requirements, planning, plan-review, implementation, code-review, rca)
+│       ├── system-prompts/built-in/  # 6 role prompts (requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst)
+│       ├── docs/        # Review guidelines, schemas, and documentation
 │       ├── scripts/     # Pipeline utilities, config server, task runners, system-prompts module
 │       ├── skills/      # 9 skills
 │       ├── types/       # Stage definitions and type utilities

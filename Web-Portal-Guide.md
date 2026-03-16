@@ -1,6 +1,6 @@
 # Web Portal Guide
 
-The Dev Buddy web portal (`/dev-buddy-config`) is where you manage AI presets, executors, stages, pipelines, system prompts, and settings.
+The Dev Buddy web portal (`/dev-buddy-config`) is where you manage AI presets, executors, stages, pipelines, role prompts, and settings.
 
 ## Launching the Portal
 
@@ -26,14 +26,14 @@ Manage AI provider credentials. Three preset types:
 
 **Actions:** Add, edit, delete, test connectivity, reveal/hide API keys.
 
-### System Prompts
+### Role Prompts
 
-View built-in system prompts and manage custom ones.
+View built-in role prompts and manage custom ones. Role prompts define the agent's persona and expertise — stage rules (output format, process, completion requirements) are provided automatically by stage definitions.
 
 - **Built-in** (read-only) — shipped with the plugin in `system-prompts/built-in/`
 - **Custom** — user-created in `~/.vcp/system-prompts/`. Use `/dev-buddy-create-prompt` for guided creation.
 
-Each prompt shows: name, source (built-in/custom), description, tools list.
+Each prompt shows: name, source (built-in/custom), description.
 
 ### Executors
 

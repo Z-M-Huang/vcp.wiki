@@ -1,8 +1,8 @@
 # System Prompts Reference
 
-System prompts are reusable agent definitions that power Dev Buddy executors. They define the AI agent's role, capabilities, tools, and output format.
+Dev Buddy separates **stage definitions** (what happens at each pipeline phase) from **role prompts** (reusable agent role definitions that power executors). Stage definitions are the 6 fixed types (requirements, planning, plan-review, implementation, code-review, rca). Role prompts define the AI agent's role, capabilities, tools, and output format — they are assigned to executors alongside a preset and model.
 
-## Built-in System Prompts
+## Built-in Role Prompts
 
 Located in `plugins/dev-buddy/system-prompts/built-in/`. These are read-only — users cannot edit them.
 
@@ -15,9 +15,9 @@ Located in `plugins/dev-buddy/system-prompts/built-in/`. These are read-only —
 | `implementer` | Fullstack developer with TDD discipline | Read, Write, Edit, Glob, Grep, Bash, LSP | implementation |
 | `root-cause-analyst` | Autonomous bug diagnosis (no fixing) | Read, Write, Glob, Grep, Bash, LSP | rca |
 
-## Custom System Prompts
+## Custom Role Prompts
 
-Users create custom prompts in `~/.vcp/system-prompts/`. Use `/dev-buddy-create-prompt` for guided creation.
+Users create custom role prompts in `~/.vcp/system-prompts/`. Use `/dev-buddy-create-prompt` for guided creation.
 
 ### Frontmatter Format
 
@@ -49,10 +49,10 @@ bun system-prompts.ts list    # List all prompts (built-in + custom)
 bun system-prompts.ts discover # Full details
 ```
 
-## How System Prompts Connect to Executors
+## How Role Prompts Connect to Executors
 
 ```
-System Prompt (planner.md) + Preset (anthropic-subscription) + Model (opus) = Executor (opus-planner)
+Role Prompt (planner.md) + Preset (anthropic-subscription) + Model (opus) = Executor (opus-planner)
 ```
 
 Executors are defined in `~/.vcp/dev-buddy.json`:
@@ -73,9 +73,10 @@ Executors are then assigned to stages, which are invoked by stage skills.
 
 ## Key Design Principles
 
-1. **System prompts define WHAT the agent does** — role, process, output format
-2. **Executors define WHO does it** — which AI provider and model
-3. **Stages define WHEN** — which executors run for each pipeline phase
-4. **Skills define HOW** — orchestration, TDD loop, anti-drift enforcement
+1. **Stage definitions define WHAT happens** — the 6 fixed pipeline phases (requirements, planning, plan-review, implementation, code-review, rca)
+2. **Role prompts define the agent's persona** — role, process, output format
+3. **Executors combine role prompt + preset + model** — defining WHO does it
+4. **Stages assign executors to stage definitions** — defining WHEN they run
+5. **Skills define HOW** — orchestration, TDD loop, anti-drift enforcement
 
-System prompts are dispatched via `general-purpose` subagent with the prompt content embedded — they are NOT registered as Claude Code agents. This prevents auto-invocation outside the executor system.
+Role prompts are dispatched via `general-purpose` subagent with the prompt content embedded — they are NOT registered as Claude Code agents. This prevents auto-invocation outside the executor system.

@@ -8,7 +8,7 @@ VCP is a protocol with **three Claude Code plugins** that orchestrate multiple A
 
 | Plugin | Purpose | Components |
 |--------|---------|------------|
-| **Dev Buddy** | Modular multi-AI stage orchestration with executor-based architecture | 9 skills, 6 system prompts |
+| **Dev Buddy** | Modular multi-AI stage orchestration with executor-based architecture | 9 skills, 6 stage definitions, 6 role prompts |
 | **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent, 4 hooks |
 | **MCP Doc** | Documentation manifest generator for git-doc-mcp | 5 skills |
 
@@ -46,7 +46,7 @@ See [[Getting Started]] for the full setup guide.
 Dev Buddy uses a modular **executor-based architecture**:
 
 ```
-System Prompt + AI Preset + Model = Executor
+Stage Definition + Role Prompt + AI Preset + Model = Executor
 Executors are assigned to Stages (requirements, planning, review, implementation, rca)
 Stage Skills run executors and enforce anti-drift mechanisms
 ```
@@ -83,8 +83,9 @@ See [[Three‐Layer Enforcement Model]] for details.
 
 ### Dev Buddy Plugin
 - **9 skills** — requirements, plan, review, implement, rca, create-prompt, once, chatroom, config
-- **6 system prompts** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst
-- **Executor-based architecture** — System Prompts + Presets = Executors, assigned to configurable Stages
+- **6 stage definitions** — requirements, planning, plan-review, implementation, code-review, rca
+- **6 role prompts** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst
+- **Executor-based architecture** — Stage Definitions + Role Prompts + Presets = Executors, assigned to configurable Stages
 - **Multi-provider support** — Anthropic subscription, API (Anthropic/OpenAI compatible), CLI tools (Codex)
 - **TDD enforcement** — Tests run after each implementation step, escalation on failure
 
@@ -109,7 +110,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 - **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Executors, stages, pipelines (v3 config)
 - **[[Stage Skills Guide|Dev-Buddy-Stage-Skills]]** — How each stage skill works
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Subscription, API, and CLI presets
-- **[[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]]** — Built-in + custom system prompts
+- **[[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]]** — Stage definitions + role prompts
 - **[[Chatroom|Dev-Buddy-Chatroom]]** — Multi-model deliberation
 
 ### VCP Plugin

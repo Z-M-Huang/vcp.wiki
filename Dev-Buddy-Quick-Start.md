@@ -14,10 +14,13 @@ Dev Buddy is a Claude Code plugin for **modular multi-AI stage orchestration**. 
 ## Core Concepts
 
 ```
-System Prompt + AI Preset + Model = Executor
-Executors are assigned to Stages
+Stage Definition + Role Prompt + AI Preset + Model = Executor
+Executors are assigned to Stages (6 fixed types)
 Stage Skills dispatch executors with anti-drift enforcement
 ```
+
+- **Stage Definitions** — 6 fixed types: requirements, planning, plan-review, implementation, code-review, rca
+- **Role Prompts** — Reusable agent role definitions (built-in or custom)
 
 ## 9 Skills
 

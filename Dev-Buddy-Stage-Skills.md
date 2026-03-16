@@ -65,7 +65,7 @@ Each skill reads `~/.vcp/dev-buddy.json` (v3 format) to determine which executor
 
 ### 2. Resolve Executors
 
-Each executor is a combination of system prompt + AI preset + model:
+Each executor is a combination of role prompt + AI preset + model. The stage type is auto-resolved from the stage definition:
 
 ```json
 {
@@ -81,7 +81,7 @@ Each executor is a combination of system prompt + AI preset + model:
 
 ### 3. Dispatch
 
-The skill resolves the system prompt content, embeds it in the task prompt, and dispatches via `general-purpose` subagent:
+The skill resolves the role prompt content, embeds it in the task prompt, and dispatches via `general-purpose` subagent. When using `--stage-type`, the stage definition is auto-resolved:
 
 - **Subscription:** `Task(subagent_type: "general-purpose", model, prompt)`
 - **API:** Background process via `api-task-runner.ts`
@@ -173,13 +173,13 @@ Each acceptance criterion tracks its `source`:
 
 All artifacts are stored in `${CLAUDE_PROJECT_DIR}/.vcp/task/` (project-local).
 
-## Creating Custom System Prompts
+## Creating Custom Role Prompts
 
-Use `/dev-buddy-create-prompt` to create custom system prompts:
+Use `/dev-buddy-create-prompt` to create custom role prompts. Role prompts define the agent's persona and expertise only — stage rules (output format, process, completion requirements) are provided automatically by stage definitions at dispatch time.
 
 1. Choose a prompt type (reviewer, planner, analyst, custom)
-2. Define name, description, tools
-3. Write the system prompt content
+2. Define name and description
+3. Write the role prompt content (persona + core competencies)
 4. File saved to `~/.vcp/system-prompts/{name}.md`
 
-Then create an executor using your custom prompt and assign it to a stage via `/dev-buddy-config`.
+Then assign your custom role prompt to an executor in a stage via `/dev-buddy-config`.

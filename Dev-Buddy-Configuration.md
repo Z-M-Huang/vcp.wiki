@@ -54,11 +54,11 @@
 
 ### Executors
 
-An executor combines a system prompt with an AI provider and model.
+An executor combines a role prompt with an AI provider and model. The `system_prompt` field references a role prompt by name.
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `system_prompt` | Yes | Name of the system prompt (from `system-prompts/built-in/` or `~/.vcp/system-prompts/`) |
+| `system_prompt` | Yes | Name of the role prompt (from `system-prompts/built-in/` or `~/.vcp/system-prompts/`) |
 | `preset` | Yes | AI preset name (from `~/.vcp/ai-presets.json`) |
 | `model` | Yes | Model identifier (validated against preset's models list) |
 

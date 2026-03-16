@@ -136,7 +136,7 @@ This field is informational for most skills — only `/vcp-dependency-check` use
 
 ## Dev Buddy Configuration Flow
 
-Dev Buddy uses an **executor-based architecture**: System Prompts + Presets = Executors, assigned to Stages. Each stage skill dispatches its executors directly — there is no central orchestrator.
+Dev Buddy uses an **executor-based architecture**: Stage Definitions + Role Prompts + Presets = Executors, assigned to Stages. Stage definitions are the 6 fixed pipeline phases; role prompts define the agent's persona. Each stage skill dispatches its executors directly — there is no central orchestrator.
 
 ```
 ~/.vcp/ai-presets.json          → Defines available AI providers
