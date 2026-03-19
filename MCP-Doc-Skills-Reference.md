@@ -377,8 +377,16 @@ schemaVersion: "1.0"
 name: {project-name}-docs
 version: 1.0.0
 description: "Documentation index for {project-name}"
-instructions: >
-  Use these tools and resources to understand the project.
+instructions: |
+  ALWAYS read relevant documentation before writing or modifying code.
+  ALWAYS use search_docs when the user asks a question about the project.
+  ALWAYS use get_applicable_docs before editing a file to check for applicable standards or conventions.
+  NEVER guess at project conventions — search the docs first.
+
+  Decision tree:
+  - Need docs for a specific file? → get_applicable_docs
+  - Looking for a topic or keyword? → search_docs
+  - Want to see what's documented? → get_doc_tree
 
 resources:
   - name: root_readme
@@ -388,7 +396,18 @@ resources:
 
 tools:
   - name: search_docs
-    description: "Search project documentation by keyword."
+    title: Search Project Documentation
+    description: |
+      Search project documentation by keyword across titles, section headers, and content.
+
+      USE THIS WHEN:
+      - The user asks a question about the project and you need to find relevant docs
+      - You need to discover what documentation exists on a topic
+      - You want to search by keyword, tag, or path fragment
+
+      DO NOT USE WHEN:
+      - You already know the exact doc path (read the resource directly)
+      - You need docs for a specific source file (use get_applicable_docs)
     inputSchema:
       type: object
       properties:
@@ -400,6 +419,10 @@ tools:
     actionHash: sha256:{hash}
     annotations:
       readOnlyHint: true
+
+prompts:
+  - name: welcome
+    description: "Introduction to available documentation and tools"
 ```
 
 ### Resource Naming Convention

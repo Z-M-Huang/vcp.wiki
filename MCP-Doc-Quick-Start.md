@@ -14,7 +14,7 @@ Key capabilities:
 ## Prerequisites
 
 - **[Claude Code](https://code.claude.com/)** — Anthropic's CLI for Claude
-- **[git-doc-mcp](https://github.com/Z-M-Huang/git-doc-mcp)** v0.2.1+ — the MCP server that serves the manifest (installed automatically via `npx` when the server starts)
+- **[git-doc-mcp](https://github.com/Z-M-Huang/git-doc-mcp)** v0.2.2+ — the MCP server that serves the manifest (installed automatically via `npx` when the server starts). Requires Node.js >= 20.11.0.
 
 ## Step 1: Install the Plugin
 
