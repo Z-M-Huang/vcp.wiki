@@ -2,7 +2,7 @@
 
 ## What is Dev Buddy?
 
-Dev Buddy is a Claude Code plugin for **modular multi-AI stage orchestration**. It breaks development workflows into independent stages (requirements, planning, review, implementation, RCA) — each running its own configurable executors with built-in anti-drift enforcement.
+Dev Buddy is a Claude Code plugin for **modular multi-AI stage orchestration**. It breaks development workflows into independent stages (requirements, planning, review, implementation, RCA) — each appending to a **single plan file** with TDD-first test planning, pessimistic-first analysis, and TaskManagement progress tracking.
 
 ## Installation
 

@@ -1,17 +1,33 @@
 # Stage Skills Guide
 
-Dev Buddy uses modular **stage skills** instead of monolithic pipelines. Each stage runs independently, reads input artifacts from disk, and writes output artifacts.
+Dev Buddy uses modular **stage skills** that each read from and append to a **single plan file**. No scattered artifact files — all phases build on the same document.
 
 ## Available Stage Skills
 
-| Skill | Command | Input | Output |
-|-------|---------|-------|--------|
-| **Requirements** | `/dev-buddy-requirements` | User's request | `user-story/manifest.json` |
-| **RCA** | `/dev-buddy-rca` | Bug description | `rca-diagnosis.json` |
-| **Plan** | `/dev-buddy-plan` | `user-story/` | `plan/manifest.json` + `test-plan.json` |
-| **Review** | `/dev-buddy-review --plan` | `user-story/` + `plan/` | `plan-review-*.json` |
-| **Implement** | `/dev-buddy-implement` | `user-story/` + `plan/` | `impl-result.json` |
-| **Review** | `/dev-buddy-review --code` | `user-story/` + `plan/` + `impl-result.json` | `code-review-*.json` |
+| Skill | Command | Reads From Plan File | Appends to Plan File |
+|-------|---------|---------------------|---------------------|
+| **Requirements** | `/dev-buddy-requirements` | RCA Diagnosis (if bug-fix) | Requirements + TDD Test Plan + Risk Registry |
+| **RCA** | `/dev-buddy-rca` | (none — first phase) | RCA Diagnosis |
+| **Plan** | `/dev-buddy-plan` | Requirements + TDD Test Plan | Implementation Steps |
+| **Review** | `/dev-buddy-review --plan` | All sections | Plan Review Record |
+| **Implement** | `/dev-buddy-implement` | Implementation Steps + TDD Test Plan | Step status updates |
+| **Review** | `/dev-buddy-review --code` | All sections + git diff | Code Review Record + Sign-off |
+
+## Single Plan File Architecture
+
+All phases append to one plan file (Claude Code native plan at `~/.claude/plans/`). The file grows top-to-bottom:
+
+```
+# Plan: {title}
+├── ## RCA Diagnosis (bug-fix only)
+├── ## Requirements (user story, ACs, scope, impact analysis)
+├── ## TDD Test Plan (unit, e2e, skill tests — BEFORE planning)
+├── ## Risk Registry (severity, mitigation, user acknowledgment)
+├── ## Implementation Steps (granular, AC-mapped, test-mapped)
+├── ## Plan Review Record (fenced JSON — machine-parseable)
+├── ## Code Review Record (fenced JSON — machine-parseable)
+└── ## Sign-off (timestamps)
+```
 
 ## Typical Workflows
 
@@ -19,93 +35,87 @@ Dev Buddy uses modular **stage skills** instead of monolithic pipelines. Each st
 
 ```
 /dev-buddy-requirements Add user authentication with JWT
-  ↓ writes user-story/manifest.json
+  ↓ appends: Requirements + TDD Test Plan + Risk Registry
 /dev-buddy-plan
-  ↓ writes plan/manifest.json + test-plan.json
+  ↓ appends: Implementation Steps (mapped to ACs and test IDs)
 /dev-buddy-review --plan
-  ↓ writes plan-review-*.json (optional)
+  ↓ appends: Plan Review Record (fenced JSON)
 /dev-buddy-implement
-  ↓ TDD loop: implement step → run tests → pass/fail → fix/escalate
-  ↓ writes impl-result.json
+  ↓ TDD loop per step: run tests → implement → run tests → pass/fail
+  ↓ updates: step status checkboxes + TaskManagement
 /dev-buddy-review --code
-  ↓ writes code-review-*.json
+  ↓ appends: Code Review Record + Sign-off
 ```
 
 ### Bug Fix
 
 ```
 /dev-buddy-rca Login fails with 500 when email has plus sign
-  ↓ writes rca-diagnosis.json
+  ↓ appends: RCA Diagnosis (evidence-based, file:line citations)
 /dev-buddy-requirements
-  ↓ reads rca-diagnosis.json as context, writes user-story/
-/dev-buddy-plan
-  ↓ writes minimal fix plan
-/dev-buddy-implement
-  ↓ TDD loop
-/dev-buddy-review --code
+  ↓ reads RCA, appends: Requirements + TDD Test Plan + Risk Registry
+/dev-buddy-plan → /dev-buddy-review --plan → /dev-buddy-implement → /dev-buddy-review --code
 ```
+
+## Key Design Principles
+
+### 1. TDD-First
+
+Tests are generated in the **requirements phase**, BEFORE planning. The planner maps implementation steps to existing test IDs. The implementer runs mapped tests before and after each step.
+
+### 2. Pessimistic-First
+
+Every phase assumes the worst:
+
+| Phase | Pessimistic Framing |
+|-------|-------------------|
+| Requirements | "What will BREAK if we implement this?" — cite file:line |
+| Planning | "How could this become technical debt?" — cite searched alternatives |
+| Plan Review | "What test would fail if this step has a bug?" — cite test IDs |
+| Implementation | "Run tests FIRST to establish failing baseline" — TDD discipline |
+| Code Review | "Trace every AC through input → processing → output" — cite file:line |
+
+### 3. Risk Registry
+
+Risks identified during requirements must be acknowledged by the user before implementation begins. Unacknowledged risks block the pipeline.
+
+### 4. Granular Agile Units
+
+Each implementation step is:
+- One architectural unit (single module/function/component)
+- Mapped to at least one AC and one test ID
+- Has a specific rollback procedure
+- Implementable without design decisions from the implementer
+
+### 5. TaskManagement Progress Tracking
+
+- Orchestrators create one task per pipeline phase with `blockedBy` chaining
+- Implementation creates one task per step
+- `TaskList()` enables resume after context compaction
 
 ## How Stage Skills Work
 
 ### 1. Load Config
 
-Each skill reads `~/.vcp/dev-buddy.json` (v3 format) to determine which executors to use:
-
-```json
-{
-  "stages": {
-    "planning": {
-      "executors": [
-        { "name": "opus-planner" }
-      ]
-    }
-  }
-}
-```
+Each skill reads `~/.vcp/dev-buddy.json` (v3 format) to determine which executors to use.
 
 ### 2. Resolve Executors
 
-Each executor is a combination of role prompt + AI preset + model. The stage type is auto-resolved from the stage definition:
-
-```json
-{
-  "executors": {
-    "opus-planner": {
-      "system_prompt": "planner",
-      "preset": "anthropic-subscription",
-      "model": "opus"
-    }
-  }
-}
-```
+Each executor is a combination of role prompt + AI preset + model. The stage definition is composed with the role prompt at dispatch time.
 
 ### 3. Dispatch
 
-The skill resolves the role prompt content, embeds it in the task prompt, and dispatches via `general-purpose` subagent. When using `--stage-type`, the stage definition is auto-resolved:
-
 - **Subscription:** `Task(subagent_type: "general-purpose", model, prompt)`
-- **API:** Background process via `api-task-runner.ts`
+- **API:** Background process via `one-shot-runner.ts` → temp file output
 - **CLI:** Background process via `one-shot-runner.ts`
 
 ### 4. Parallel Execution
 
-Multiple executors in a stage can run in parallel:
-
-```json
-{
-  "stages": {
-    "code-review": {
-      "executors": [
-        { "name": "sonnet-reviewer", "parallel": true },
-        { "name": "codex-reviewer", "parallel": true },
-        { "name": "minimax-reviewer" }
-      ]
-    }
-  }
-}
-```
-
 Adjacent `parallel: true` executors run simultaneously. Sequential executors run one at a time after the parallel group completes.
+
+### 5. Append to Plan File
+
+After executors complete, the **skill** (not the executor) reads the executor output and appends it as a section to the plan file. Executor outputs go to temp files, not the plan file directly.
 
 ## Synthesizer Pattern
 
@@ -114,72 +124,23 @@ When a stage has multiple executors, the **last executor** acts as the **synthes
 1. Parallel executors dispatch simultaneously
 2. Sequential executors dispatch one at a time
 3. The last executor (synthesizer) runs last — it performs its own analysis AND reads all prior outputs
+4. The skill takes the synthesizer's consolidated result and appends it to the plan file
 
-**Validation rules:**
-- Last executor must be **non-parallel** when `executors.length > 1`
-- Implementation stage is restricted to **max 1 executor**
-- Stages in active pipelines must have at least 1 executor
-
-**Behavior by stage type:**
-
-| Stage | Synthesizer Role |
-|-------|-----------------|
-| Requirements | Full synthesis: own analysis + merges prior analyses into `user-story/` |
-| Planning | Full synthesis: own plan + merges prior variant plans into `plan/` |
-| Plan-Review | Own review + deduplication. **Deterministic aggregation preserved** (any `must_fix` = `needs_changes`) |
-| Code-Review | Same as plan-review |
-| RCA | Own analysis + consolidation. **User arbitration preserved** on disagreement |
-
-The synthesizer is highlighted with a "Synthesizer" badge in the web portal's Stages tab.
-
-## Anti-Drift Mechanisms
-
-### TDD Loop (Implementation)
-
-The `/dev-buddy-implement` skill runs a TDD loop:
-
-1. For each plan step:
-   - Dispatch implementer (single-step mode)
-   - Run relevant tests from `plan/test-plan.json`
-   - If tests pass → next step
-   - If tests fail → re-dispatch with failure context
-   - After 5 failures → escalate to user
-
-2. After all steps: run full test suite
-
-### Evidence-Bound Reviews
+## Evidence-Bound Reviews
 
 Review findings must include:
 - `contract_reference` — which AC, plan step, or security rule
 - `evidence` — specific file:line reference
 - `fix_type` — `must_fix` or `advisory`
 
-`needs_changes` requires at least one `must_fix` finding with evidence.
+Reviews use fenced JSON blocks in the plan file for machine-parseability while keeping the overall document human-readable.
 
-### Requirements Provenance
+## Post-Planning Autonomy
 
-Each acceptance criterion tracks its `source`:
-- `original_request` — from user's original ask
-- `user_answer` — from Q&A during requirements gathering
-- `specialist_suggestion` — requires explicit approval
-
-## Output File Naming
-
-| Stage Type | Naming Pattern |
-|------------|---------------|
-| Singleton (requirements, planning, implementation) | Fixed path (e.g., `plan/manifest.json`) |
-| Review (plan-review, code-review) | `{stage}-{system_prompt}-{provider}-{model}-{index}.json` |
-| RCA | `rca-{system_prompt}-{provider}-{model}-{index}-v{version}.json` |
-
-All artifacts are stored in `${CLAUDE_PROJECT_DIR}/.vcp/task/` (project-local).
+After plan review approves:
+- **Review** can ask user questions, but MUST check the plan file first — never re-ask what's been decided
+- **Implementation** is fully autonomous — no user prompts (only true blockers like missing credentials)
 
 ## Creating Custom Role Prompts
 
-Use `/dev-buddy-create-prompt` to create custom role prompts. Role prompts define the agent's persona and expertise only — stage rules (output format, process, completion requirements) are provided automatically by stage definitions at dispatch time.
-
-1. Choose a prompt type (reviewer, planner, analyst, custom)
-2. Define name and description
-3. Write the role prompt content (persona + core competencies)
-4. File saved to `~/.vcp/system-prompts/{name}.md`
-
-Then assign your custom role prompt to an executor in a stage via `/dev-buddy-config`.
+Use `/dev-buddy-create-prompt` to create custom role prompts. Then assign them to executors in a stage via `/dev-buddy-config`.

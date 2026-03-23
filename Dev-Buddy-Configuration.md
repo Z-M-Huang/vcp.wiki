@@ -117,7 +117,7 @@ Users can add, remove, and reorder stages via the config portal.
 | `~/.vcp/ai-presets.json` | AI provider presets (subscription, API, CLI) |
 | `~/.vcp/system-prompts/*.md` | Custom system prompts |
 | `~/.vcp/dev-buddy-chatroom.json` | Chatroom participant config |
-| `${PROJECT}/.vcp/task/` | Stage artifacts (project-local) |
+| `~/.claude/plans/` | Plan file — all pipeline phases append to one file (Claude Code native plan mode) |
 
 ## Migration from v2
 
