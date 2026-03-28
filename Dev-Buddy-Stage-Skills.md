@@ -1,126 +1,164 @@
 # Stage Skills Guide
 
-Dev Buddy uses modular **stage skills** that each read from and append to a **single plan file**. No scattered artifact files — all phases build on the same document.
+Dev Buddy uses the **Ralph loop architecture** — 6 stages with two nested loops (build inner, UAT outer) that chain discovery through acceptance testing. State lives in **plan files on disk**: a master plan plus per-unit plans.
 
 ## Available Skills
 
-| Skill | Command | Reads From Plan File | Appends to Plan File |
-|-------|---------|---------------------|---------------------|
-| **Run Pipeline** | `/dev-buddy-run <pipeline>` | — | Runs all stages in the named pipeline |
-| **Requirements** | `/dev-buddy-requirements` | RCA Diagnosis (if bug-fix) | Requirements + TDD Test Plan + Risk Registry |
-| **RCA** | `/dev-buddy-rca` | (none — first phase) | RCA Diagnosis |
-| **Plan** | `/dev-buddy-plan` | Requirements + TDD Test Plan | Implementation Steps |
-| **Review** | `/dev-buddy-review --plan` | All sections | Plan Review Record (with false-positive analysis) |
-| **Implement** | `/dev-buddy-implement` | Implementation Steps + TDD Test Plan | Step status updates |
-| **Review** | `/dev-buddy-review --code` | All sections + git diff | Code Review Record (with false-positive analysis) + Sign-off |
+| Skill | Command | Purpose |
+|-------|---------|---------|
+| **Ralph Orchestrator** | `/dev-buddy-ralph <description>` | Full feature development — chains all 6 stages with loop logic |
+| **Discover** | `/dev-buddy-discover` | Explore codebase and running app before any changes |
+| **Requirements** | `/dev-buddy-requirements` | Define acceptance criteria + design UAT scenarios |
+| **Decompose** | `/dev-buddy-decompose` | Break feature into small, independently testable units |
+| **Build** | `/dev-buddy-build` | Implement units with fresh context and mechanical backpressure |
+| **Code Review** | `/dev-buddy-code-review` | Multi-AI semantic drift detection with AC tracing |
+| **UAT** | `/dev-buddy-uat` | Execute UAT tests and full backpressure against the running app |
+| **Once** | `/dev-buddy-once` | Single task with any AI provider |
+| **Chatroom** | `/dev-buddy-chatroom` | Multi-AI competitive debate |
+| **Config** | `/dev-buddy-config` | Web configuration portal |
 
-## Single Plan File Architecture
-
-All phases append to one plan file (Claude Code native plan at `~/.claude/plans/`). The file grows top-to-bottom:
-
-```
-# Plan: {title}
-├── ## RCA Diagnosis (bug-fix only)
-├── ## Requirements (user story, ACs, scope, impact analysis)
-├── ## TDD Test Plan (unit, e2e, skill tests — BEFORE planning)
-├── ## Risk Registry (severity, mitigation, user acknowledgment)
-├── ## Implementation Steps (granular, AC-mapped, test-mapped)
-├── ## Plan Review Record (fenced JSON — machine-parseable)
-├── ## Code Review Record (fenced JSON — machine-parseable)
-└── ## Sign-off (timestamps)
-```
-
-## Typical Workflows
-
-### Feature Development
+## Ralph Loop Architecture
 
 ```
-/dev-buddy-run feature Add user authentication with JWT
-  ↓ requirements: appends Requirements + TDD Test Plan + Risk Registry
-  ↓ planning: appends Implementation Steps (mapped to ACs and test IDs)
-  ↓ plan-review: appends Plan Review Record (fenced JSON)
-  ⏸ USER CONFIRMATION CHECKPOINT — review findings before proceeding
-  ↓ implementation: TDD loop per step: run tests → implement → run tests → pass/fail
-  ↓ code-review: appends Code Review Record + Sign-off
-  ⏸ USER CONFIRMATION CHECKPOINT — review findings before completing
+DISCOVER --> REQUIREMENTS --> DECOMPOSE --> BUILD --> CODE REVIEW --> UAT
+                                             ^           |             |
+                                             |           v             |
+                                             +--- needs_changes -------+
+                                             |                         |
+                                             +------ fail (loop back) -+
 ```
 
-### Bug Fix
+### Inner Loop (BUILD -> CODE REVIEW)
+
+Per unit of work:
+1. Read unit plan file from disk (fresh context)
+2. Dispatch single implementer executor
+3. Orchestrator independently runs backpressure (tests, types, lint)
+4. If pass: mark done, next unit
+5. If fail: append failure details, retry with fresh context (up to `max_build_attempts`)
+
+### Review Gate (CODE REVIEW)
+
+Multi-executor dispatch:
+- Each reviewer independently traces ACs to code (file:line evidence)
+- Orchestrator synthesizes findings
+- Verdict: **approved** -> UAT, **needs_changes** -> back to BUILD, **rejected** -> user
+
+### Outer Loop (UAT)
+
+1. Run Playwright UAT tests designed in requirements stage
+2. Run all mechanical backpressure
+3. If all pass: done
+4. If fail: identify affected units, loop back to BUILD -> CODE REVIEW -> UAT (up to `max_outer_iterations`)
+
+## Plan File Layout
+
+State lives in Claude Code's native `~/.claude/plans/` infrastructure:
 
 ```
-/dev-buddy-run bug-fix Login fails with 500 when email has plus sign
-  ↓ rca: appends RCA Diagnosis (evidence-based, file:line citations)
-  ↓ requirements: reads RCA, appends Requirements + TDD Test Plan + Risk Registry
-  ↓ planning → plan-review (⏸ checkpoint) → implementation → code-review (⏸ checkpoint)
+~/.claude/plans/
+  ralph-{slug}.md              <- Master plan (status, discovery, requirements, units table, UAT results)
+  ralph/{slug}/
+    unit-1.md                  <- Per-unit implementation spec, attempts, backpressure
+    unit-2.md
+    ...
 ```
 
-### Custom Pipeline
+### Master Plan Structure
 
+```markdown
+# Ralph: {Feature Title}
+
+**Status:** discover
+**Created:** {date}
+
+---
+
+## Discovery
+(findings from discover stage)
+
+## Requirements
+(acceptance criteria, UAT scenarios, risk registry)
+
+## Units of Work
+| Unit | Title | Status | Attempts |
+|------|-------|--------|----------|
+| 1 | ... | pending | 0 |
+| 2 | ... | pending | 0 |
+
+## UAT Results
+(pass/fail per scenario)
 ```
-/dev-buddy-run hotfix Critical: payment gateway timeout
-  ↓ rca → implementation → code-review (⏸ checkpoint)
-```
 
-Individual stage skills (`/dev-buddy-requirements`, `/dev-buddy-plan`, etc.) remain available for running stages independently outside of a pipeline.
+### Status Transitions
 
-## User Confirmation Checkpoints
+The master plan's **Status:** field tracks the current stage:
 
-The `plan-review` and `code-review` stages are **confirmation checkpoints**. When running a pipeline via `/dev-buddy-run`, the pipeline pauses after these stages and presents the review findings to the user:
+| Status | Current Stage | Allowed Skill | Allowed `--stage-type` |
+|--------|--------------|---------------|----------------------|
+| `discover` | Discovery | `dev-buddy-discover` | `discovery` |
+| `requirements` | Requirements + UAT | `dev-buddy-requirements` | `ralph-requirements` |
+| `decompose` | Decomposition | `dev-buddy-decompose` | `decomposition` |
+| `build` | Build | `dev-buddy-build` | `ralph-build` |
+| `review` | Code Review | `dev-buddy-code-review` | `ralph-code-review` |
+| `uat` | UAT | `dev-buddy-uat` | `ralph-uat` |
+| `done` | Complete | (none — stage skills blocked) | (none) |
 
-- **Plan review checkpoint** — The user reviews plan review findings and decides whether to proceed to implementation or request changes.
-- **Code review checkpoint** — The user reviews code review findings and decides whether to accept the implementation or request fixes.
+Skills always allowed regardless of status: `dev-buddy-ralph`, `dev-buddy-chatroom`, `dev-buddy-once`, `dev-buddy-config`.
 
-If the user requests changes, the pipeline loops back (up to `max_iterations`) to re-run the relevant stages.
+## User Checkpoints
 
-## Review Harness: False-Positive Analysis
+The Ralph loop pauses for user approval at two points:
 
-Review stages (plan-review and code-review) include a **false-positive analysis** step. Each review finding is evaluated for potential misinterpretation:
+- **After decompose** — User reviews the unit breakdown and approves before implementation begins
+- **On max attempts exhaustion** — If `max_build_attempts` or `max_outer_iterations` is reached, the orchestrator escalates to the user
 
-- Each AC in the review record may include a `misinterpretation` field explaining how the reviewer might have misunderstood the requirement or code.
-- Findings flagged as likely false positives are surfaced separately so the user can quickly dismiss them.
-- This reduces noise in review output and helps users focus on genuine issues.
+Code review verdicts of **rejected** also stop and report to the user.
 
-## Key Design Principles
+## Enforcement Stack
 
-### 1. TDD-First
+| Layer | Catches | Mechanism |
+|-------|---------|-----------|
+| Unit plan prompt | Intent drift | Implementer reads from disk, follows exactly |
+| Mechanical backpressure | Compilation, type, lint errors | Orchestrator runs tests/typecheck/lint after each unit |
+| Orchestrator verify | Subagent false self-reports | Orchestrator independently confirms backpressure results |
+| Code review (multi-AI) | Semantic drift, integration gaps | Multiple reviewers trace ACs to file:line evidence |
+| UAT (Playwright) | Real user scenario failures | Tests designed in requirements, run in UAT stage |
+| User checkpoint | Everything above missed | User approves after decompose, on exhaustion |
+| TaskManagement | Process compliance (no skipping) | Task dependency chain prevents stage regression |
+| Plan files on disk | State survival after compaction | Master plan + unit plans persist across context windows |
 
-Tests are generated in the **requirements phase**, BEFORE planning. The planner maps implementation steps to existing test IDs. The implementer runs mapped tests before and after each step.
+### `--allowed-tools` Structural Enforcement
 
-### 2. Pessimistic-First
+API executors dispatched via `api-task-runner.ts` receive `--allowed-tools` based on the stage definition's `tools` frontmatter. This structurally restricts which tools the API executor can call.
 
-Every phase assumes the worst:
+| Stage | Allowed Tools |
+|-------|--------------|
+| `discovery` | Read, Glob, Grep |
+| `ralph-requirements` | Read, Glob, Grep |
+| `decomposition` | Read, Glob, Grep |
+| `ralph-build` | Read, Write, Edit, Bash, Glob, Grep |
+| `ralph-code-review` | Read, Glob, Grep |
+| `ralph-uat` | Read, Bash, Glob, Grep |
 
-| Phase | Pessimistic Framing |
-|-------|-------------------|
-| Requirements | "What will BREAK if we implement this?" — cite file:line |
-| Planning | "How could this become technical debt?" — cite searched alternatives |
-| Plan Review | "What test would fail if this step has a bug?" — cite test IDs |
-| Implementation | "Run tests FIRST to establish failing baseline" — TDD discipline |
-| Code Review | "Trace every AC through input → processing → output" — cite file:line |
+The tool registry maps between Anthropic and OpenAI tool name conventions:
 
-### 3. Risk Registry
+| Anthropic | OpenAI |
+|-----------|--------|
+| Read | read_file |
+| Write | write_file |
+| Edit | edit_file |
+| Bash | bash |
+| Glob | glob |
+| Grep | grep |
 
-Risks identified during requirements must be acknowledged by the user before implementation begins. Unacknowledged risks block the pipeline.
-
-### 4. Granular Agile Units
-
-Each implementation step is:
-- One architectural unit (single module/function/component)
-- Mapped to at least one AC and one test ID
-- Has a specific rollback procedure
-- Implementable without design decisions from the implementer
-
-### 5. TaskManagement Progress Tracking
-
-- Orchestrators create one task per pipeline phase with `blockedBy` chaining
-- Implementation creates one task per step
-- `TaskList()` enables resume after context compaction
+**Limitation:** Subscription executors (Agent tool) and CLI executors cannot be structurally restricted — they rely on prompt-level enforcement only.
 
 ## How Stage Skills Work
 
 ### 1. Load Config
 
-Each skill reads `~/.vcp/dev-buddy.json` (v4 format) to determine which executors to use.
+Each skill reads `~/.vcp/dev-buddy.json` (v5 format) to determine which executors to use for its stage.
 
 ### 2. Resolve Executors
 
@@ -128,42 +166,38 @@ Each executor is a combination of role prompt + AI preset + model. The stage def
 
 ### 3. Dispatch
 
-- **Subscription:** `Task(subagent_type: "general-purpose", model, prompt)`
-- **API:** Background process via `one-shot-runner.ts` → temp file output
-- **CLI:** Background process via `one-shot-runner.ts`
+- **Subscription:** `Task(subagent_type: "general-purpose", model, prompt)` with stage definition + role prompt composed
+- **API:** `api-task-runner.ts` subprocess with `--stage-type`, `--system-prompt`, `--allowed-tools`
+- **CLI:** `one-shot-runner.ts` subprocess with CLI tool command
 
-### 4. Parallel Execution
+### 4. Stage Gate Enforcement
 
-Adjacent `parallel: true` executors run simultaneously. Sequential executors run one at a time after the parallel group completes.
+The `ralph-stage-gate.ts` hook (PreToolUse on Skill|Bash) blocks out-of-sequence stage invocations by checking the master plan's **Status:** field. See [[Hooks Reference]] for details.
 
 ### 5. Append to Plan File
 
-After executors complete, the **skill** (not the executor) reads the executor output and appends it as a section to the plan file. Executor outputs go to temp files, not the plan file directly.
+After executors complete, the **skill** (not the executor) reads executor output and updates the master plan or unit plan files. Executor outputs go to temp files, not plan files directly.
 
-## Synthesizer Pattern
+## Key Design Principles
 
-When a stage has multiple executors, the **last executor** acts as the **synthesizer**:
+### 1. Fresh Context Per Attempt
 
-1. Parallel executors dispatch simultaneously
-2. Sequential executors dispatch one at a time
-3. The last executor (synthesizer) runs last — it performs its own analysis AND reads all prior outputs
-4. The skill takes the synthesizer's consolidated result and appends it to the plan file
+Each build attempt reads the unit plan from disk in a fresh context. This prevents accumulated context from drifting the implementation. Failed attempts append failure details to the unit plan so the next attempt learns from them.
 
-## Evidence-Bound Reviews
+### 2. Unit-Based Decomposition
 
-Review findings must include:
-- `contract_reference` — which AC, plan step, or security rule
-- `evidence` — specific file:line reference
-- `fix_type` — `must_fix` or `advisory`
+Features are broken into ~50 LOC units, each independently testable with specific backpressure commands. Units form a dependency DAG — no cycles allowed. The first unit writes UAT test scaffolding (TDD-style).
 
-Reviews use fenced JSON blocks in the plan file for machine-parseability while keeping the overall document human-readable.
+### 3. Mechanical Backpressure
 
-## Post-Planning Autonomy
+The orchestrator independently verifies build results by running test/typecheck/lint commands. This catches subagent false self-reports ("tests pass" when they don't).
 
-After plan review approves:
-- **Review** can ask user questions, but MUST check the plan file first — never re-ask what's been decided
-- **Implementation** is fully autonomous — no user prompts (only true blockers like missing credentials)
+### 4. Multi-AI Diversity
 
-## Creating Custom Role Prompts
+Multiple executors can be assigned to review and analysis stages. Different AI models catch different issues — the orchestrator synthesizes findings from all reviewers.
 
-Use `/dev-buddy-create-prompt` to create custom role prompts. Then assign them to executors in a stage via `/dev-buddy-config`.
+### 5. TaskManagement Progress Tracking
+
+- Orchestrator creates one task per stage with `blockedBy` chaining
+- Build creates one task per unit
+- `TaskList()` enables resume after context compaction

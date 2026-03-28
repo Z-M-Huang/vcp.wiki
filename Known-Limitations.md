@@ -86,21 +86,31 @@ The `pluginRoot` field contains an absolute path that differs between machines. 
 
 ## Dev Buddy
 
-### Requirements gathering sequential enforcement is prompt-based
+### Subscription executors cannot be structurally restricted to read-only tools
 
-The orchestrator's sequential execution rules, verification gates, and interactive loop markers are enforced via prompt engineering, not structural mechanisms. This significantly reduces the probability of the AI parallelizing steps or auto-recovering from failures, but cannot structurally prevent it.
+Subscription executors run via the Claude Code Agent tool (in-process subagent). The Agent tool does not support `--allowed-tools` filtering, so read-only stages (discovery, requirements, decomposition, code review) rely on prompt-level enforcement for subscription executors.
 
-**What it prevents (most of the time):**
-- Running synthesis alongside file checks
-- Auto-deciding to "proceed with 4/5 specialists" without asking
-- Starting the next stage before verifying the current one completed
-- Continuing after user interruption
+**Mitigation:** API executors dispatched via `api-task-runner.ts` ARE structurally restricted via `--allowed-tools`. Use API executors for stages where tool restriction is critical.
 
-**What it cannot guarantee:**
-- The AI may occasionally combine steps into a single response
-- Under context pressure, the AI may skip verification gates
+### CLI executors have full native access
 
-**Mitigation:** The requirements-gatherer agent has its own defense-in-depth pre-check that verifies the approved specialists list and file completeness independently of the orchestrator. The main loop's `blockedBy` enforcement (for planning, reviews, implementation) remains structural.
+CLI executors (e.g., Codex `--full-auto`) run as external processes with full shell access. There is no structural mechanism to restrict their tools.
+
+**Mitigation:** Prompt-level enforcement only. Use CLI executors for trusted tools in non-sensitive stages.
+
+### Stage gate hook fails open
+
+The `ralph-stage-gate.ts` hook allows actions when no plan file, no status, or unparseable input is found. This means:
+- Stale plan files from previous runs may block standalone stage skills
+- If the plan file is corrupted, the hook silently allows everything
+
+**Mitigation:** Delete stale `ralph-*.md` plan files from `~/.claude/plans/` when starting fresh work. The hook is designed to fail open to avoid blocking unrelated work.
+
+### `--allowed-tools` only enforces for API executors
+
+The `--allowed-tools` flag is passed to `api-task-runner.ts` which structurally filters tool calls. Subscription executors and CLI executors are not covered.
+
+**Mitigation:** For maximum enforcement, use API executors for all stages. Subscription and CLI executors rely on prompt-level tool guidance in stage definitions.
 
 ### Claude Code TaskOutput sibling cascade
 

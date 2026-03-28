@@ -136,17 +136,17 @@ This field is informational for most skills — only `/vcp-dependency-check` use
 
 ## Dev Buddy Configuration Flow
 
-Dev Buddy uses an **executor-based architecture**: Stage Definitions + Role Prompts + Presets = Executors, assigned to Stages. Stage definitions are the 6 fixed pipeline phases; role prompts define the agent's persona. Each stage skill dispatches its executors directly — there is no central orchestrator.
+Dev Buddy uses the **Ralph loop architecture**: 6 stages with two nested loops (build inner, UAT outer), multi-AI diversity at each stage, and plan files on disk for state management.
 
 ```
 ~/.vcp/ai-presets.json          → Defines available AI providers
-~/.vcp/dev-buddy.json           → Defines pipeline stage sequence
+~/.vcp/dev-buddy.json           → Defines stages, executors, and settings
 ~/.vcp/dev-buddy-chatroom.json  → Defines chatroom participants
 ```
 
 ### Preset Type: How Stages Execute
 
-The preset type controls how each pipeline stage runs:
+The preset type controls how each stage executor runs:
 
 ```
 Subscription preset ("anthropic-subscription")
@@ -162,6 +162,7 @@ API preset ("openrouter")
     → Models available: Whatever the preset's models[] lists
     → Speed: Depends on provider latency
     → Timeout: Configurable via timeout_ms (default 5 min)
+    → Enforcement: --allowed-tools structurally restricts tools
 
 CLI preset ("codex-cli")
     → Stage runs via: CLI tool execution (spawned process)
@@ -169,6 +170,7 @@ CLI preset ("codex-cli")
     → Models available: Whatever the preset's models[] lists
     → Speed: Variable (CLI overhead + model time)
     → Timeout: Configurable via timeout_ms (default 20 min)
+    → Enforcement: Prompt-level only (full native access)
 ```
 
 ### Model Selection: Quality vs Speed vs Cost
@@ -177,130 +179,39 @@ Model choice is a tradeoff between quality, speed, and cost:
 
 | Model | Strengths | Best for |
 |-------|-----------|----------|
-| `opus` | Deepest analysis, best at complex reasoning | Requirements gathering, planning, final reviews |
-| `sonnet` | Fast, good quality, lower cost | Implementation, early reviews, phased reviews |
-| `haiku` | Fastest, lowest cost | Quick tasks, simple reviews (rarely used in pipelines) |
+| `opus` | Deepest analysis, best at complex reasoning | Requirements, decomposition |
+| `sonnet` | Fast, good quality, lower cost | Discovery, build, code review, UAT |
+| `haiku` | Fastest, lowest cost | Quick tasks (rarely used in Ralph stages) |
 
-Use `opus` where depth matters (requirements, planning) and `sonnet` where speed matters (implementation, iterative reviews).
+Use `opus` where depth matters (requirements, decomposition) and `sonnet` where speed matters (build, review, UAT).
 
 For API presets, the model name must exactly match what the provider expects (case-sensitive) and can only contain letters, numbers, dots, underscores, and hyphens (no slashes). For example, `claude-sonnet-4-5-20250514` or `MiniMax-M2.5`.
 
-### Pipeline Stage Ordering: What Runs When
+### Ralph Loop Settings
 
-Stages execute in the order they appear in the config array. Each stage becomes a task with `blockedBy` pointing to the previous task.
-
-```json
-"pipelines": {
-  "feature": [
-    "requirements",       ← T1: runs first
-    "planning",           ← T2: blocked by T1
-    "plan-review",        ← T3: blocked by T2
-    "implementation",     ← T4: blocked by T3
-    "code-review"         ← T5: blocked by T4
-  ]
-}
-```
-
-**Adding more review stages** = more review passes = higher confidence but longer pipeline time.
-
-**Parallel stages:** Stages marked `"parallel": true` that are adjacent form a parallel group. They run simultaneously, and the next non-parallel stage waits for all of them:
-
-```json
-{ "type": "plan-review", "parallel": true },   ← runs simultaneously
-{ "type": "plan-review", "parallel": true },   ← runs simultaneously
-{ "type": "plan-review" },                     ← waits for both above
-```
-
-### max_iterations: When the Pipeline Stops Retrying
-
-When a reviewer returns `needs_changes`, the stage skill creates fix + re-review tasks. `max_iterations` caps the total re-review cycles across all stages.
+The Ralph loop has three iteration controls:
 
 ```
 max_iterations: 10 (default)
+    → Maximum fix/re-review iterations across all stages
     → After 10 total re-reviews, the pipeline stops and asks you to intervene
-    → Counter spans ALL stages (not per-stage)
 
-max_iterations: 3
-    → More aggressive — escalates to you faster
-    → Good for: quick iterations where you'd rather fix manually
+max_build_attempts: 3 (default)
+    → Maximum retry attempts per unit in the build stage
+    → Each attempt reads the unit plan with fresh context
+    → Failed attempts append error details for the next attempt
 
-max_iterations: 20
-    → More patient — lets the AI iterate longer
-    → Good for: autonomous workflows with multiple providers
+max_outer_iterations: 3 (default)
+    → Maximum UAT → BUILD → CODE REVIEW → UAT outer loop cycles
+    → After 3 outer loops, escalates to user
 ```
-
-### phased_reviews: Granular Implementation Verification
-
-When `phased_reviews` is set on an implementation stage, the implementer works **step by step** instead of all at once:
-
-```
-Without phased_reviews:
-    Implement ALL steps → Final code review catches all issues at once
-
-With phased_reviews:
-    Implement step 1 → Review step 1 → Implement step 2 → Review step 2 → ...
-    → Issues caught close to where introduced
-    → Fixes only affect one step, not the whole implementation
-```
-
-### review_interval: Batching Phased Reviews
-
-Controls how many steps are implemented before a phased review triggers:
-
-```
-review_interval: 1 (default)
-    → Review after every step (maximum granularity)
-    → 11-step plan = 11 review rounds
-    → Best for: critical code, security-sensitive changes
-
-review_interval: 3
-    → Review after every 3 steps
-    → 11-step plan = 4 review rounds (batches of 3, 3, 3, 2)
-    → Best for: large plans where per-step reviews are too slow
-
-review_interval: 5
-    → Review after every 5 steps
-    → Best for: straightforward implementations with lower risk
-```
-
-### review_gate: User Approval Checkpoints
-
-When `review_gate: true` on a `requirements` or `planning` stage, the pipeline pauses after that stage and presents the output for your approval. You either approve (pipeline continues) or reject (pipeline stops).
-
-`review_gate` is only valid on `requirements` and `planning` stages.
-
-```
-review_gate on requirements:
-    → After user story is written, pipeline pauses
-    → You review and approve/reject before planning starts
-    → Prevents wasted effort if requirements are wrong
-
-review_gate on planning:
-    → After plan is written, pipeline pauses
-    → You review and approve/reject before reviews start
-    → Catch architectural issues before reviewers process the plan
-```
-
-### rca_review_gate: Bug-Fix Diagnosis Approval
-
-When `rca_review_gate: true` (pipeline-level setting), the bug-fix pipeline pauses after all RCA stages complete and the stage skill consolidates findings. You review the diagnosis and approve before the fix begins.
-
-### team_name_pattern: Pipeline Team Naming
-
-Controls the team name used for task tracking. Default: `"pipeline-{BASENAME}-{HASH}"`.
-
-- `{BASENAME}` — project directory name
-- `{HASH}` — short hash for uniqueness
 
 ### Stage Constraints
 
-Not all stage options work on every stage type:
-
-| Option | Valid on |
-|--------|---------|
-| `parallel` | `plan-review`, `code-review`, `rca` |
-| `review_gate` | `requirements`, `planning` |
-| `phased_reviews` | `implementation` only (max 10 reviewers) |
+| Constraint | Stages |
+|-----------|--------|
+| Singleton (max 1 executor) | `ralph-build`, `ralph-uat` |
+| Parallel executors allowed | `discovery`, `ralph-requirements`, `decomposition`, `ralph-code-review` |
 
 ### Chatroom: max_rounds and Participants
 
@@ -324,15 +235,12 @@ When both plugins are installed:
 
 ```
 VCP .vcp/config.json exists + valid pluginRoot
-    → Dev Buddy's requirements gathering:
-       Security Analyst receives VCP rule context
-       → analysis-security.json includes vcp_standards_referenced
-       → user-story/manifest.json preserves VCP traceability
-    → Dev Buddy's code reviews:
-       Reviewers are VCP-aware (if context was injected)
+    → VCP standards context is injected at session start
+    → Dev Buddy's stage executors are VCP-aware (if context was injected)
+    → Code reviewers can reference VCP-specific rules in their findings
 ```
 
-Without VCP, Dev Buddy falls back to generic OWASP analysis. The pipeline still works, it just won't reference VCP-specific rules.
+Without VCP, Dev Buddy falls back to generic analysis. The Ralph loop still works, it just won't reference VCP-specific rules.
 
 ---
 

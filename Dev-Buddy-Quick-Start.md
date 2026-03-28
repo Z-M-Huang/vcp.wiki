@@ -2,7 +2,7 @@
 
 ## What is Dev Buddy?
 
-Dev Buddy is a Claude Code plugin for **modular multi-AI stage orchestration**. It breaks development workflows into independent stages (requirements, planning, review, implementation, RCA) — each appending to a **single plan file** with TDD-first test planning, pessimistic-first analysis, and TaskManagement progress tracking.
+Dev Buddy is a Claude Code plugin for **multi-AI stage orchestration** using the Ralph loop architecture. It breaks development workflows into 6 stages (discovery, requirements, decomposition, build, code review, UAT) with two nested loops, unit-based implementation with fresh context per attempt, and multi-AI diversity at each stage.
 
 ## Installation
 
@@ -15,50 +15,28 @@ Dev Buddy is a Claude Code plugin for **modular multi-AI stage orchestration**. 
 
 ```
 Stage Definition + Role Prompt + AI Preset + Model = Executor
-Executors are assigned to Stages (6 fixed types)
-Stage Skills dispatch executors with anti-drift enforcement
+Executors are assigned to Stages (6 Ralph types)
+Stage Skills dispatch executors with structural enforcement
 ```
 
-- **Stage Definitions** — 6 fixed types: requirements, planning, plan-review, implementation, code-review, rca
+- **Stage Definitions** — 6 types: discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat
 - **Role Prompts** — Reusable agent role definitions (built-in or custom)
 
 ## 10 Skills
 
 | Category | Skills |
 |----------|--------|
-| **Pipeline Runner** | `/dev-buddy-run <pipeline>` |
-| **Stage Skills** | `/dev-buddy-requirements`, `/dev-buddy-plan`, `/dev-buddy-review`, `/dev-buddy-implement`, `/dev-buddy-rca` |
-| **Utilities** | `/dev-buddy-once`, `/dev-buddy-chatroom`, `/dev-buddy-config`, `/dev-buddy-create-prompt` |
+| **Orchestrator** | `/dev-buddy-ralph <description>` |
+| **Stage Skills** | `/dev-buddy-discover`, `/dev-buddy-requirements`, `/dev-buddy-decompose`, `/dev-buddy-build`, `/dev-buddy-code-review`, `/dev-buddy-uat` |
+| **Utilities** | `/dev-buddy-once`, `/dev-buddy-chatroom`, `/dev-buddy-config` |
 
 ## Your First Feature
 
 ```bash
-/dev-buddy-run feature Add user authentication with JWT
+/dev-buddy-ralph Add user authentication with JWT
 ```
 
-This runs the `feature` pipeline end-to-end: requirements -> planning -> plan-review -> implementation -> code-review. The pipeline pauses for user confirmation at plan-review and code-review stages.
-
-> **Deprecated:** `/dev-buddy-feature-implement` is deprecated and will be removed in a future release.
-
-## Your First Bug Fix
-
-```bash
-/dev-buddy-run bug-fix Login fails with 500 when email has plus sign
-```
-
-This runs the `bug-fix` pipeline: rca -> requirements -> planning -> plan-review -> implementation -> code-review.
-
-> **Deprecated:** `/dev-buddy-bug-fix` is deprecated and will be removed in a future release.
-
-## Custom Pipelines
-
-Create your own pipelines in the config for specialized workflows:
-
-```bash
-/dev-buddy-run hotfix Critical: payment gateway timeout
-```
-
-A `hotfix` pipeline might skip requirements and planning: `["rca", "implementation", "code-review"]`.
+This runs the full Ralph loop: discovery -> requirements + UAT design -> decomposition -> build (inner loop) -> code review -> UAT (outer loop). The orchestrator manages loop logic, pausing for user approval after decomposition and escalating on max attempts.
 
 ## Configuration
 
@@ -66,11 +44,11 @@ A `hotfix` pipeline might skip requirements and planning: `["rca", "implementati
 /dev-buddy-config  # Opens web portal
 ```
 
-Config file: `~/.vcp/dev-buddy.json` (v4 format, auto-migrated from v3/v2).
+Config file: `~/.vcp/dev-buddy.json` (v5 format, auto-migrated from v4/v3/v2).
 
 ## Next Steps
 
 - [[Dev Buddy Configuration|Dev-Buddy-Configuration]] — Full config schema
-- [[Stage Skills Guide|Dev-Buddy-Stage-Skills]] — How each stage works
+- [[Stage Skills Guide|Dev-Buddy-Stage-Skills]] — Ralph loop architecture and how each stage works
 - [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]] — Setting up providers
 - [[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]] — Built-in + custom prompts

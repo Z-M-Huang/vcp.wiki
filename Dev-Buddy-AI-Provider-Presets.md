@@ -159,19 +159,29 @@ Operations:
 - **Update** — Modify fields on an existing preset (read-merge-write)
 - **Remove** — Delete a preset (warns if referenced in pipeline config)
 
-## Using Presets in Pipeline Config
+## Using Presets in Stage Config
 
-Reference a preset by name in the `provider` field of any pipeline stage:
+Reference a preset by name in the `preset` field of any stage executor:
 
 ```json
 {
-  "type": "code-review",
-  "provider": "codex-cli",
-  "model": "o3"
+  "stages": {
+    "ralph-code-review": {
+      "executors": [
+        { "system_prompt": "ralph-code-reviewer", "preset": "codex-cli", "model": "o3" }
+      ]
+    }
+  }
 }
 ```
 
 The `model` value must be in the preset's `models` array (for API/CLI presets) or a valid Claude model name (for subscription presets).
+
+### `--allowed-tools` Enforcement
+
+API executors dispatched via `api-task-runner.ts` receive `--allowed-tools` based on the stage definition's `tools` frontmatter. This structurally restricts which tools the API executor can call. The tool registry (`TOOL_REGISTRY` in `api-task-runner.ts`) provides canonical Anthropic-to-OpenAI tool name mapping.
+
+Subscription executors (Agent tool) and CLI executors cannot be structurally restricted — they rely on prompt-level enforcement only.
 
 ## Security
 

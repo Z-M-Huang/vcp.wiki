@@ -1,8 +1,6 @@
 # Hooks Reference
 
-VCP registers **4 hooks** via `plugins/vcp/hooks/hooks.json`. All hooks are TypeScript files executed by Bun.
-
-> **Note (v0.3.2):** As of v0.3.2, only the VCP plugin registers hooks. Dev Buddy previously used hooks (`guidance-hook`, `review-validator`) but these were removed in v0.3.2 in favor of the executor-based architecture.
+Two plugins register hooks: **VCP** (4 hooks) and **Dev Buddy** (1 hook). All hooks are TypeScript files executed by Bun.
 
 ## security-context.ts
 
@@ -175,6 +173,90 @@ Outputs JSON to stdout (shown to user via `systemMessage`):
 
 ---
 
+---
+
+# Dev Buddy Hooks
+
+Dev Buddy registers **1 hook** via `plugins/dev-buddy/hooks/hooks.json`.
+
+## ralph-stage-gate.ts
+
+**Blocks out-of-sequence stage skill invocations based on the master plan's status.**
+
+| Property | Value |
+|----------|-------|
+| Event | `PreToolUse` |
+| Trigger | `Skill\|Bash` |
+| Timeout | 10 seconds |
+| Exit code | 0 = allow, 2 = block |
+| Command | `bun ${CLAUDE_PLUGIN_ROOT}/hooks/ralph-stage-gate.ts` |
+
+### Behavior
+
+1. Reads JSON from stdin (`{ tool_name, tool_input }`)
+2. Finds the most recent `ralph-*.md` master plan file in `~/.claude/plans/`
+3. Parses the **Status:** field from the plan
+4. For `Skill` tool calls: checks if the invoked dev-buddy skill matches the current status
+5. For `Bash` tool calls: checks if `--stage-type` in runner commands matches the current status
+
+### Fail-Open Design
+
+The hook allows the action (exit 0) when:
+- No plan file exists
+- No **Status:** field found in the plan
+- Input is unparseable
+- The tool call is not a dev-buddy skill or runner command
+- The status value is unrecognized
+
+### Status-to-Skill Mapping
+
+| Plan Status | Allowed Skill | Allowed `--stage-type` |
+|-------------|--------------|----------------------|
+| `discover` | `dev-buddy-discover` | `discovery` |
+| `requirements` | `dev-buddy-requirements` | `ralph-requirements` |
+| `decompose` | `dev-buddy-decompose` | `decomposition` |
+| `build` | `dev-buddy-build` | `ralph-build` |
+| `review` | `dev-buddy-code-review` | `ralph-code-review` |
+| `uat` | `dev-buddy-uat` | `ralph-uat` |
+| `done` | (none — all stage skills blocked) | (none) |
+
+### Always-Allowed Skills
+
+These skills are never blocked regardless of plan status:
+- `dev-buddy-ralph`
+- `dev-buddy-chatroom`
+- `dev-buddy-once`
+- `dev-buddy-config`
+
+Non-dev-buddy skills (e.g., VCP skills) are always allowed.
+
+### hooks.json Structure (Dev Buddy)
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Skill|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/ralph-stage-gate.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Known Limitation
+
+The hook fails open, which means stale plan files from previous runs may block standalone stage skills. If a previous `ralph-*.md` plan has status `build` and you try to run `/dev-buddy-discover` standalone, it will be blocked. Delete or rename the stale plan file to resolve.
+
+---
+
 ## Diagnostic Log
 
 When `debug` is enabled in the global config (`~/.vcp/config.json`), all hooks write diagnostic entries to `.vcp/vcp.log` in the project root. This log records what each hook checked and decided, useful for verifying hooks are running and diagnosing issues. By default, `debug` is `false` and no log file is generated.
@@ -202,7 +284,7 @@ Each line: `ISO_TIMESTAMP [event] source: decision — details`
 
 ---
 
-## hooks.json Structure
+## hooks.json Structure (VCP)
 
 ```json
 {

@@ -8,7 +8,7 @@ VCP is a protocol with **three Claude Code plugins** that orchestrate multiple A
 
 | Plugin | Purpose | Components |
 |--------|---------|------------|
-| **Dev Buddy** | Modular multi-AI stage orchestration with executor-based architecture | 9 skills, 6 stage definitions, 6 role prompts |
+| **Dev Buddy** | Multi-AI stage orchestration with Ralph loop architecture | 10 skills, 6 stage definitions, 6 role prompts |
 | **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent, 4 hooks |
 | **MCP Doc** | Documentation manifest generator for git-doc-mcp | 5 skills |
 
@@ -29,41 +29,36 @@ VCP is a protocol with **three Claude Code plugins** that orchestrate multiple A
 # 4. Run your first audit
 /vcp-audit src/
 
-# 5. Gather requirements for a feature
-/dev-buddy-requirements Add user authentication
-
-# 6. Create a plan
-/dev-buddy-plan
-
-# 7. Implement with TDD
-/dev-buddy-implement
+# 5. Build a feature with the Ralph loop
+/dev-buddy-ralph Add user authentication
 ```
 
 See [[Getting Started]] for the full setup guide.
 
 ## What Dev Buddy Does
 
-Dev Buddy uses a modular **executor-based architecture**:
+Dev Buddy uses the **Ralph loop architecture** — 6 stages with two nested loops:
 
 ```
 Stage Definition + Role Prompt + AI Preset + Model = Executor
-Executors are assigned to Stages (requirements, planning, review, implementation, rca)
-Stage Skills run executors and enforce anti-drift mechanisms
+Executors are assigned to Stages (discovery, requirements, decomposition, build, code review, UAT)
+Stage Skills dispatch executors with structural enforcement
 ```
 
 | Skill | Command | Purpose |
 |-------|---------|---------|
-| Requirements | `/dev-buddy-requirements` | Gather requirements with provenance tracking |
-| Plan | `/dev-buddy-plan` | Create implementation plan with TDD test cases |
-| Review | `/dev-buddy-review` | Review plan (`--plan`) or code (`--code`) with evidence-bound findings |
-| Implement | `/dev-buddy-implement` | Implement with TDD loop — tests after each step |
-| RCA | `/dev-buddy-rca` | Root cause analysis for bugs (diagnosis only) |
-| Create Prompt | `/dev-buddy-create-prompt` | Create custom system prompts |
+| Ralph | `/dev-buddy-ralph` | Full feature development — chains all 6 stages with loop logic |
+| Discover | `/dev-buddy-discover` | Explore codebase and running app |
+| Requirements | `/dev-buddy-requirements` | Define ACs + design UAT scenarios |
+| Decompose | `/dev-buddy-decompose` | Break feature into small testable units |
+| Build | `/dev-buddy-build` | Implement units with fresh context and backpressure |
+| Code Review | `/dev-buddy-code-review` | Multi-AI semantic drift detection with AC tracing |
+| UAT | `/dev-buddy-uat` | Execute UAT tests and full backpressure |
 | Once | `/dev-buddy-once` | Single task with any AI provider |
 | Chatroom | `/dev-buddy-chatroom` | Multi-AI competitive debate |
 | Config | `/dev-buddy-config` | Web configuration portal |
 
-**Anti-drift enforcement:** Original request injection, TDD loop, step-to-AC mapping, evidence-bound review findings, requirements provenance tracking.
+**Anti-drift enforcement:** Unit plan prompt, mechanical backpressure, orchestrator verify, multi-AI code review, UAT, user checkpoint, TaskManagement, plan files on disk.
 
 See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
 
@@ -82,12 +77,12 @@ See [[Three‐Layer Enforcement Model]] for details.
 ## At a Glance
 
 ### Dev Buddy Plugin
-- **9 skills** — requirements, plan, review, implement, rca, create-prompt, once, chatroom, config
-- **6 stage definitions** — requirements, planning, plan-review, implementation, code-review, rca
-- **6 role prompts** — requirements-gatherer, planner, plan-reviewer, implementer, code-reviewer, root-cause-analyst
-- **Executor-based architecture** — Stage Definitions + Role Prompts + Presets = Executors, assigned to configurable Stages
+- **10 skills** — ralph, discover, requirements, decompose, build, code-review, uat, once, chatroom, config
+- **6 stage definitions** — discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat
+- **6 role prompts** — discoverer, ralph-requirements-analyst, decomposer, unit-builder, ralph-code-reviewer, uat-evaluator
+- **Ralph loop architecture** — 2 nested loops (build inner, UAT outer) with unit-based decomposition
 - **Multi-provider support** — Anthropic subscription, API (Anthropic/OpenAI compatible), CLI tools (Codex)
-- **TDD enforcement** — Tests run after each implementation step, escalation on failure
+- **Structural enforcement** — `--allowed-tools` for API executors, stage gate hook, TaskManagement
 
 ### VCP Plugin
 - **41 standards** across 12 scopes
@@ -106,9 +101,9 @@ See [[Three‐Layer Enforcement Model]] for details.
 - **[[Troubleshooting]]** — Common errors, debug mode, recovery
 
 ### Dev Buddy Plugin
-- **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation, first stage skill run
-- **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Executors, stages, pipelines (v3 config)
-- **[[Stage Skills Guide|Dev-Buddy-Stage-Skills]]** — How each stage skill works
+- **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation, first Ralph loop run
+- **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Stages, executors, settings (v5 config)
+- **[[Stage Skills Guide|Dev-Buddy-Stage-Skills]]** — Ralph loop architecture and how each stage works
 - **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Subscription, API, and CLI presets
 - **[[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]]** — Stage definitions + role prompts
 - **[[Chatroom|Dev-Buddy-Chatroom]]** — Multi-model deliberation
@@ -117,7 +112,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 - **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance
 - **[[Skills Reference]]** — All 10 skills with usage and output formats
 - **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work
-- **[[Hooks Reference]]** — All 4 hooks with triggers and behavior
+- **[[Hooks Reference]]** — VCP hooks (4) and Dev Buddy hooks (1)
 - **[[Security Gate Patterns]]** — All 21 regex patterns across 9 CWEs
 - **[[Shared Modules]]** — Context generation, config resolution
 

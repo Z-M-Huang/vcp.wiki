@@ -174,19 +174,19 @@ Failed or timed-out participants do not block the deliberation — the chatroom 
 
 ## Known Limitations
 
-1. **Participant repo mutation:** Both API participants (via api-task-runner's Write/Edit/Bash tools) and CLI participants (via their native shell access, e.g., Codex `--full-auto`) retain the ability to modify the repo despite the prompt instruction to only read and analyze. This is prompt-level enforcement only.
+1. **Participant repo mutation:** The chatroom does not pass `--allowed-tools` to participants, so API participants retain full tool access (Write/Edit/Bash) and CLI participants have full native shell access (e.g., Codex `--full-auto`). This is prompt-level enforcement only. In contrast, Ralph loop stages structurally restrict API executors via `--allowed-tools`.
 
 2. **CLI output noise:** CLI tools may emit banners, ANSI sequences, progress output, or debug text alongside the actual response. The chatroom strips ANSI and searches for consensus keywords anywhere in the response, but noisy output may still confuse synthesis.
 
 3. **Web portal:** Configuration is available via `/dev-buddy-config` web portal (Chatroom tab) or manual editing of `~/.vcp/dev-buddy-chatroom.json`.
 
-## Differences from Pipelines
+## Differences from the Ralph Loop
 
-| Aspect | Chatroom | Pipelines |
-|--------|----------|-----------|
-| **Orchestration** | Self-managed deliberation loop | Pipeline-driver state machine |
+| Aspect | Chatroom | Ralph Loop |
+|--------|----------|------------|
+| **Orchestration** | Self-managed deliberation loop | Ralph orchestrator with 2 nested loops (build inner, UAT outer) |
 | **Task tracking** | None — no TaskCreate/TaskUpdate | Full task infrastructure with `blockedBy` dependencies |
-| **Agent teams** | None — standalone skill | Team-based execution with named agents |
-| **Output** | Conversational synthesis | Structured artifacts (user stories, plans, reviews) |
-| **Rounds** | Multi-round consensus seeking | Stage-based sequential/parallel execution |
+| **Tool enforcement** | None — participants have full access | `--allowed-tools` structural enforcement for API executors |
+| **Output** | Conversational synthesis | Structured artifacts (plan files, unit plans, reviews) |
+| **Rounds** | Multi-round consensus seeking | Stage-based execution with loop-back on failure |
 | **Purpose** | Ideation, design discussion, plan validation | Feature implementation, bug fixing |
