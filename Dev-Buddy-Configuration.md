@@ -4,15 +4,15 @@
 
 **Location:** `~/.vcp/dev-buddy.json`
 
-**Format:** v3 (executor-based). Auto-migrated from v2 on first load with backup.
+**Format:** v4 (custom pipelines). Auto-migrated from v3/v2 on first load with backup.
 
 **Management:** Use `/dev-buddy-config` web portal or edit JSON directly.
 
-## v3 Config Schema
+## v4 Config Schema
 
 ```json
 {
-  "version": "3.0",
+  "version": "4.0",
   "executors": {
     "opus-planner": {
       "system_prompt": "planner",
@@ -43,8 +43,10 @@
       ]
     }
   },
-  "feature_pipeline": ["requirements", "planning", "plan-review", "implementation", "code-review"],
-  "bugfix_pipeline": ["rca", "requirements", "planning", "plan-review", "implementation", "code-review"],
+  "pipelines": {
+    "feature": ["requirements", "planning", "plan-review", "implementation", "code-review"],
+    "bug-fix": ["rca", "requirements", "planning", "plan-review", "implementation", "code-review"]
+  },
   "max_iterations": 10,
   "max_tdd_iterations": 5
 }
@@ -66,14 +68,16 @@ An executor combines a role prompt with an AI provider and model. The `system_pr
 
 6 fixed stage types, each with an ordered list of executor references:
 
-| Stage Type | Purpose | Constraint |
-|------------|---------|------------|
-| `requirements` | Gather requirements | Allowed in feature + bugfix |
-| `planning` | Create implementation plan | Allowed in feature + bugfix |
-| `plan-review` | Review plan | Allowed in feature + bugfix |
-| `implementation` | Implement the plan | Allowed in feature + bugfix |
-| `code-review` | Review implementation | Allowed in feature + bugfix |
-| `rca` | Root cause analysis | **Bugfix pipeline only** |
+| Stage Type | Purpose |
+|------------|---------|
+| `requirements` | Gather requirements |
+| `planning` | Create implementation plan |
+| `plan-review` | Review plan |
+| `implementation` | Implement the plan |
+| `code-review` | Review implementation |
+| `rca` | Root cause analysis |
+
+Any stage can appear in any pipeline — there are no per-stage pipeline constraints.
 
 **Executor references:**
 ```json
@@ -87,21 +91,27 @@ An executor combines a role prompt with an AI provider and model. The `system_pr
 
 - **Implementation stage:** Maximum 1 executor (`max_executors: 1`)
 - **Synthesizer rule:** If a stage has more than 1 executor, the last executor must have `parallel: false` (or omit `parallel`). It acts as the synthesizer.
-- **Active pipeline stages:** Every stage referenced in `feature_pipeline` or `bugfix_pipeline` must have at least 1 executor
+- **Active pipeline stages:** Every stage referenced in any pipeline must have at least 1 executor
 - **Parallel field:** Must be boolean when present
 
 ### Pipelines
 
-User-configurable ordered lists of stage types:
+User-configurable named pipelines. Each pipeline is an ordered list of stage types:
 
 ```json
 {
-  "feature_pipeline": ["requirements", "planning", "plan-review", "implementation", "code-review"],
-  "bugfix_pipeline": ["rca", "requirements", "planning", "plan-review", "implementation", "code-review"]
+  "pipelines": {
+    "feature": ["requirements", "planning", "plan-review", "implementation", "code-review"],
+    "bug-fix": ["rca", "requirements", "planning", "plan-review", "implementation", "code-review"],
+    "hotfix": ["rca", "implementation", "code-review"]
+  }
 }
 ```
 
-Users can add, remove, and reorder stages via the config portal.
+- Pipeline names must match `/^[a-z0-9][a-z0-9-]*$/` (lowercase alphanumeric + hyphens, max 50 chars)
+- Users can create, rename, delete, and reorder pipelines via the config portal
+- Run any pipeline with `/dev-buddy-run <pipeline-name>` (e.g., `/dev-buddy-run feature`)
+- `/dev-buddy-feature-implement` and `/dev-buddy-bug-fix` are deprecated aliases — use `/dev-buddy-run feature` and `/dev-buddy-run bug-fix` instead
 
 ### Settings
 
@@ -119,21 +129,31 @@ Users can add, remove, and reorder stages via the config portal.
 | `~/.vcp/dev-buddy-chatroom.json` | Chatroom participant config |
 | `~/.claude/plans/` | Plan file — all pipeline phases append to one file (Claude Code native plan mode) |
 
-## Migration from v2
+## Migration
 
-If your config lacks `"version": "3.0"`, it auto-migrates on first load:
+### From v3
+
+If your config has `"version": "3.0"`, it auto-migrates on first load:
+
+1. `feature_pipeline` becomes `pipelines.feature`
+2. `bugfix_pipeline` becomes `pipelines["bug-fix"]`
+3. v3 config backed up to `~/.vcp/dev-buddy.json.v3.backup`
+
+### From v2
+
+If your config lacks a `"version"` field, it auto-migrates through v3 to v4:
 
 1. Each v2 stage entry becomes an executor
 2. Stage types are deduplicated into the stages config
-3. Pipeline arrays become ordered stage type lists
+3. Pipeline arrays become named pipelines under `pipelines`
 4. v2 config backed up to `~/.vcp/dev-buddy.json.v2.backup`
 
-No manual action needed.
+No manual action needed for either migration.
 
 ## CLI Commands
 
 ```bash
-bun pipeline-config.ts validate-v3   # Validate current config
+bun pipeline-config.ts validate-v4   # Validate current config
 bun pipeline-config.ts migrate       # Explicitly trigger migration
 bun system-prompts.ts list           # List all system prompts
 ```

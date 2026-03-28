@@ -66,12 +66,21 @@ Each executor in a stage has a **Parallel** toggle:
 
 ### Pipelines
 
-Configure the stage order for feature and bug-fix workflows:
+Create and manage custom named pipelines. Each pipeline is an ordered list of stages.
 
-- **Feature Pipeline** — default: requirements → planning → plan-review → implementation → code-review
-- **Bug-Fix Pipeline** — default: rca → requirements → planning → plan-review → implementation → code-review
+**Default pipelines:**
+- **feature** — requirements → planning → plan-review → implementation → code-review
+- **bug-fix** — rca → requirements → planning → plan-review → implementation → code-review
 
-Add, remove, and reorder stages. Only constraint: `rca` is bugfix-only.
+**CRUD operations:**
+- **Create** — Add a new pipeline with a custom name and stage sequence
+- **Rename** — Change a pipeline's name (updates all references)
+- **Delete** — Remove a pipeline (with confirmation)
+- **Edit** — Add, remove, and reorder stages within a pipeline
+
+**Pipeline name rules:** Must match `/^[a-z0-9][a-z0-9-]*$/` (lowercase alphanumeric + hyphens, max 50 chars).
+
+Any stage type can appear in any pipeline — there are no per-stage pipeline constraints.
 
 ### Settings
 

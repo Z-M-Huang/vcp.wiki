@@ -22,31 +22,43 @@ Stage Skills dispatch executors with anti-drift enforcement
 - **Stage Definitions** — 6 fixed types: requirements, planning, plan-review, implementation, code-review, rca
 - **Role Prompts** — Reusable agent role definitions (built-in or custom)
 
-## 9 Skills
+## 10 Skills
 
 | Category | Skills |
 |----------|--------|
+| **Pipeline Runner** | `/dev-buddy-run <pipeline>` |
 | **Stage Skills** | `/dev-buddy-requirements`, `/dev-buddy-plan`, `/dev-buddy-review`, `/dev-buddy-implement`, `/dev-buddy-rca` |
 | **Utilities** | `/dev-buddy-once`, `/dev-buddy-chatroom`, `/dev-buddy-config`, `/dev-buddy-create-prompt` |
 
 ## Your First Feature
 
 ```bash
-/dev-buddy-requirements Add user authentication with JWT
-/dev-buddy-plan
-/dev-buddy-review --plan
-/dev-buddy-implement
-/dev-buddy-review --code
+/dev-buddy-run feature Add user authentication with JWT
 ```
+
+This runs the `feature` pipeline end-to-end: requirements -> planning -> plan-review -> implementation -> code-review. The pipeline pauses for user confirmation at plan-review and code-review stages.
+
+> **Deprecated:** `/dev-buddy-feature-implement` is deprecated and will be removed in a future release.
 
 ## Your First Bug Fix
 
 ```bash
-/dev-buddy-rca Login fails with 500 when email has plus sign
-/dev-buddy-requirements
-/dev-buddy-plan
-/dev-buddy-implement
+/dev-buddy-run bug-fix Login fails with 500 when email has plus sign
 ```
+
+This runs the `bug-fix` pipeline: rca -> requirements -> planning -> plan-review -> implementation -> code-review.
+
+> **Deprecated:** `/dev-buddy-bug-fix` is deprecated and will be removed in a future release.
+
+## Custom Pipelines
+
+Create your own pipelines in the config for specialized workflows:
+
+```bash
+/dev-buddy-run hotfix Critical: payment gateway timeout
+```
+
+A `hotfix` pipeline might skip requirements and planning: `["rca", "implementation", "code-review"]`.
 
 ## Configuration
 
@@ -54,7 +66,7 @@ Stage Skills dispatch executors with anti-drift enforcement
 /dev-buddy-config  # Opens web portal
 ```
 
-Config file: `~/.vcp/dev-buddy.json` (v3 format, auto-migrated from v2).
+Config file: `~/.vcp/dev-buddy.json` (v4 format, auto-migrated from v3/v2).
 
 ## Next Steps
 

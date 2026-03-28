@@ -28,7 +28,21 @@ Dev Buddy Web 门户（`/dev-buddy-config`）提供了管理 AI 预设、执行�
 - **最大执行器数：** 实现阶段的"添加执行器"按钮被禁用（最多 1 个执行器）。
 
 ### Pipelines
-配置功能开发和 Bug 修复流水线的阶段顺序。
+创建和管理自定义命名流水线。每条流水线是阶段的有序列表。
+
+**默认流水线：**
+- **feature** — requirements → planning → plan-review → implementation → code-review
+- **bug-fix** — rca → requirements → planning → plan-review → implementation → code-review
+
+**CRUD 操作：**
+- **创建** — 添加新流水线，自定义名称和阶段序列
+- **重命名** — 更改流水线名称（更新所有引用）
+- **删除** — 移除流水线（需确认）
+- **编辑** — 在流水线内添加、移除和重新排序阶段
+
+**流水线命名规则：** 必须匹配 `/^[a-z0-9][a-z0-9-]*$/`（小写字母数字 + 连字符，最多 50 字符）。
+
+任何阶段类型都可以出现在任何流水线中——没有按阶段的流水线限制。
 
 ### Settings
 全局设置：最大迭代次数、TDD 最大迭代次数。

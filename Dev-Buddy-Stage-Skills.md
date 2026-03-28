@@ -2,16 +2,17 @@
 
 Dev Buddy uses modular **stage skills** that each read from and append to a **single plan file**. No scattered artifact files — all phases build on the same document.
 
-## Available Stage Skills
+## Available Skills
 
 | Skill | Command | Reads From Plan File | Appends to Plan File |
 |-------|---------|---------------------|---------------------|
+| **Run Pipeline** | `/dev-buddy-run <pipeline>` | — | Runs all stages in the named pipeline |
 | **Requirements** | `/dev-buddy-requirements` | RCA Diagnosis (if bug-fix) | Requirements + TDD Test Plan + Risk Registry |
 | **RCA** | `/dev-buddy-rca` | (none — first phase) | RCA Diagnosis |
 | **Plan** | `/dev-buddy-plan` | Requirements + TDD Test Plan | Implementation Steps |
-| **Review** | `/dev-buddy-review --plan` | All sections | Plan Review Record |
+| **Review** | `/dev-buddy-review --plan` | All sections | Plan Review Record (with false-positive analysis) |
 | **Implement** | `/dev-buddy-implement` | Implementation Steps + TDD Test Plan | Step status updates |
-| **Review** | `/dev-buddy-review --code` | All sections + git diff | Code Review Record + Sign-off |
+| **Review** | `/dev-buddy-review --code` | All sections + git diff | Code Review Record (with false-positive analysis) + Sign-off |
 
 ## Single Plan File Architecture
 
@@ -34,28 +35,50 @@ All phases append to one plan file (Claude Code native plan at `~/.claude/plans/
 ### Feature Development
 
 ```
-/dev-buddy-requirements Add user authentication with JWT
-  ↓ appends: Requirements + TDD Test Plan + Risk Registry
-/dev-buddy-plan
-  ↓ appends: Implementation Steps (mapped to ACs and test IDs)
-/dev-buddy-review --plan
-  ↓ appends: Plan Review Record (fenced JSON)
-/dev-buddy-implement
-  ↓ TDD loop per step: run tests → implement → run tests → pass/fail
-  ↓ updates: step status checkboxes + TaskManagement
-/dev-buddy-review --code
-  ↓ appends: Code Review Record + Sign-off
+/dev-buddy-run feature Add user authentication with JWT
+  ↓ requirements: appends Requirements + TDD Test Plan + Risk Registry
+  ↓ planning: appends Implementation Steps (mapped to ACs and test IDs)
+  ↓ plan-review: appends Plan Review Record (fenced JSON)
+  ⏸ USER CONFIRMATION CHECKPOINT — review findings before proceeding
+  ↓ implementation: TDD loop per step: run tests → implement → run tests → pass/fail
+  ↓ code-review: appends Code Review Record + Sign-off
+  ⏸ USER CONFIRMATION CHECKPOINT — review findings before completing
 ```
 
 ### Bug Fix
 
 ```
-/dev-buddy-rca Login fails with 500 when email has plus sign
-  ↓ appends: RCA Diagnosis (evidence-based, file:line citations)
-/dev-buddy-requirements
-  ↓ reads RCA, appends: Requirements + TDD Test Plan + Risk Registry
-/dev-buddy-plan → /dev-buddy-review --plan → /dev-buddy-implement → /dev-buddy-review --code
+/dev-buddy-run bug-fix Login fails with 500 when email has plus sign
+  ↓ rca: appends RCA Diagnosis (evidence-based, file:line citations)
+  ↓ requirements: reads RCA, appends Requirements + TDD Test Plan + Risk Registry
+  ↓ planning → plan-review (⏸ checkpoint) → implementation → code-review (⏸ checkpoint)
 ```
+
+### Custom Pipeline
+
+```
+/dev-buddy-run hotfix Critical: payment gateway timeout
+  ↓ rca → implementation → code-review (⏸ checkpoint)
+```
+
+Individual stage skills (`/dev-buddy-requirements`, `/dev-buddy-plan`, etc.) remain available for running stages independently outside of a pipeline.
+
+## User Confirmation Checkpoints
+
+The `plan-review` and `code-review` stages are **confirmation checkpoints**. When running a pipeline via `/dev-buddy-run`, the pipeline pauses after these stages and presents the review findings to the user:
+
+- **Plan review checkpoint** — The user reviews plan review findings and decides whether to proceed to implementation or request changes.
+- **Code review checkpoint** — The user reviews code review findings and decides whether to accept the implementation or request fixes.
+
+If the user requests changes, the pipeline loops back (up to `max_iterations`) to re-run the relevant stages.
+
+## Review Harness: False-Positive Analysis
+
+Review stages (plan-review and code-review) include a **false-positive analysis** step. Each review finding is evaluated for potential misinterpretation:
+
+- Each AC in the review record may include a `misinterpretation` field explaining how the reviewer might have misunderstood the requirement or code.
+- Findings flagged as likely false positives are surfaced separately so the user can quickly dismiss them.
+- This reduces noise in review output and helps users focus on genuine issues.
 
 ## Key Design Principles
 
@@ -97,7 +120,7 @@ Each implementation step is:
 
 ### 1. Load Config
 
-Each skill reads `~/.vcp/dev-buddy.json` (v3 format) to determine which executors to use.
+Each skill reads `~/.vcp/dev-buddy.json` (v4 format) to determine which executors to use.
 
 ### 2. Resolve Executors
 

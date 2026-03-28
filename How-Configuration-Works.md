@@ -190,15 +190,15 @@ For API presets, the model name must exactly match what the provider expects (ca
 Stages execute in the order they appear in the config array. Each stage becomes a task with `blockedBy` pointing to the previous task.
 
 ```json
-"feature_pipeline": [
-  { "type": "requirements" },    ← T1: runs first
-  { "type": "planning" },        ← T2: blocked by T1
-  { "type": "plan-review" },     ← T3: blocked by T2
-  { "type": "plan-review" },     ← T4: blocked by T3
-  { "type": "implementation" },  ← T5: blocked by T4
-  { "type": "code-review" },     ← T6: blocked by T5
-  { "type": "code-review" }      ← T7: blocked by T6
-]
+"pipelines": {
+  "feature": [
+    "requirements",       ← T1: runs first
+    "planning",           ← T2: blocked by T1
+    "plan-review",        ← T3: blocked by T2
+    "implementation",     ← T4: blocked by T3
+    "code-review"         ← T5: blocked by T4
+  ]
+}
 ```
 
 **Adding more review stages** = more review passes = higher confidence but longer pipeline time.

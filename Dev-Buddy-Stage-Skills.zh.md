@@ -2,16 +2,17 @@
 
 Dev Buddy 使用模块化的 **Stage Skills**，每个阶段从**单一计划文件**读取并追加内容。无散落的产物文件——所有阶段共建同一文档。
 
-## 可用 Stage Skills
+## 可用 Skills
 
 | Skill | 命令 | 从计划文件读取 | 追加到计划文件 |
 |-------|------|--------------|--------------|
+| **流水线运行器** | `/dev-buddy-run <pipeline>` | — | 运行指定流水线中的所有阶段 |
 | **需求** | `/dev-buddy-requirements` | RCA 诊断（如为 Bug 修复） | 需求 + TDD 测试计划 + 风险注册表 |
 | **根因分析** | `/dev-buddy-rca` | （无——首阶段） | RCA 诊断 |
 | **规划** | `/dev-buddy-plan` | 需求 + TDD 测试计划 | 实现步骤 |
-| **评审** | `/dev-buddy-review --plan` | 所有章节 | 计划评审记录 |
+| **评审** | `/dev-buddy-review --plan` | 所有章节 | 计划评审记录（含误报分析） |
 | **实现** | `/dev-buddy-implement` | 实现步骤 + TDD 测试计划 | 步骤状态更新 |
-| **代码评审** | `/dev-buddy-review --code` | 所有章节 + git diff | 代码评审记录 + 签收 |
+| **代码评审** | `/dev-buddy-review --code` | 所有章节 + git diff | 代码评审记录（含误报分析）+ 签收 |
 
 ## 单一计划文件架构
 
@@ -28,6 +29,56 @@ Dev Buddy 使用模块化的 **Stage Skills**，每个阶段从**单一计划文
 ├── ## 代码评审记录（fenced JSON——机器可解析）
 └── ## 签收（时间戳）
 ```
+
+## 典型工作流
+
+### 功能开发
+
+```
+/dev-buddy-run feature 添加 JWT 用户认证
+  ↓ requirements: 追加需求 + TDD 测试计划 + 风险注册表
+  ↓ planning: 追加实现步骤（映射到 AC 和测试 ID）
+  ↓ plan-review: 追加计划评审记录（fenced JSON）
+  ⏸ 用户确认检查点——在继续之前审查评审发现
+  ↓ implementation: 每步 TDD 循环：运行测试 → 实现 → 运行测试 → 通过/失败
+  ↓ code-review: 追加代码评审记录 + 签收
+  ⏸ 用户确认检查点——在完成之前审查评审发现
+```
+
+### Bug 修复
+
+```
+/dev-buddy-run bug-fix 邮箱含加号时登录报500错误
+  ↓ rca: 追加 RCA 诊断（基于证据，file:line 引用）
+  ↓ requirements: 读取 RCA，追加需求 + TDD 测试计划 + 风险注册表
+  ↓ planning → plan-review（⏸ 检查点）→ implementation → code-review（⏸ 检查点）
+```
+
+### 自定义流水线
+
+```
+/dev-buddy-run hotfix 紧急：支付网关超时
+  ↓ rca → implementation → code-review（⏸ 检查点）
+```
+
+单独的阶段 skills（`/dev-buddy-requirements`、`/dev-buddy-plan` 等）仍可在流水线之外独立运行各阶段。
+
+## 用户确认检查点
+
+`plan-review` 和 `code-review` 阶段是**确认检查点**。通过 `/dev-buddy-run` 运行流水线时，流水线在这些阶段后暂停并向用户展示评审发现：
+
+- **计划评审检查点** —— 用户审查计划评审发现，决定是否继续实现还是要求修改。
+- **代码评审检查点** —— 用户审查代码评审发现，决定是否接受实现还是要求修复。
+
+如果用户要求修改，流水线会循环回退（最多 `max_iterations` 次）重新运行相关阶段。
+
+## 评审工具：误报分析
+
+评审阶段（计划评审和代码评审）包含**误报分析**步骤。每个评审发现都会被评估是否存在误解：
+
+- 评审记录中的每个 AC 可能包含 `misinterpretation` 字段，说明评审者可能如何误解了需求或代码。
+- 被标记为可能误报的发现会被单独展示，便于用户快速排除。
+- 这减少了评审输出中的噪音，帮助用户专注于真正的问题。
 
 ## 关键设计原则
 
@@ -62,7 +113,7 @@ Dev Buddy 使用模块化的 **Stage Skills**，每个阶段从**单一计划文
 ## Stage Skills 工作原理
 
 ### 1. 加载配置
-每个 skill 读取 `~/.vcp/dev-buddy.json`（v3 格式）确定使用哪些执行器。
+每个 skill 读取 `~/.vcp/dev-buddy.json`（v4 格式）确定使用哪些执行器。
 
 ### 2. 解析执行器
 每个执行器是角色提示 + AI 预设 + 模型的组合。
