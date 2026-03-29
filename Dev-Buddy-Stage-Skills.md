@@ -110,7 +110,7 @@ Skills always allowed regardless of status: `dev-buddy-ralph`, `dev-buddy-chatro
 
 The Ralph loop pauses for user approval at three points:
 
-- **After requirements** — Each AC and UAT scenario is presented individually via AskUserQuestion. The user confirms, requests changes (loops), or adds new items. The user never needs to open the plan file.
+- **After requirements** — ACs and UAT scenarios are presented in full review rounds (batches of up to 4 per AskUserQuestion call). The user reviews the entire set before any re-synthesis. If any item needs changes, the stage re-runs with feedback and presents the complete revised set. The user never needs to open the plan file.
 - **After decompose** — User reviews the unit breakdown and approves before implementation begins
 - **On max attempts exhaustion** — If `max_build_attempts` or `max_outer_iterations` is reached, the orchestrator escalates to the user
 
