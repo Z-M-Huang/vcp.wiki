@@ -108,8 +108,9 @@ Skills always allowed regardless of status: `dev-buddy-ralph`, `dev-buddy-chatro
 
 ## User Checkpoints
 
-The Ralph loop pauses for user approval at two points:
+The Ralph loop pauses for user approval at three points:
 
+- **After requirements** — Each AC and UAT scenario is presented individually via AskUserQuestion. The user confirms, requests changes (loops), or adds new items. The user never needs to open the plan file.
 - **After decompose** — User reviews the unit breakdown and approves before implementation begins
 - **On max attempts exhaustion** — If `max_build_attempts` or `max_outer_iterations` is reached, the orchestrator escalates to the user
 
