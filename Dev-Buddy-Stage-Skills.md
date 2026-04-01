@@ -19,13 +19,52 @@ Dev Buddy uses the **Ralph loop architecture** — 6 stages with two nested loop
 
 ## Ralph Loop Architecture
 
-```
-DISCOVER --> REQUIREMENTS --> DECOMPOSE --> BUILD --> CODE REVIEW --> UAT
-                                             ^           |             |
-                                             |           v             |
-                                             +--- needs_changes -------+
-                                             |                         |
-                                             +------ fail (loop back) -+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+flowchart TD
+    START(["/dev-buddy-ralph"]) --> INIT["Create plan file + stage tasks"]
+    INIT --> D
+
+    D["DISCOVER — multi-AI executors"]
+    D --> D_VAL{"Adversarial<br/>validation"}
+    D_VAL -->|fail, retries left| D
+    D_VAL -->|pass / exhausted| D_UC{"User<br/>Checkpoint"}
+    D_UC -->|Approve| R
+    D_UC -->|Reject / Context| D
+
+    R["REQUIREMENTS + UAT — multi-AI executors"]
+    R --> R_VAL{"Adversarial<br/>validation<br/>6 backpressure gates"}
+    R_VAL -->|fail, retries left| R
+    R_VAL -->|pass / exhausted| R_UC{"User<br/>Checkpoint"}
+    R_UC -->|Approve| DC
+    R_UC -->|Reject / Context| R
+
+    DC["DECOMPOSE — multi-AI executors"]
+    DC --> DC_VAL{"Adversarial<br/>validation"}
+    DC_VAL -->|fail, retries left| DC
+    DC_VAL -->|pass / exhausted| DC_UC{"User<br/>Checkpoint"}
+    DC_UC -->|Approve| BUILD
+    DC_UC -->|Reject / Context| DC
+
+    BUILD["BUILD — per-unit fresh context + implement"]
+    BUILD --> BP{"Backpressure<br/>test, typecheck, lint"}
+    BP -->|fail, attempts left| BUILD
+    BP -->|pass| MORE{"More<br/>units?"}
+    MORE -->|yes| BUILD
+    MORE -->|all done| CR
+
+    CR["CODE REVIEW — multi-AI AC tracing"]
+    CR -->|approved| UAT
+    CR -->|needs_changes| BUILD
+    CR -->|rejected| STOP([Escalate to User])
+
+    UAT["UAT — Playwright + full backpressure"]
+    UAT -->|all pass| DONE([Done])
+    UAT -->|any fail| BUILD
 ```
 
 ### Inner Loop (BUILD -> CODE REVIEW)
@@ -110,11 +149,15 @@ Skills always allowed regardless of status: `dev-buddy-ralph`, `dev-buddy-chatro
 
 The Ralph loop pauses for user approval at three points:
 
-- **After requirements** — ACs and UAT scenarios are presented in full review rounds (batches of up to 4 per AskUserQuestion call). The user reviews the entire set before any re-synthesis. If any item needs changes, the stage re-runs with feedback and presents the complete revised set. The user never needs to open the plan file.
-- **After decompose** — User reviews the unit breakdown and approves before implementation begins
-- **On max attempts exhaustion** — If `max_build_attempts` or `max_outer_iterations` is reached, the orchestrator escalates to the user
+- **After discovery** — Findings are printed into the session. User approves, rejects, or provides additional context.
+- **After requirements** — All ACs and UAT scenarios are printed into the session. User approves, rejects, or provides additional context. If rejected, the stage re-runs with feedback and re-presents the complete revised set.
+- **After decompose** — User reviews the unit breakdown and approves before implementation begins.
 
-Code review verdicts of **rejected** also stop and report to the user.
+Each user checkpoint offers three options: **Approve**, **Reject**, or **I have additional context**.
+
+The orchestrator also escalates to the user when:
+- `max_build_attempts` or `max_outer_iterations` is exhausted
+- Code review verdict is **rejected**
 
 ## Enforcement Stack
 
@@ -168,7 +211,7 @@ Each executor is a combination of role prompt + AI preset + model. The stage def
 ### 3. Dispatch
 
 - **Subscription:** `Task(subagent_type: "general-purpose", model, prompt)` with stage definition + role prompt composed
-- **API:** `api-task-runner.ts` subprocess with `--stage-type`, `--system-prompt`, `--allowed-tools`
+- **API:** `api-task-runner.ts` subprocess with `--stage-type`, `--system-prompt <role-name>`, `--allowed-tools`
 - **CLI:** `one-shot-runner.ts` subprocess with CLI tool command
 
 ### 4. Stage Gate Enforcement

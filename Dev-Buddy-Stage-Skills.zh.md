@@ -1,137 +1,247 @@
 # Stage Skills 指南
 
-Dev Buddy 使用模块化的 **Stage Skills**，每个阶段从**单一计划文件**读取并追加内容。无散落的产物文件——所有阶段共建同一文档。
+Dev Buddy 使用 **Ralph 循环架构**——6 个阶段，两个嵌套循环（build 内循环、UAT 外循环），从 discovery 到验收测试。状态保存在**磁盘上的计划文件**中：一个主计划加逐单元计划。
 
 ## 可用 Skills
 
-| Skill | 命令 | 从计划文件读取 | 追加到计划文件 |
-|-------|------|--------------|--------------|
-| **流水线运行器** | `/dev-buddy-run <pipeline>` | — | 运行指定流水线中的所有阶段 |
-| **需求** | `/dev-buddy-requirements` | RCA 诊断（如为 Bug 修复） | 需求 + TDD 测试计划 + 风险注册表 |
-| **根因分析** | `/dev-buddy-rca` | （无——首阶段） | RCA 诊断 |
-| **规划** | `/dev-buddy-plan` | 需求 + TDD 测试计划 | 实现步骤 |
-| **评审** | `/dev-buddy-review --plan` | 所有章节 | 计划评审记录（含误报分析） |
-| **实现** | `/dev-buddy-implement` | 实现步骤 + TDD 测试计划 | 步骤状态更新 |
-| **代码评审** | `/dev-buddy-review --code` | 所有章节 + git diff | 代码评审记录（含误报分析）+ 签收 |
+| Skill | 命令 | 用途 |
+|-------|------|------|
+| **Ralph 编排器** | `/dev-buddy-ralph <描述>` | 完整功能开发——串联全部 6 个阶段，包含循环逻辑 |
+| **Discover** | `/dev-buddy-discover` | 在修改前探索代码库和运行中的应用 |
+| **Requirements** | `/dev-buddy-requirements` | 定义验收标准 + 设计 UAT 场景 |
+| **Decompose** | `/dev-buddy-decompose` | 将功能分解为小的、可独立测试的单元 |
+| **Build** | `/dev-buddy-build` | 全新上下文逐单元实现，带机械反压 |
+| **Code Review** | `/dev-buddy-code-review` | 多 AI 语义漂移检测，带 AC 追踪 |
+| **UAT** | `/dev-buddy-uat` | 对运行中的应用执行 UAT 测试和机械反压 |
+| **Once** | `/dev-buddy-once` | 使用任意 AI provider 运行单个任务 |
+| **Chatroom** | `/dev-buddy-chatroom` | 多 AI 竞争辩论 |
+| **Config** | `/dev-buddy-config` | Web 配置门户 |
 
-## 单一计划文件架构
+## Ralph 循环架构
 
-所有阶段追加到一个计划文件（Claude Code 原生计划文件 `~/.claude/plans/`）。文件自上而下增长：
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+flowchart TD
+    START(["/dev-buddy-ralph"]) --> INIT["创建计划文件 + 阶段任务"]
+    INIT --> D
+
+    D["DISCOVER — 多 AI 执行器"]
+    D --> D_VAL{"对抗性<br/>验证"}
+    D_VAL -->|失败，剩余重试| D
+    D_VAL -->|通过 / 耗尽| D_UC{"用户<br/>检查点"}
+    D_UC -->|批准| R
+    D_UC -->|拒绝 / 补充上下文| D
+
+    R["REQUIREMENTS + UAT — 多 AI 执行器"]
+    R --> R_VAL{"对抗性<br/>验证<br/>6 个反压门控"}
+    R_VAL -->|失败，剩余重试| R
+    R_VAL -->|通过 / 耗尽| R_UC{"用户<br/>检查点"}
+    R_UC -->|批准| DC
+    R_UC -->|拒绝 / 补充上下文| R
+
+    DC["DECOMPOSE — 多 AI 执行器"]
+    DC --> DC_VAL{"对抗性<br/>验证"}
+    DC_VAL -->|失败，剩余重试| DC
+    DC_VAL -->|通过 / 耗尽| DC_UC{"用户<br/>检查点"}
+    DC_UC -->|批准| BUILD
+    DC_UC -->|拒绝 / 补充上下文| DC
+
+    BUILD["BUILD — 逐单元全新上下文 + 实现"]
+    BUILD --> BP{"反压<br/>test, typecheck, lint"}
+    BP -->|失败，剩余尝试| BUILD
+    BP -->|通过| MORE{"更多<br/>单元?"}
+    MORE -->|是| BUILD
+    MORE -->|全部完成| CR
+
+    CR["CODE REVIEW — 多 AI AC 追踪"]
+    CR -->|approved| UAT
+    CR -->|needs_changes| BUILD
+    CR -->|rejected| STOP([升级给用户])
+
+    UAT["UAT — Playwright + 完整反压"]
+    UAT -->|全部通过| DONE([完成])
+    UAT -->|任意失败| BUILD
+```
+
+### 内循环（BUILD -> CODE REVIEW）
+
+逐单元工作：
+1. 从磁盘读取单元计划文件（全新上下文）
+2. 分发单一实现执行器
+3. 编排器独立运行反压（测试、类型检查、lint）
+4. 通过：标记完成，下一个单元
+5. 失败：追加失败详情，全新上下文重试（上限 `max_build_attempts`）
+
+### 评审门控（CODE REVIEW）
+
+多执行器分发：
+- 每个评审者独立追踪 AC 到代码（file:line 证据）
+- 编排器综合发现
+- 裁定：**approved** -> UAT，**needs_changes** -> 回到 BUILD，**rejected** -> 用户
+
+### 外循环（UAT）
+
+1. 运行需求阶段设计的 Playwright UAT 测试
+2. 运行所有机械反压
+3. 全部通过：完成
+4. 任意失败：定位受影响单元，回到 BUILD -> CODE REVIEW -> UAT（上限 `max_outer_iterations`）
+
+## 计划文件布局
+
+状态保存在 Claude Code 原生 `~/.claude/plans/` 基础设施中：
 
 ```
-# Plan: {标题}
-├── ## RCA 诊断（仅 Bug 修复）
-├── ## 需求（用户故事、AC、范围、影响分析）
-├── ## TDD 测试计划（单元、端到端、技能测试——在规划之前）
-├── ## 风险注册表（严重性、缓解措施、用户确认）
-├── ## 实现步骤（粒度化、AC 映射、测试映射）
-├── ## 计划评审记录（fenced JSON——机器可解析）
-├── ## 代码评审记录（fenced JSON——机器可解析）
-└── ## 签收（时间戳）
+~/.claude/plans/
+  ralph-{slug}.md              <- 主计划（状态、discovery、requirements、单元表、UAT 结果）
+  ralph/{slug}/
+    unit-1.md                  <- 逐单元实现规格、尝试次数、反压
+    unit-2.md
+    ...
 ```
 
-## 典型工作流
+### 主计划结构
 
-### 功能开发
+```markdown
+# Ralph: {功能标题}
 
-```
-/dev-buddy-run feature 添加 JWT 用户认证
-  ↓ requirements: 追加需求 + TDD 测试计划 + 风险注册表
-  ↓ planning: 追加实现步骤（映射到 AC 和测试 ID）
-  ↓ plan-review: 追加计划评审记录（fenced JSON）
-  ⏸ 用户确认检查点——在继续之前审查评审发现
-  ↓ implementation: 每步 TDD 循环：运行测试 → 实现 → 运行测试 → 通过/失败
-  ↓ code-review: 追加代码评审记录 + 签收
-  ⏸ 用户确认检查点——在完成之前审查评审发现
-```
+**Status:** discover
+**Created:** {日期}
 
-### Bug 修复
+---
 
-```
-/dev-buddy-run bug-fix 邮箱含加号时登录报500错误
-  ↓ rca: 追加 RCA 诊断（基于证据，file:line 引用）
-  ↓ requirements: 读取 RCA，追加需求 + TDD 测试计划 + 风险注册表
-  ↓ planning → plan-review（⏸ 检查点）→ implementation → code-review（⏸ 检查点）
-```
+## Discovery
+（discovery 阶段的发现）
 
-### 自定义流水线
+## Requirements
+（验收标准、UAT 场景、风险注册表）
 
-```
-/dev-buddy-run hotfix 紧急：支付网关超时
-  ↓ rca → implementation → code-review（⏸ 检查点）
+## Units of Work
+| Unit | Title | Status | Attempts |
+|------|-------|--------|----------|
+| 1 | ... | pending | 0 |
+| 2 | ... | pending | 0 |
+
+## UAT Results
+（每个场景的通过/失败）
 ```
 
-单独的阶段 skills（`/dev-buddy-requirements`、`/dev-buddy-plan` 等）仍可在流水线之外独立运行各阶段。
+### 状态转换
 
-## 用户确认检查点
+主计划的 **Status:** 字段跟踪当前阶段：
 
-`plan-review` 和 `code-review` 阶段是**确认检查点**。通过 `/dev-buddy-run` 运行流水线时，流水线在这些阶段后暂停并向用户展示评审发现：
+| 状态 | 当前阶段 | 允许的 Skill | 允许的 `--stage-type` |
+|------|---------|-------------|---------------------|
+| `discover` | Discovery | `dev-buddy-discover` | `discovery` |
+| `requirements` | Requirements + UAT | `dev-buddy-requirements` | `ralph-requirements` |
+| `decompose` | Decomposition | `dev-buddy-decompose` | `decomposition` |
+| `build` | Build | `dev-buddy-build` | `ralph-build` |
+| `review` | Code Review | `dev-buddy-code-review` | `ralph-code-review` |
+| `uat` | UAT | `dev-buddy-uat` | `ralph-uat` |
+| `done` | 完成 | （无——阶段 skills 被阻止） | （无） |
 
-- **计划评审检查点** —— 用户审查计划评审发现，决定是否继续实现还是要求修改。
-- **代码评审检查点** —— 用户审查代码评审发现，决定是否接受实现还是要求修复。
+无论状态如何始终允许的 Skills：`dev-buddy-ralph`、`dev-buddy-chatroom`、`dev-buddy-once`、`dev-buddy-config`。
 
-如果用户要求修改，流水线会循环回退（最多 `max_iterations` 次）重新运行相关阶段。
+## 用户检查点
 
-## 评审工具：误报分析
+Ralph 循环在三个点暂停等待用户批准：
 
-评审阶段（计划评审和代码评审）包含**误报分析**步骤。每个评审发现都会被评估是否存在误解：
+- **Discovery 之后** — 发现结果直接打印到会话中。用户批准、拒绝或补充上下文。
+- **Requirements 之后** — 所有 AC 和 UAT 场景直接打印到会话中。用户批准、拒绝或补充上下文。如被拒绝，阶段带反馈重新运行并重新呈现完整修订集。
+- **Decompose 之后** — 用户审查单元分解，批准后才开始实现。
 
-- 评审记录中的每个 AC 可能包含 `misinterpretation` 字段，说明评审者可能如何误解了需求或代码。
-- 被标记为可能误报的发现会被单独展示，便于用户快速排除。
-- 这减少了评审输出中的噪音，帮助用户专注于真正的问题。
+每个用户检查点提供三个选项：**批准**、**拒绝**、**补充上下文**。
 
-## 关键设计原则
+编排器还会在以下情况升级给用户：
+- `max_build_attempts` 或 `max_outer_iterations` 耗尽
+- Code review 裁定为 **rejected**
 
-### 1. TDD 优先
+## 执行栈
 
-测试在**需求阶段**生成，在规划之前。规划者将实现步骤映射到已有的测试 ID。实现者在每步前后运行映射测试。
+| 层 | 捕获 | 机制 |
+|----|------|------|
+| 单元计划提示词 | 意图漂移 | 实现者从磁盘读取，严格遵循 |
+| 机械反压 | 编译、类型、lint 错误 | 编排器在每个单元后运行测试/类型检查/lint |
+| 编排器验证 | 子 agent 虚假自我报告 | 编排器独立确认反压结果 |
+| 代码评审（多 AI） | 语义漂移、集成空白 | 多个评审者追踪 AC 到 file:line 证据 |
+| UAT（Playwright） | 真实用户场景失败 | 需求阶段设计的测试，UAT 阶段运行 |
+| 用户检查点 | 以上全部遗漏的 | 用户在 decompose 后、耗尽时批准 |
+| TaskManagement | 流程合规（不跳步） | 任务依赖链防止阶段回退 |
+| 磁盘上的计划文件 | 上下文压缩后状态存活 | 主计划 + 单元计划跨上下文窗口持久化 |
 
-### 2. 悲观优先
+### `--allowed-tools` 结构性执行
 
-每个阶段假设最坏情况：
+通过 `api-task-runner.ts` 分发的 API 执行器接收基于阶段定义 `tools` frontmatter 的 `--allowed-tools`。这在结构上限制了 API 执行器可以调用的工具。
 
-| 阶段 | 悲观框架 |
-|------|---------|
-| 需求 | "如果我们实现这个，什么会崩溃？" —— 引用 file:line |
-| 规划 | "这怎么可能变成技术债？" —— 引用已搜索的替代方案 |
-| 计划评审 | "如果这一步有 bug，哪个测试会失败？" —— 引用测试 ID |
-| 实现 | "先运行测试建立失败基线" —— TDD 纪律 |
-| 代码评审 | "追踪每个 AC：输入 → 处理 → 输出" —— 引用 file:line |
+| 阶段 | 允许的工具 |
+|------|-----------|
+| `discovery` | Read, Glob, Grep |
+| `ralph-requirements` | Read, Glob, Grep |
+| `decomposition` | Read, Glob, Grep |
+| `ralph-build` | Read, Write, Edit, Bash, Glob, Grep |
+| `ralph-code-review` | Read, Glob, Grep |
+| `ralph-uat` | Read, Bash, Glob, Grep |
 
-### 3. 风险注册表
+工具注册表在 Anthropic 和 OpenAI 工具名称约定之间映射：
 
-需求阶段识别的风险必须在实现前获得用户确认。未确认的风险阻止流水线。
+| Anthropic | OpenAI |
+|-----------|--------|
+| Read | read_file |
+| Write | write_file |
+| Edit | edit_file |
+| Bash | bash |
+| Glob | glob |
+| Grep | grep |
 
-### 4. 粒度化敏捷单元
-
-每个实现步骤是一个架构单元，映射到至少一个 AC 和一个测试 ID，有具体的回滚方案。
-
-### 5. TaskManagement 进度跟踪
-
-编排器为每个流水线阶段创建任务，实现为每个步骤创建任务。`TaskList()` 支持上下文压缩后恢复。
+**限制：** 订阅执行器（Agent 工具）和 CLI 执行器无法在结构上限制——仅依赖提示词级别的执行。
 
 ## Stage Skills 工作原理
 
 ### 1. 加载配置
-每个 skill 读取 `~/.vcp/dev-buddy.json`（v4 格式）确定使用哪些执行器。
+
+每个 skill 读取 `~/.vcp/dev-buddy.json`（v5 格式）确定其阶段使用哪些执行器。
 
 ### 2. 解析执行器
-每个执行器是角色提示 + AI 预设 + 模型的组合。
+
+每个执行器是角色提示 + AI preset + 模型的组合。阶段定义在分发时与角色提示组合。
 
 ### 3. 分发
-- **订阅：** `Task(subagent_type: "general-purpose", model, prompt)`
-- **API：** 后台进程通过 `one-shot-runner.ts` → 临时文件输出
-- **CLI：** 后台进程通过 `one-shot-runner.ts`
 
-### 4. 追加到计划文件
-执行器完成后，**skill**（非执行器）读取执行器输出并作为章节追加到计划文件。
+- **订阅：** `Task(subagent_type: "general-purpose", model, prompt)` 组合阶段定义 + 角色提示
+- **API：** `api-task-runner.ts` 子进程，带 `--stage-type`、`--system-prompt <角色名>`、`--allowed-tools`
+- **CLI：** `one-shot-runner.ts` 子进程，使用 CLI 工具命令
 
-## 综合者模式
+### 4. 阶段门控执行
 
-多执行器阶段中，**最后一个执行器**充当**综合者**——执行自己的分析并读取所有先前输出。skill 将综合者的结果追加到计划文件。
+`ralph-stage-gate.ts` hook（PreToolUse on Skill|Bash）通过检查主计划的 **Status:** 字段来阻止乱序的阶段调用。详见 [[Hooks 参考|Hooks-Reference.zh]]。
 
-## 计划后自主性
+### 5. 追加到计划文件
 
-计划评审批准后：
-- **评审**可以询问用户，但必须先检查计划文件——不重复已有的答案
-- **实现**完全自主——无用户提示（仅真正的阻塞如缺少凭据才停止）
+执行器完成后，**skill**（非执行器）读取执行器输出并更新主计划或单元计划文件。执行器输出写入临时文件，不直接写入计划文件。
+
+## 关键设计原则
+
+### 1. 每次尝试全新上下文
+
+每次 build 尝试从磁盘在全新上下文中读取单元计划。这防止累积上下文导致实现漂移。失败尝试将失败详情追加到单元计划，使下一次尝试从中学习。
+
+### 2. 基于单元的分解
+
+功能被分解为约 50 行代码的单元，每个可独立测试，带特定反压命令。单元形成依赖 DAG——不允许循环。第一个单元编写 UAT 测试脚手架（TDD 风格）。
+
+### 3. 机械反压
+
+编排器通过运行 test/typecheck/lint 命令独立验证 build 结果。这捕获子 agent 虚假自我报告（"测试通过"但实际没通过）。
+
+### 4. 多 AI 多样性
+
+多个执行器可分配给评审和分析阶段。不同 AI 模型捕获不同问题——编排器综合所有评审者的发现。
+
+### 5. TaskManagement 进度跟踪
+
+- 编排器为每个阶段创建一个任务，带 `blockedBy` 链
+- Build 为每个单元创建一个任务
+- `TaskList()` 支持上下文压缩后恢复
