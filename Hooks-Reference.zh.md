@@ -1,6 +1,6 @@
 # Hooks 参考
 
-VCP 通过 `plugins/vcp/hooks/hooks.json` 注册了 **4 个 hooks**。所有 hooks 都是由 Bun 执行的 TypeScript 文件。
+两个插件注册了 hooks：**VCP**（4 个 hooks）和 **Dev Buddy**（3 个 hooks）。所有 hooks 都是由 Bun 执行的 TypeScript 文件。
 
 ## security-context.ts
 
@@ -243,3 +243,184 @@ VCP Security Gate — BLOCKED:
 | `CLAUDE_PROJECT_DIR` | 运行时的 hook 脚本 | 用户的项目根目录 |
 
 注意：`CLAUDE_PLUGIN_ROOT` 是在 hooks.json 中展开的模板变量，而非脚本运行时可用的环境变量。Skills 使用 `.vcp/config.json` 中的 `pluginRoot` 替代。
+
+---
+
+---
+
+# Dev Buddy Hooks
+
+Dev Buddy 通过 `plugins/dev-buddy/hooks/hooks.json` 注册了 **3 个 hooks**。
+
+## ralph-stage-gate.ts
+
+**根据主计划的状态阻止乱序的阶段 skill 调用。**
+
+| 属性 (Property) | 值 (Value) |
+|----------|-------|
+| 事件 (Event) | `PreToolUse` |
+| 触发条件 (Trigger) | `Skill\|Bash` |
+| 超时 (Timeout) | 10 秒 |
+| 退出码 (Exit code) | 0 = 放行，2 = 拦截 |
+| 命令 (Command) | `bun ${CLAUDE_PLUGIN_ROOT}/hooks/ralph-stage-gate.ts` |
+
+### 行为
+
+1. 从 stdin 读取 JSON（`{ tool_name, tool_input }`）
+2. 在 `.vcp/plan/`（`CLAUDE_PROJECT_DIR` 下）查找最近的 `ralph-*.md` 主计划文件
+3. 解析计划中的 **Status:** 字段
+4. 对于 `Skill` 工具调用：检查调用的 dev-buddy skill 是否与当前状态匹配
+5. 对于 `Bash` 工具调用：检查 runner 命令中的 `--stage-type` 是否与当前状态匹配
+
+### 失败开放设计
+
+以下情况下 hook 放行（退出 0）：
+- 无计划文件
+- 计划中无 **Status:** 字段
+- 输入不可解析
+- 工具调用不是 dev-buddy skill 或 runner 命令
+- 状态值无法识别
+
+### 状态到 Skill 的映射
+
+| 计划状态 | 允许的 Skill | 允许的 `--stage-type` |
+|---------|-------------|---------------------|
+| `discover` | `dev-buddy-discover` | `discovery` |
+| `requirements` | `dev-buddy-requirements` | `ralph-requirements` |
+| `decompose` | `dev-buddy-decompose` | `decomposition` |
+| `build` | `dev-buddy-build` | `ralph-build` |
+| `review` | `dev-buddy-code-review` | `ralph-code-review` |
+| `uat` | `dev-buddy-uat` | `ralph-uat` |
+| `done` | （无——所有阶段 skills 被阻止） | （无） |
+
+### 始终允许的 Skills
+
+无论计划状态如何，以下 skills 不会被阻止：
+- `dev-buddy-ralph`
+- `dev-buddy-chatroom`
+- `dev-buddy-once`
+- `dev-buddy-config`
+
+非 dev-buddy skills（如 VCP skills）始终放行。
+
+### 前置条件检查
+
+当 hook 允许阶段 skill（状态匹配）时，还会验证前一阶段已产出预期的产物。这些检查仅在 `Skill` 调用时触发，不在 `Bash` runner 调用时触发。
+
+| 当前状态 | 前置条件 | 失败消息 |
+|---------|---------|---------|
+| `requirements` | `## Discovery` 部分不是 `(pending)` | 先完成 /dev-buddy-discover |
+| `decompose` | `## Requirements` 部分不是 `(pending)` 且存在 `### AC-N:` 和 `### UAT-N:` 条目 | 先完成 /dev-buddy-requirements |
+| `build` | `ralph/{slug}/` 中存在单元计划文件（`unit-*.md`） | 先完成 /dev-buddy-decompose |
+| `review` | 所有单元计划文件状态为 `done` | 所有单元必须为 Status: done |
+| `uat` | 计划内容中存在 `**Verdict:** approved` | 先完成 /dev-buddy-code-review |
+
+---
+
+## dispatch-gate.ts
+
+**在检查点阶段阻止计划文件编辑，除非存在执行器分发证明。**
+
+| 属性 (Property) | 值 (Value) |
+|----------|-------|
+| 事件 (Event) | `PreToolUse` |
+| 触发条件 (Trigger) | `Edit\|Write` |
+| 超时 (Timeout) | 10 秒 |
+| 退出码 (Exit code) | 0 = 放行，2 = 拦截 |
+| 命令 (Command) | `bun ${CLAUDE_PLUGIN_ROOT}/hooks/dispatch-gate.ts` |
+
+### 行为
+
+1. 从 stdin 读取 JSON（`{ tool_name, tool_input }`）
+2. 仅拦截目标为 `.vcp/plan/ralph-*.md` 主计划文件的 `Edit`/`Write` 调用
+3. 读取计划文件并解析 `**Status:**` 字段
+4. 仅对检查点状态执行：`discover`、`requirements`、`decompose`
+5. 检查 `.vcp/plan/.dispatch/{slug}-proof.json` 中的分发证明
+
+### 失败开放设计
+
+以下情况下 hook 放行（退出 0）：
+- 输入不可解析
+- 文件不是主计划（`.vcp/plan/` 下的 `ralph-*.md`）
+- `Write` 一个尚不存在的文件（初始创建）
+- 计划文件无法读取
+- 状态缺失、未知，或不是检查点状态
+
+### 证明验证
+
+执行时，hook 验证：
+1. 证明文件存在于 `.vcp/plan/.dispatch/{slug}-proof.json`
+2. 证明是有效 JSON，包含 `stage` 字段
+3. 证明的 stage 匹配当前计划状态
+4. 证明有有效的 `executor_type`（`subscription`、`api` 或 `mixed`）
+5. 对于非订阅执行器：`/tmp/.vcp/oneshot/` 中至少存在一个输出文件
+
+---
+
+## uat-completion-gate.ts
+
+**除非所有 UAT 场景均显示 PASS，否则阻止 `uat→done` 状态转换。**
+
+| 属性 (Property) | 值 (Value) |
+|----------|-------|
+| 事件 (Event) | `PreToolUse` |
+| 触发条件 (Trigger) | `Edit\|Write` |
+| 超时 (Timeout) | 10 秒 |
+| 退出码 (Exit code) | 0 = 放行，2 = 拦截 |
+| 命令 (Command) | `bun ${CLAUDE_PLUGIN_ROOT}/hooks/uat-completion-gate.ts` |
+
+### 行为
+
+1. 从 stdin 读取 JSON（`{ tool_name, tool_input }`）
+2. 仅拦截 `.vcp/plan/ralph-*.md` 主计划文件上的 `Edit`/`Write` 调用
+3. 对于 `Edit`：检查 `old_string` 是否包含 `**Status:** uat`，`new_string` 是否包含 `**Status:** done`
+4. 对于 `Write`：读取现有文件检查当前状态是否为 `uat`，检查新内容是否设置状态为 `done`
+5. 读取计划内容，从 `## Requirements` 中提取所有 `### UAT-N:` 定义
+6. 查找最后一个 `## UAT Results` 部分，提取 `PASS` 条目
+7. 如果任何已定义的 UAT 场景缺少 PASS 结果则拦截
+
+### 失败开放设计
+
+以下情况下 hook 放行（退出 0）：
+- 输入不可解析
+- 文件不是计划文件
+- 编辑不是 `uat→done` 状态转换
+- 计划中未找到 UAT 定义
+- 计划文件无法读取
+- 任何意外错误
+
+### hooks.json 结构（Dev Buddy）
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Skill|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/ralph-stage-gate.ts",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/dispatch-gate.ts",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/uat-completion-gate.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```

@@ -112,7 +112,7 @@ See [[Three‐Layer Enforcement Model]] for details.
 - **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance
 - **[[Skills Reference]]** — All 10 skills with usage and output formats
 - **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work
-- **[[Hooks Reference]]** — VCP hooks (4) and Dev Buddy hooks (1)
+- **[[Hooks Reference]]** — VCP hooks (4) and Dev Buddy hooks (3)
 - **[[Security Gate Patterns]]** — All 21 regex patterns across 9 CWEs
 - **[[Shared Modules]]** — Context generation, config resolution
 

@@ -113,8 +113,8 @@ The Ralph orchestrator (`/dev-buddy-ralph`) manages the loop logic (inner build 
 | `~/.vcp/ai-presets.json` | AI provider presets (subscription, API, CLI) |
 | `~/.vcp/system-prompts/*.md` | Custom system prompts |
 | `~/.vcp/dev-buddy-chatroom.json` | Chatroom participant config |
-| `~/.claude/plans/ralph-{slug}.md` | Master plan — status, discovery, requirements, units table |
-| `~/.claude/plans/ralph/{slug}/unit-{N}.md` | Per-unit plan — implementation spec, attempts, backpressure |
+| `.vcp/plan/ralph-{slug}.md` | Master plan — status, discovery, requirements, units table |
+| `.vcp/plan/ralph/{slug}/unit-{N}.md` | Per-unit plan — implementation spec, attempts, backpressure |
 
 ## Migration
 

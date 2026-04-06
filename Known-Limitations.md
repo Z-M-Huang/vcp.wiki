@@ -104,7 +104,7 @@ The `ralph-stage-gate.ts` hook allows actions when no plan file, no status, or u
 - Stale plan files from previous runs may block standalone stage skills
 - If the plan file is corrupted, the hook silently allows everything
 
-**Mitigation:** Delete stale `ralph-*.md` plan files from `~/.claude/plans/` when starting fresh work. The hook is designed to fail open to avoid blocking unrelated work.
+**Mitigation:** Delete stale `ralph-*.md` plan files from `.vcp/plan/` when starting fresh work. The hook is designed to fail open to avoid blocking unrelated work.
 
 ### `--allowed-tools` only enforces for API executors
 

@@ -92,10 +92,10 @@ Multi-executor dispatch:
 
 ## Plan File Layout
 
-State lives in Claude Code's native `~/.claude/plans/` infrastructure:
+State lives in project-local `.vcp/plan/` directory:
 
 ```
-~/.claude/plans/
+{PROJECT}/.vcp/plan/
   ralph-{slug}.md              <- Master plan (status, discovery, requirements, units table, UAT results)
   ralph/{slug}/
     unit-1.md                  <- Per-unit implementation spec, attempts, backpressure
@@ -124,6 +124,9 @@ State lives in Claude Code's native `~/.claude/plans/` infrastructure:
 |------|-------|--------|----------|
 | 1 | ... | pending | 0 |
 | 2 | ... | pending | 0 |
+
+## Code Review
+(pending)
 
 ## UAT Results
 (pass/fail per scenario)
@@ -216,7 +219,12 @@ Each executor is a combination of role prompt + AI preset + model. The stage def
 
 ### 4. Stage Gate Enforcement
 
-The `ralph-stage-gate.ts` hook (PreToolUse on Skill|Bash) blocks out-of-sequence stage invocations by checking the master plan's **Status:** field. See [[Hooks Reference]] for details.
+Three hooks enforce pipeline integrity:
+- **`ralph-stage-gate.ts`** (PreToolUse on Skill|Bash) — blocks out-of-sequence stage invocations by checking the master plan's **Status:** field. Also runs precondition checks (e.g., decompose requires ACs and UATs to exist).
+- **`dispatch-gate.ts`** (PreToolUse on Edit|Write) — blocks modifications to checkpoint-stage plan files unless executor dispatch proof exists.
+- **`uat-completion-gate.ts`** (PreToolUse on Edit|Write) — blocks `uat→done` status transitions unless all UAT scenarios show PASS.
+
+See [[Hooks Reference]] for details.
 
 ### 5. Append to Plan File
 

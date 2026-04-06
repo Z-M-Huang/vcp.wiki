@@ -1,6 +1,6 @@
 # Hooks Reference
 
-Two plugins register hooks: **VCP** (4 hooks) and **Dev Buddy** (1 hook). All hooks are TypeScript files executed by Bun.
+Two plugins register hooks: **VCP** (4 hooks) and **Dev Buddy** (3 hooks). All hooks are TypeScript files executed by Bun.
 
 ## security-context.ts
 
@@ -177,7 +177,7 @@ Outputs JSON to stdout (shown to user via `systemMessage`):
 
 # Dev Buddy Hooks
 
-Dev Buddy registers **1 hook** via `plugins/dev-buddy/hooks/hooks.json`.
+Dev Buddy registers **3 hooks** via `plugins/dev-buddy/hooks/hooks.json`.
 
 ## ralph-stage-gate.ts
 
@@ -194,7 +194,7 @@ Dev Buddy registers **1 hook** via `plugins/dev-buddy/hooks/hooks.json`.
 ### Behavior
 
 1. Reads JSON from stdin (`{ tool_name, tool_input }`)
-2. Finds the most recent `ralph-*.md` master plan file in `~/.claude/plans/`
+2. Finds the most recent `ralph-*.md` master plan file in `.vcp/plan/` (under `CLAUDE_PROJECT_DIR`)
 3. Parses the **Status:** field from the plan
 4. For `Skill` tool calls: checks if the invoked dev-buddy skill matches the current status
 5. For `Bash` tool calls: checks if `--stage-type` in runner commands matches the current status
@@ -230,6 +230,18 @@ These skills are never blocked regardless of plan status:
 
 Non-dev-buddy skills (e.g., VCP skills) are always allowed.
 
+### Precondition Checks
+
+When the hook allows a stage skill (status matches), it also verifies the previous stage produced expected artifacts. These checks only fire on `Skill` calls, not `Bash` runner calls.
+
+| Current Status | Precondition | Failure Message |
+|---------------|-------------|-----------------|
+| `requirements` | `## Discovery` section is not `(pending)` | Complete /dev-buddy-discover first |
+| `decompose` | `## Requirements` section is not `(pending)` AND `### AC-N:` entries exist AND `### UAT-N:` entries exist | Complete /dev-buddy-requirements first |
+| `build` | Unit plan files (`unit-*.md`) exist in `ralph/{slug}/` | Complete /dev-buddy-decompose first |
+| `review` | All unit plan files have `**Status:** done` | All units must have Status: done |
+| `uat` | `**Verdict:** approved` exists in plan content | Complete /dev-buddy-code-review first |
+
 ### hooks.json Structure (Dev Buddy)
 
 ```json
@@ -245,6 +257,21 @@ Non-dev-buddy skills (e.g., VCP skills) are always allowed.
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/dispatch-gate.ts",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bun ${CLAUDE_PLUGIN_ROOT}/hooks/uat-completion-gate.ts",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }
@@ -253,7 +280,101 @@ Non-dev-buddy skills (e.g., VCP skills) are always allowed.
 
 ### Known Limitation
 
-The hook fails open, which means stale plan files from previous runs may block standalone stage skills. If a previous `ralph-*.md` plan has status `build` and you try to run `/dev-buddy-discover` standalone, it will be blocked. Delete or rename the stale plan file to resolve.
+The ralph-stage-gate hook fails open, which means stale plan files from previous runs may block standalone stage skills. If a previous `ralph-*.md` plan has status `build` and you try to run `/dev-buddy-discover` standalone, it will be blocked. Delete or rename the stale plan file to resolve.
+
+---
+
+## dispatch-gate.ts
+
+**Blocks plan file edits during checkpoint stages unless executor dispatch proof exists.**
+
+| Property | Value |
+|----------|-------|
+| Event | `PreToolUse` |
+| Trigger | `Edit\|Write` |
+| Timeout | 10 seconds |
+| Exit code | 0 = allow, 2 = block |
+| Command | `bun ${CLAUDE_PLUGIN_ROOT}/hooks/dispatch-gate.ts` |
+
+### Behavior
+
+1. Reads JSON from stdin (`{ tool_name, tool_input }`)
+2. Only intercepts `Edit`/`Write` calls targeting `.vcp/plan/ralph-*.md` master plan files
+3. Reads the plan file and parses the `**Status:**` field
+4. Only enforces for checkpoint statuses: `discover`, `requirements`, `decompose`
+5. Checks for dispatch proof at `.vcp/plan/.dispatch/{slug}-proof.json`
+
+### Fail-Open Design
+
+The hook allows the action (exit 0) when:
+- Input is unparseable
+- File is not a master plan (`ralph-*.md` under `.vcp/plan/`)
+- `Write` on a file that doesn't exist yet (initial creation)
+- Plan file cannot be read
+- Status is missing, unknown, or not a checkpoint status (`build`, `review`, `uat`, `done`)
+
+### Proof Validation
+
+When enforcement triggers, the hook validates:
+1. Proof file exists at `.vcp/plan/.dispatch/{slug}-proof.json`
+2. Proof is valid JSON with a `stage` field
+3. Proof stage matches the current plan status
+4. Proof has a valid `executor_type` (`subscription`, `api`, or `mixed`)
+5. For non-subscription executors: at least one output file exists in `/tmp/.vcp/oneshot/`
+
+### Checkpoint Statuses
+
+| Status | Requires Proof? |
+|--------|----------------|
+| `discover` | Yes |
+| `requirements` | Yes |
+| `decompose` | Yes |
+| `build` | No (not a checkpoint) |
+| `review` | No |
+| `uat` | No |
+| `done` | No |
+
+---
+
+## uat-completion-gate.ts
+
+**Blocks `uat→done` status transitions unless all UAT scenarios show PASS.**
+
+| Property | Value |
+|----------|-------|
+| Event | `PreToolUse` |
+| Trigger | `Edit\|Write` |
+| Timeout | 10 seconds |
+| Exit code | 0 = allow, 2 = block |
+| Command | `bun ${CLAUDE_PLUGIN_ROOT}/hooks/uat-completion-gate.ts` |
+
+### Behavior
+
+1. Reads JSON from stdin (`{ tool_name, tool_input }`)
+2. Only intercepts `Edit`/`Write` calls on `.vcp/plan/ralph-*.md` master plan files
+3. For `Edit`: checks if `old_string` contains `**Status:** uat` and `new_string` contains `**Status:** done`
+4. For `Write`: reads the existing file to check current status is `uat`, and checks if new content sets status to `done`
+5. Reads plan content and extracts all `### UAT-N:` definitions from `## Requirements`
+6. Finds the last `## UAT Results` section and extracts `PASS` entries
+7. Blocks if any defined UAT scenario lacks a PASS result
+
+### Fail-Open Design
+
+The hook allows the action (exit 0) when:
+- Input is unparseable
+- File is not a plan file
+- Edit is not a `uat→done` status transition
+- No UAT definitions found in the plan
+- Plan file cannot be read
+- Any unexpected error occurs
+
+### Output
+
+**When blocking (exit 2):** Writes to stderr:
+
+```
+[uat-completion-gate] BLOCKED: Cannot transition to 'done' — missing PASS for: UAT-2, UAT-3. All UAT scenarios defined in ## Requirements must show PASS in the last ## UAT Results section.
+```
 
 ---
 

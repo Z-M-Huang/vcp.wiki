@@ -92,10 +92,10 @@ flowchart TD
 
 ## 计划文件布局
 
-状态保存在 Claude Code 原生 `~/.claude/plans/` 基础设施中：
+状态保存在项目本地 `.vcp/plan/` 目录中：
 
 ```
-~/.claude/plans/
+{PROJECT}/.vcp/plan/
   ralph-{slug}.md              <- 主计划（状态、discovery、requirements、单元表、UAT 结果）
   ralph/{slug}/
     unit-1.md                  <- 逐单元实现规格、尝试次数、反压
@@ -124,6 +124,9 @@ flowchart TD
 |------|-------|--------|----------|
 | 1 | ... | pending | 0 |
 | 2 | ... | pending | 0 |
+
+## Code Review
+(pending)
 
 ## UAT Results
 （每个场景的通过/失败）
@@ -216,7 +219,12 @@ Ralph 循环在三个点暂停等待用户批准：
 
 ### 4. 阶段门控执行
 
-`ralph-stage-gate.ts` hook（PreToolUse on Skill|Bash）通过检查主计划的 **Status:** 字段来阻止乱序的阶段调用。详见 [[Hooks 参考|Hooks-Reference.zh]]。
+三个 hooks 保障 pipeline 完整性：
+- **`ralph-stage-gate.ts`**（PreToolUse on Skill|Bash）——通过检查主计划的 **Status:** 字段来阻止乱序的阶段调用。还会运行前置条件检查（例如，decompose 要求 AC 和 UAT 已存在）。
+- **`dispatch-gate.ts`**（PreToolUse on Edit|Write）——除非存在执行器分发证明，否则阻止修改检查点阶段的计划文件。
+- **`uat-completion-gate.ts`**（PreToolUse on Edit|Write）——除非所有 UAT 场景均显示 PASS，否则阻止 `uat→done` 状态转换。
+
+详见 [[Hooks 参考|Hooks-Reference.zh]]。
 
 ### 5. 追加到计划文件
 
