@@ -136,27 +136,30 @@ State lives in project-local `.vcp/plan/` directory:
 
 The master plan's **Status:** field tracks the current stage:
 
-| Status | Current Stage | Allowed Skill | Allowed `--stage-type` |
-|--------|--------------|---------------|----------------------|
-| `discover` | Discovery | `dev-buddy-discover` | `discovery` |
-| `requirements` | Requirements + UAT | `dev-buddy-requirements` | `ralph-requirements` |
-| `decompose` | Decomposition | `dev-buddy-decompose` | `decomposition` |
-| `build` | Build | `dev-buddy-build` | `ralph-build` |
-| `review` | Code Review | `dev-buddy-code-review` | `ralph-code-review` |
-| `uat` | UAT | `dev-buddy-uat` | `ralph-uat` |
-| `done` | Complete | (none — stage skills blocked) | (none) |
+| Status | Current Stage | Next Action |
+|--------|--------------|-------------|
+| `discover` | Discovery | `invoke_skill` → `dev-buddy-discover` |
+| `discover-review` | User approval gate | `user_checkpoint` → approve → `requirements` / reject → `discover` |
+| `requirements` | Requirements + UAT | `invoke_skill` → `dev-buddy-requirements` |
+| `requirements-review` | User approval gate | `user_checkpoint` → approve → `decompose` / reject → `requirements` |
+| `decompose` | Decomposition | `invoke_skill` → `dev-buddy-decompose` |
+| `decompose-review` | User approval gate | `user_checkpoint` → approve → `build` / reject → `decompose` |
+| `build` | Build | `invoke_skill` → `dev-buddy-build` |
+| `review` | Code Review | `invoke_skill` → `dev-buddy-code-review` |
+| `uat` | UAT | `invoke_skill` → `dev-buddy-uat` |
+| `done` | Complete | `done` |
 
 Skills always allowed regardless of status: `dev-buddy-ralph`, `dev-buddy-chatroom`, `dev-buddy-once`, `dev-buddy-config`.
 
 ## User Checkpoints
 
-The Ralph loop pauses for user approval at three points:
+The Ralph loop pauses for user approval at three points via review-gated statuses:
 
-- **After discovery** — Findings are printed into the session. User approves, rejects, or provides additional context.
-- **After requirements** — All ACs and UAT scenarios are printed into the session. User approves, rejects, or provides additional context. If rejected, the stage re-runs with feedback and re-presents the complete revised set.
-- **After decompose** — User reviews the unit breakdown and approves before implementation begins.
+- **`discover-review`** — After discovery, findings are presented. User approves (→ `requirements`) or requests changes (→ `discover` with `## Feedback` section).
+- **`requirements-review`** — After requirements, ACs and UAT scenarios are presented. User approves (→ `decompose`) or requests changes (→ `requirements` with `## Feedback` section).
+- **`decompose-review`** — After decomposition, unit breakdown is presented. User approves (→ `build`) or requests changes (→ `decompose` with `## Feedback` section).
 
-Each user checkpoint offers three options: **Approve**, **Reject**, or **I have additional context**.
+Each checkpoint is enforced by the state machine (`ralph-state-machine.ts`), which emits a `user_checkpoint` action with `approveStatus` and `rejectStatus` fields. The orchestrator reads the plan section, presents it, and writes the appropriate status based on user response.
 
 The orchestrator also escalates to the user when:
 - `max_build_attempts` or `max_outer_iterations` is exhausted
@@ -203,28 +206,46 @@ The tool registry maps between Anthropic and OpenAI tool name conventions:
 
 ## How Stage Skills Work
 
-### 1. Load Config
+### 1. Run stage-runner.ts
 
-Each skill reads `~/.vcp/dev-buddy.json` (v5 format) to determine which executors to use for its stage.
+For discovery, requirements, and decomposition stages, the skill invokes `stage-runner.ts` as a background subprocess:
 
-### 2. Resolve Executors
+```bash
+bun "${CLAUDE_PLUGIN_ROOT}/scripts/stage-runner.ts" \
+  --stage-type <type> --plan <path> --cwd "${CLAUDE_PROJECT_DIR}" --task-stdin <<< "<feature>"
+```
 
-Each executor is a combination of role prompt + AI preset + model. The stage definition is composed with the role prompt at dispatch time.
+The script handles the full dispatch+synthesize pipeline:
+1. Reads `~/.vcp/dev-buddy.json` → gets executors for the stage
+2. Reads `~/.vcp/ai-presets.json` → resolves preset details
+3. Composes system prompts (stage definition + role prompt)
+4. Builds per-stage task input (feature description + prior stage context from plan)
+5. Segments executors by `parallel` flag into ordered groups
+6. Dispatches each segment:
+   - **Subscription:** `claude -p` CLI (non-interactive mode)
+   - **API:** `api-task-runner.ts` subprocess with `--stage-type`, `--system-prompt`, `--allowed-tools`
+   - **CLI:** `one-shot-runner.ts --output-id` subprocess
+7. Passes collected outputs to the synthesizer (last non-parallel executor)
+8. Returns structured JSON on stdout
 
-### 3. Dispatch
+### 2. Validate
 
-- **Subscription:** `Task(subagent_type: "general-purpose", model, prompt)` with stage definition + role prompt composed
-- **API:** `api-task-runner.ts` subprocess with `--stage-type`, `--system-prompt <role-name>`, `--allowed-tools`
-- **CLI:** `one-shot-runner.ts` subprocess with CLI tool command
+The skill reads the stage-runner output and validates against stage-specific gates in the main context.
+
+### 3. Write + Set Status
+
+The skill writes the synthesized output to the plan file and sets the appropriate status:
+- **Orchestrated** (via `/dev-buddy-ralph`): writes `*-review` status (e.g., `discover-review`)
+- **Standalone** (direct skill invocation): presents to user via AskUserQuestion, writes the next status on approval
 
 ### 4. Stage Gate Enforcement
 
-Three hooks enforce pipeline integrity:
-- **`ralph-stage-gate.ts`** (PreToolUse on Skill|Bash) — blocks out-of-sequence stage invocations by checking the master plan's **Status:** field. Also runs precondition checks (e.g., decompose requires ACs and UATs to exist).
-- **`dispatch-gate.ts`** (PreToolUse on Edit|Write) — blocks modifications to checkpoint-stage plan files unless executor dispatch proof exists.
-- **`uat-completion-gate.ts`** (PreToolUse on Edit|Write) — blocks `uat→done` status transitions unless all UAT scenarios show PASS.
+Pipeline integrity is enforced by the ralph state machine (`ralph-state-machine.ts`):
+- **Status sequencing** — `computeNextAction()` returns the correct skill for the current status. Review-gated statuses (`discover-review`, `requirements-review`, `decompose-review`) emit `user_checkpoint` actions.
+- **Precondition checks** — `checkPreconditions()` verifies prior stage artifacts exist before allowing progression (e.g., `## Discovery` must exist before requirements, unit files must exist before build).
+- **Post-invocation verification** — The orchestrator (`dev-buddy-ralph`) verifies the stage skill wrote the correct `*-review` status and corrects it if needed.
 
-See [[Hooks Reference]] for details.
+> **Note:** The three enforcement hooks (`ralph-stage-gate.ts`, `dispatch-gate.ts`, `uat-completion-gate.ts`) were removed in v0.5.0. See [[Hooks Reference]] for migration details.
 
 ### 5. Append to Plan File
 

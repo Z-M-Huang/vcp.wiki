@@ -36,7 +36,7 @@ Stage Skills dispatch executors with structural enforcement
 /dev-buddy-ralph Add user authentication with JWT
 ```
 
-This runs the full Ralph loop: discovery -> requirements + UAT design -> decomposition -> build (inner loop) -> code review -> UAT (outer loop). The orchestrator manages loop logic, pausing for user approval after decomposition and escalating on max attempts.
+This runs the full Ralph loop: discovery -> requirements + UAT design -> decomposition -> build (inner loop) -> code review -> UAT (outer loop). The orchestrator pauses for user approval after discovery, requirements, and decomposition, and escalates on max attempts.
 
 ## Configuration
 
