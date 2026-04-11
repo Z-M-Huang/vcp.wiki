@@ -89,7 +89,7 @@
 | 设置 | 默认值 | 描述 |
 |------|--------|------|
 | `max_iterations` | 10 | code review 最大修复/重审迭代 |
-| `max_build_attempts` | 3 | 每个单元的最大 build 重试次数 |
+| `max_build_attempts` | 3 | 每个单元的最大 build 重试次数（由 `build-loop-runner.ts` 机械执行） |
 | `max_outer_iterations` | 3 | 最大 UAT 外循环迭代（UAT -> BUILD -> REVIEW -> UAT） |
 | `max_discovery_iterations` | 3 | discovery 内部对抗性验证最大迭代 |
 | `max_requirements_iterations` | 3 | requirements 内部对抗性验证最大迭代 |

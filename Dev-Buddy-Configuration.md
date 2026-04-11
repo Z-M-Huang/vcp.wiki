@@ -96,7 +96,7 @@ v5 has a single `ralph` pipeline defining the stage execution order:
 }
 ```
 
-The Ralph orchestrator (`/dev-buddy-ralph`) manages the loop logic (inner build loop + outer UAT loop) — the pipeline array defines the linear stage sequence, and the orchestrator handles branching based on review/UAT verdicts.
+The Ralph orchestrator (`/dev-buddy-ralph`) manages the loop logic (inner build loop + outer UAT loop) — the pipeline array defines the linear stage sequence, and the orchestrator handles branching based on review/UAT verdicts. The build inner loop is fully mechanical via `build-loop-runner.ts` — the orchestrator calls it once, and the runner loops internally: queries the state machine, dispatches each unit to the configured executor via `stage-runner.ts`, runs backpressure, and writes unit status to disk.
 
 ### Settings
 

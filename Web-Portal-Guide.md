@@ -62,7 +62,8 @@ Each executor in a stage has a **Parallel** toggle:
 - **OFF** — runs sequentially after parallel group completes
 
 - **Synthesizer badge:** When a stage has multiple executors, the last row shows a "Synthesizer" badge. Its parallel checkbox is automatically disabled.
-- **Max executors:** The implementation stage's "Add Executor" button is disabled (max 1 executor).
+- **Max executors:** Singleton stages (`ralph-build`, `ralph-uat`) allow max 1 executor. The "Add Executor" button is disabled for these stages.
+- **Parallel toggle hidden:** For singleton stages (`ralph-build`, `ralph-uat`), the parallel checkbox is hidden since these stages always have a single executor.
 
 ### Pipelines
 

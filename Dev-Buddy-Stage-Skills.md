@@ -27,60 +27,93 @@ config:
 ---
 flowchart TD
     START(["/dev-buddy-ralph"]) --> INIT["Create plan file + stage tasks"]
-    INIT --> D
+    INIT --> Q1
 
-    D["DISCOVER — multi-AI executors"]
-    D --> D_VAL{"Adversarial<br/>validation"}
+    Q1[["CC → Bash: ralph-state-machine.ts --action next<br/>⬇ JSON: next action + state"]]
+
+    Q1 -->|"invoke_skill: discover"| D
+    D["DISCOVER — multi-AI executors<br/>🔧 CC → Bash: stage-runner.ts"]
+    D --> D_VAL{"Adversarial<br/>validation<br/>🔧 CC validates<br/>synthesis"}
     D_VAL -->|fail, retries left| D
-    D_VAL -->|pass / exhausted| D_UC{"User<br/>Checkpoint"}
-    D_UC -->|Approve| R
+    D_VAL -->|pass / exhausted| D_UC{"User<br/>Checkpoint<br/>🔧 CC → AskUser"}
+    D_UC -->|Approve| Q1
     D_UC -->|Reject / Context| D
 
-    R["REQUIREMENTS + UAT — multi-AI executors"]
+    Q1 -->|"invoke_skill: requirements"| R
+    R["REQUIREMENTS + UAT — multi-AI executors<br/>🔧 CC → Bash: stage-runner.ts"]
     R --> R_VAL{"Adversarial<br/>validation<br/>6 backpressure gates"}
     R_VAL -->|fail, retries left| R
     R_VAL -->|pass / exhausted| R_UC{"User<br/>Checkpoint"}
-    R_UC -->|Approve| DC
+    R_UC -->|Approve| Q1
     R_UC -->|Reject / Context| R
 
-    DC["DECOMPOSE — multi-AI executors"]
-    DC --> DC_VAL{"Adversarial<br/>validation"}
+    Q1 -->|"invoke_skill: decompose"| DC
+    DC["DECOMPOSE — multi-AI executors<br/>🔧 CC → Bash: stage-runner.ts"]
+    DC --> DC_VAL{"Adversarial<br/>validation<br/>+ section check"}
     DC_VAL -->|fail, retries left| DC
     DC_VAL -->|pass / exhausted| DC_UC{"User<br/>Checkpoint"}
-    DC_UC -->|Approve| BUILD
+    DC_UC -->|Approve| Q1
     DC_UC -->|Reject / Context| DC
 
-    BUILD["BUILD — per-unit fresh context + implement"]
-    BUILD --> BP{"Backpressure<br/>test, typecheck, lint"}
-    BP -->|fail, attempts left| BUILD
-    BP -->|pass| MORE{"More<br/>units?"}
-    MORE -->|yes| BUILD
-    MORE -->|all done| CR
+    Q1 -->|"invoke_skill: ralph-build"| BUILD_ENTRY
 
-    CR["CODE REVIEW — multi-AI AC tracing"]
-    CR -->|approved| UAT
-    CR -->|needs_changes| BUILD
+    subgraph BUILD_MECHANICAL["build-loop-runner.ts — no orchestrator LLM in control loop"]
+        BUILD_ENTRY["CC → Bash: build-loop-runner.ts<br/>(single call, owns entire build loop)"]
+        B_SM["import: state-machine main ⟶ next unit"]
+        B_DISPATCH["subprocess: stage-runner.ts<br/>⟶ configured executor"]
+        B_BP{"spawnSync: backpressure<br/>test, typecheck, lint"}
+        B_WRITE_PASS["Write Status: done<br/>+ Attempts to unit file"]
+        B_WRITE_FAIL["Write Status: pending/failed<br/>+ Attempts to unit file"]
+        B_MORE{"More<br/>units?"}
+
+        BUILD_ENTRY --> B_SM
+        B_SM --> B_DISPATCH
+        B_DISPATCH --> B_BP
+        B_BP -->|fail, attempts left| B_WRITE_FAIL
+        B_WRITE_FAIL --> B_SM
+        B_BP -->|pass| B_WRITE_PASS
+        B_WRITE_PASS --> B_MORE
+        B_MORE -->|yes| B_SM
+    end
+
+    B_MORE -->|"all done ⟶ JSON: build_loop_complete"| Q1
+
+    Q1 -->|"invoke_skill: review"| CR
+    CR["CODE REVIEW — multi-AI flow tracing<br/>🔧 CC → Bash: stage-runner.ts"]
+    CR -->|approved| Q1
+    CR -->|needs_changes| BUILD_ENTRY
     CR -->|rejected| STOP([Escalate to User])
 
-    UAT["UAT — Playwright + full backpressure"]
+    Q1 -->|"invoke_skill: uat"| UAT
+    UAT["UAT — Playwright + full backpressure<br/>🔧 CC → Bash: stage-runner.ts"]
     UAT -->|all pass| DONE([Done])
-    UAT -->|any fail| BUILD
+    UAT -->|any fail| BUILD_ENTRY
 ```
+
+**Script enforcement boundaries:**
+- **ralph-state-machine.ts** (passive) — Computes next action when queried. CC calls it via Bash before every stage transition. Reads plan + unit files, returns JSON with the next action. Never drives execution.
+- **stage-runner.ts** (dispatch) — Multi-executor dispatcher. CC calls it via Bash for all 6 stages. Loads config, resolves system prompts, spawns executors (subscription/API/CLI), synthesizes outputs.
+- **build-loop-runner.ts** (mechanical loop) — Owns the entire build inner loop. CC calls it once via Bash; it loops internally: queries SM (import), dispatches executor (subprocess to stage-runner), runs backpressure (spawnSync), writes unit status (fs). Returns one JSON blob when done.
+- **CC Main Process** (LLM) — Drives the outer pipeline: queries SM, invokes scripts, validates synthesis, presents user checkpoints, replays task operations. Does NOT execute the build inner loop.
 
 ### Inner Loop (BUILD -> CODE REVIEW)
 
-Per unit of work:
-1. Read unit plan file from disk (fresh context)
-2. Dispatch single implementer executor
-3. Orchestrator independently runs backpressure (tests, types, lint)
-4. If pass: mark done, next unit
-5. If fail: append failure details, retry with fresh context (up to `max_build_attempts`)
+The build inner loop is fully mechanical via `build-loop-runner.ts` — no orchestrator LLM in the control loop:
+
+1. CC calls `build-loop-runner.ts` once via Bash
+2. The runner queries the state machine (import) for the next unit
+3. Dispatches the unit to the configured executor via `stage-runner.ts` (subprocess)
+4. Runs backpressure mechanically (spawnSync: tests, types, lint)
+5. Writes unit status to disk (`done`, `pending` for retry, or `failed`)
+6. Repeats until all units are done or blocked
+7. Returns a single JSON result to the orchestrator with task operations to replay
 
 ### Review Gate (CODE REVIEW)
 
 Multi-executor dispatch:
-- Each reviewer independently traces ACs to code (file:line evidence)
-- Orchestrator synthesizes findings
+- Each reviewer traces ACs at three levels: point check (file:line), flow check (hop-by-hop data path verification), intent check (authoritative source constraints)
+- Stub/orphan detection classifies new functions as connected, stub, or orphan
+- Orchestrator synthesizes findings and runs post-review source verification against binding constraints from ADRs/wiki
 - Verdict: **approved** -> UAT, **needs_changes** -> back to BUILD, **rejected** -> user
 
 ### Outer Loop (UAT)
@@ -159,7 +192,7 @@ The Ralph loop pauses for user approval at three points via review-gated statuse
 - **`requirements-review`** — After requirements, ACs and UAT scenarios are presented. User approves (→ `decompose`) or requests changes (→ `requirements` with `## Feedback` section).
 - **`decompose-review`** — After decomposition, unit breakdown is presented. User approves (→ `build`) or requests changes (→ `decompose` with `## Feedback` section).
 
-Each checkpoint is enforced by the state machine (`ralph-state-machine.ts`), which emits a `user_checkpoint` action with `approveStatus` and `rejectStatus` fields. The orchestrator reads the plan section, presents it, and writes the appropriate status based on user response.
+Each checkpoint is enforced by the state machine (`ralph-state-machine.ts`), which emits a `user_checkpoint` action with an `approveStatus` field. The stage skill already obtains user approval via AskUserQuestion before writing the `-review` status. The orchestrator auto-advances by writing `approveStatus` to the plan — it does not re-ask the user.
 
 The orchestrator also escalates to the user when:
 - `max_build_attempts` or `max_outer_iterations` is exhausted
@@ -169,10 +202,12 @@ The orchestrator also escalates to the user when:
 
 | Layer | Catches | Mechanism |
 |-------|---------|-----------|
-| Unit plan prompt | Intent drift | Implementer reads from disk, follows exactly |
+| Unit plan + contracts | Intent drift, incomplete wiring | Data flow traces, interface contracts, authoritative sources |
 | Mechanical backpressure | Compilation, type, lint errors | Orchestrator runs tests/typecheck/lint after each unit |
+| Orchestrator section check | Incomplete decomposition | Mechanical grep for required sections in unit files |
 | Orchestrator verify | Subagent false self-reports | Orchestrator independently confirms backpressure results |
-| Code review (multi-AI) | Semantic drift, integration gaps | Multiple reviewers trace ACs to file:line evidence |
+| Orchestrator source probe | External truth violations | Post-review binding constraint verification |
+| Code review (multi-AI) | Semantic drift, integration gaps, orphan code | Flow tracing (3-level), stub detection, cross-unit integration |
 | UAT (Playwright) | Real user scenario failures | Tests designed in requirements, run in UAT stage |
 | User checkpoint | Everything above missed | User approves after decompose, on exhaustion |
 | TaskManagement | Process compliance (no skipping) | Task dependency chain prevents stage regression |
@@ -208,7 +243,7 @@ The tool registry maps between Anthropic and OpenAI tool name conventions:
 
 ### 1. Run stage-runner.ts
 
-For discovery, requirements, and decomposition stages, the skill invokes `stage-runner.ts` as a background subprocess:
+For discovery, requirements, decomposition, code review, and UAT stages, the skill invokes `stage-runner.ts` as a background subprocess:
 
 ```bash
 bun "${CLAUDE_PLUGIN_ROOT}/scripts/stage-runner.ts" \
@@ -227,6 +262,8 @@ The script handles the full dispatch+synthesize pipeline:
    - **CLI:** `one-shot-runner.ts --output-id` subprocess
 7. Passes collected outputs to the synthesizer (last non-parallel executor)
 8. Returns structured JSON on stdout
+
+**Build stage exception:** The build stage does NOT use `stage-runner.ts` directly from the orchestrator. Instead, the orchestrator calls `build-loop-runner.ts`, which owns the entire build inner loop mechanically. The runner queries the state machine (import), dispatches each unit to the configured executor via `stage-runner.ts` (subprocess), runs backpressure (spawnSync), and writes unit status to disk. It returns a single JSON result when all units are done (or blocked/failed).
 
 ### 2. Validate
 
@@ -274,3 +311,7 @@ Multiple executors can be assigned to review and analysis stages. Different AI m
 - Orchestrator creates one task per stage with `blockedBy` chaining
 - Build creates one task per unit
 - `TaskList()` enables resume after context compaction
+
+### 6. External Truth Anchoring
+
+Discovery audits authoritative documents (ADRs, wiki, specs) for the feature area. Contradictions between docs and code are surfaced as explicit findings. Requirements must resolve contradictions before defining ACs using source precedence (`ADR > specs > wiki > README`). Unit files carry binding constraints from external sources that code review verifies independently.

@@ -27,60 +27,93 @@ config:
 ---
 flowchart TD
     START(["/dev-buddy-ralph"]) --> INIT["创建计划文件 + 阶段任务"]
-    INIT --> D
+    INIT --> Q1
 
-    D["DISCOVER — 多 AI 执行器"]
-    D --> D_VAL{"对抗性<br/>验证"}
+    Q1[["CC → Bash: ralph-state-machine.ts --action next<br/>⬇ JSON: 下一步动作 + 状态"]]
+
+    Q1 -->|"invoke_skill: discover"| D
+    D["DISCOVER — 多 AI 执行器<br/>🔧 CC → Bash: stage-runner.ts"]
+    D --> D_VAL{"对抗性<br/>验证<br/>🔧 CC 验证<br/>合成结果"}
     D_VAL -->|失败，剩余重试| D
-    D_VAL -->|通过 / 耗尽| D_UC{"用户<br/>检查点"}
-    D_UC -->|批准| R
+    D_VAL -->|通过 / 耗尽| D_UC{"用户<br/>检查点<br/>🔧 CC → AskUser"}
+    D_UC -->|批准| Q1
     D_UC -->|拒绝 / 补充上下文| D
 
-    R["REQUIREMENTS + UAT — 多 AI 执行器"]
+    Q1 -->|"invoke_skill: requirements"| R
+    R["REQUIREMENTS + UAT — 多 AI 执行器<br/>🔧 CC → Bash: stage-runner.ts"]
     R --> R_VAL{"对抗性<br/>验证<br/>6 个反压门控"}
     R_VAL -->|失败，剩余重试| R
     R_VAL -->|通过 / 耗尽| R_UC{"用户<br/>检查点"}
-    R_UC -->|批准| DC
+    R_UC -->|批准| Q1
     R_UC -->|拒绝 / 补充上下文| R
 
-    DC["DECOMPOSE — 多 AI 执行器"]
-    DC --> DC_VAL{"对抗性<br/>验证"}
+    Q1 -->|"invoke_skill: decompose"| DC
+    DC["DECOMPOSE — 多 AI 执行器<br/>🔧 CC → Bash: stage-runner.ts"]
+    DC --> DC_VAL{"对抗性<br/>验证<br/>+ 章节检查"}
     DC_VAL -->|失败，剩余重试| DC
     DC_VAL -->|通过 / 耗尽| DC_UC{"用户<br/>检查点"}
-    DC_UC -->|批准| BUILD
+    DC_UC -->|批准| Q1
     DC_UC -->|拒绝 / 补充上下文| DC
 
-    BUILD["BUILD — 逐单元全新上下文 + 实现"]
-    BUILD --> BP{"反压<br/>test, typecheck, lint"}
-    BP -->|失败，剩余尝试| BUILD
-    BP -->|通过| MORE{"更多<br/>单元?"}
-    MORE -->|是| BUILD
-    MORE -->|全部完成| CR
+    Q1 -->|"invoke_skill: ralph-build"| BUILD_ENTRY
 
-    CR["CODE REVIEW — 多 AI AC 追踪"]
-    CR -->|approved| UAT
-    CR -->|needs_changes| BUILD
+    subgraph BUILD_MECHANICAL["build-loop-runner.ts — 控制循环中无编排器 LLM"]
+        BUILD_ENTRY["CC → Bash: build-loop-runner.ts<br/>(单次调用，拥有整个构建循环)"]
+        B_SM["import: state-machine main ⟶ 下一单元"]
+        B_DISPATCH["subprocess: stage-runner.ts<br/>⟶ 已配置的执行器"]
+        B_BP{"spawnSync: 反压<br/>test, typecheck, lint"}
+        B_WRITE_PASS["写入 Status: done<br/>+ Attempts 到单元文件"]
+        B_WRITE_FAIL["写入 Status: pending/failed<br/>+ Attempts 到单元文件"]
+        B_MORE{"更多<br/>单元?"}
+
+        BUILD_ENTRY --> B_SM
+        B_SM --> B_DISPATCH
+        B_DISPATCH --> B_BP
+        B_BP -->|失败，剩余尝试| B_WRITE_FAIL
+        B_WRITE_FAIL --> B_SM
+        B_BP -->|通过| B_WRITE_PASS
+        B_WRITE_PASS --> B_MORE
+        B_MORE -->|是| B_SM
+    end
+
+    B_MORE -->|"全部完成 ⟶ JSON: build_loop_complete"| Q1
+
+    Q1 -->|"invoke_skill: review"| CR
+    CR["CODE REVIEW — 多 AI 流追踪<br/>🔧 CC → Bash: stage-runner.ts"]
+    CR -->|approved| Q1
+    CR -->|needs_changes| BUILD_ENTRY
     CR -->|rejected| STOP([升级给用户])
 
-    UAT["UAT — Playwright + 完整反压"]
+    Q1 -->|"invoke_skill: uat"| UAT
+    UAT["UAT — Playwright + 完整反压<br/>🔧 CC → Bash: stage-runner.ts"]
     UAT -->|全部通过| DONE([完成])
-    UAT -->|任意失败| BUILD
+    UAT -->|任意失败| BUILD_ENTRY
 ```
+
+**脚本执行边界：**
+- **ralph-state-machine.ts**（被动）— 被查询时计算下一步动作。CC 在每次阶段转换前通过 Bash 调用它。读取计划 + 单元文件，返回 JSON 格式的下一步动作。从不主动驱动执行。
+- **stage-runner.ts**（分发）— 多执行器分发器。CC 通过 Bash 为全部 6 个阶段调用它。加载配置，解析系统提示词，生成执行器（subscription/API/CLI），合成输出。
+- **build-loop-runner.ts**（机械循环）— 拥有整个构建内循环。CC 通过 Bash 调用一次；它在内部循环：查询 SM（import），分发执行器（subprocess 到 stage-runner），运行反压（spawnSync），写入单元状态（fs）。完成时返回一个 JSON 数据包。
+- **CC 主进程**（LLM）— 驱动外层 pipeline：查询 SM，调用脚本，验证合成结果，展示用户检查点，回放任务操作。不执行构建内循环。
 
 ### 内循环（BUILD -> CODE REVIEW）
 
-逐单元工作：
-1. 从磁盘读取单元计划文件（全新上下文）
-2. 分发单一实现执行器
-3. 编排器独立运行反压（测试、类型检查、lint）
-4. 通过：标记完成，下一个单元
-5. 失败：追加失败详情，全新上下文重试（上限 `max_build_attempts`）
+构建内循环通过 `build-loop-runner.ts` 完全机械化——控制循环中无编排器 LLM：
+
+1. CC 通过 Bash 调用 `build-loop-runner.ts` 一次
+2. Runner 查询状态机（import）获取下一个单元
+3. 通过 `stage-runner.ts`（subprocess）将单元分发到已配置的执行器
+4. 机械运行反压（spawnSync：测试、类型检查、lint）
+5. 将单元状态写入磁盘（`done`、`pending` 重试或 `failed`）
+6. 重复直到所有单元完成或被阻塞
+7. 向编排器返回单个 JSON 结果，包含需要回放的任务操作
 
 ### 评审门控（CODE REVIEW）
 
 多执行器分发：
-- 每个评审者独立追踪 AC 到代码（file:line 证据）
-- 编排器综合发现
+- 每个评审者在三个层级追踪 AC：定点检查（file:line）、流检查（逐跳数据路径验证）、意图检查（权威来源约束）
+- 桩/孤立代码检测将新函数分类为已连接、桩或孤立
+- 编排器综合发现并对 ADR/wiki 的绑定约束执行审后来源验证
 - 裁定：**approved** -> UAT，**needs_changes** -> 回到 BUILD，**rejected** -> 用户
 
 ### 外循环（UAT）
@@ -166,10 +199,12 @@ Ralph 循环在三个点暂停等待用户批准：
 
 | 层 | 捕获 | 机制 |
 |----|------|------|
-| 单元计划提示词 | 意图漂移 | 实现者从磁盘读取，严格遵循 |
+| 单元计划 + 合约 | 意图漂移、不完整接线 | 数据流追踪、接口合约、权威来源 |
 | 机械反压 | 编译、类型、lint 错误 | 编排器在每个单元后运行测试/类型检查/lint |
+| 编排器节检查 | 不完整分解 | 机械 grep 检查单元文件中的必需节 |
 | 编排器验证 | 子 agent 虚假自我报告 | 编排器独立确认反压结果 |
-| 代码评审（多 AI） | 语义漂移、集成空白 | 多个评审者追踪 AC 到 file:line 证据 |
+| 编排器来源探测 | 外部真相违反 | 审后绑定约束验证 |
+| 代码评审（多 AI） | 语义漂移、集成空白、孤立代码 | 流追踪（三级）、桩检测、跨单元集成 |
 | UAT（Playwright） | 真实用户场景失败 | 需求阶段设计的测试，UAT 阶段运行 |
 | 用户检查点 | 以上全部遗漏的 | 用户在 decompose 后、耗尽时批准 |
 | TaskManagement | 流程合规（不跳步） | 任务依赖链防止阶段回退 |
@@ -219,12 +254,14 @@ Ralph 循环在三个点暂停等待用户批准：
 
 ### 4. 阶段门控执行
 
-三个 hooks 保障 pipeline 完整性：
-- **`ralph-stage-gate.ts`**（PreToolUse on Skill|Bash）——通过检查主计划的 **Status:** 字段来阻止乱序的阶段调用。还会运行前置条件检查（例如，decompose 要求 AC 和 UAT 已存在）。
-- **`dispatch-gate.ts`**（PreToolUse on Edit|Write）——除非存在执行器分发证明，否则阻止修改检查点阶段的计划文件。
-- **`uat-completion-gate.ts`**（PreToolUse on Edit|Write）——除非所有 UAT 场景均显示 PASS，否则阻止 `uat→done` 状态转换。
+Pipeline 完整性由 ralph 状态机（`ralph-state-machine.ts`）执行：
+- **状态排序** — `computeNextAction()` 为当前状态返回正确的 skill。Review 门控状态（`discover-review`、`requirements-review`、`decompose-review`）发出 `user_checkpoint` 动作。
+- **前置条件检查** — `checkPreconditions()` 在允许进入下一阶段前验证上一阶段的产物是否存在（例如，requirements 之前必须有 `## Discovery`，build 之前必须有单元文件）。
+- **调用后验证** — 编排器（`dev-buddy-ralph`）验证阶段 skill 写入了正确的 `*-review` 状态，如有需要则修正。
 
-详见 [[Hooks 参考|Hooks-Reference.zh]]。
+**构建阶段特例：** 编排器调用 `build-loop-runner.ts`，它通过导入状态机、子进程调用 `stage-runner.ts`、spawnSync 运行反压、写入单元状态来机械化拥有整个构建内循环。
+
+> **注意：** 三个执行 hooks（`ralph-stage-gate.ts`、`dispatch-gate.ts`、`uat-completion-gate.ts`）已在 v0.5.0 中移除。详见 [[Hooks 参考|Hooks-Reference.zh]]。
 
 ### 5. 追加到计划文件
 
@@ -253,3 +290,7 @@ Ralph 循环在三个点暂停等待用户批准：
 - 编排器为每个阶段创建一个任务，带 `blockedBy` 链
 - Build 为每个单元创建一个任务
 - `TaskList()` 支持上下文压缩后恢复
+
+### 6. 外部真相锚定
+
+Discovery 审计功能区域的权威文档（ADR、wiki、规格说明）。文档与代码之间的矛盾作为明确发现被呈现。Requirements 必须在定义 AC 之前使用来源优先级（`ADR > 规格说明 > wiki > README`）解决矛盾。单元文件携带来自外部来源的绑定约束，代码评审独立验证。
