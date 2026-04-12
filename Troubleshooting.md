@@ -105,6 +105,18 @@ This manually injects the rules. It works reliably because skills use a differen
 
 **Fix:** Start a fresh pipeline run. The stage skill creates the team automatically on first run. If it persists, delete `.vcp/task/` first.
 
+### Monitoring Stage Progress During Long Runs
+
+**Symptoms:** A multi-executor stage (discovery, requirements, etc.) is running for a long time with no visible output.
+
+**Solution:** Poll the progress file from another terminal:
+
+```bash
+cat .vcp/plan/.state/stage-progress-discovery-*.json | jq '{completed, failed, total, executors: [.executors[] | {index, status, duration_s}]}'
+```
+
+The file updates atomically as each executor completes. A file with `finished_at: null` means the stage is still running. Fields `completed` and `failed` show how many executors have finished.
+
 ### API Preset Timeout
 
 **Symptoms:** An API stage fails with a timeout error.

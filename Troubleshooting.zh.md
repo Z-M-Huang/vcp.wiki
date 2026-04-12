@@ -56,6 +56,18 @@
 
 **修复：** 删除 `.vcp/task/` 后重新开始。
 
+### 监控长时间运行的阶段进度
+
+**症状：** 多执行器阶段（discovery、requirements 等）长时间运行，无可见输出。
+
+**解决方案：** 从另一个终端轮询进度文件：
+
+```bash
+cat .vcp/plan/.state/stage-progress-discovery-*.json | jq '{completed, failed, total, executors: [.executors[] | {index, status, duration_s}]}'
+```
+
+文件在每个执行器完成时原子更新。`finished_at: null` 表示阶段仍在运行。`completed` 和 `failed` 显示已完成的执行器数量。
+
 ### API 预设超时
 
 **修复选项：**

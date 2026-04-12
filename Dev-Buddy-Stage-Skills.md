@@ -263,6 +263,14 @@ The script handles the full dispatch+synthesize pipeline:
 7. Passes collected outputs to the synthesizer (last non-parallel executor)
 8. Returns structured JSON on stdout
 
+**Progress tracking:** During execution, the stage runner writes a progress file to `.vcp/plan/.state/stage-progress-{stageType}-{pid}.json`. This file updates atomically as each executor transitions through `pending → running → done | failed`. You can poll this file from another terminal to monitor progress during long-running multi-executor stages:
+
+```bash
+cat .vcp/plan/.state/stage-progress-discovery-*.json | jq '{completed, failed, total, executors: [.executors[] | {index, status, duration_s}]}'
+```
+
+The file includes `finished_at` and `outcome` fields to distinguish active runs from completed ones. Stderr progress lines (`[N/TOTAL] executor IDX ... done (Xs)`) are emitted for multi-executor stages only (single-executor builds produce no extra output).
+
 **Build stage exception:** The build stage does NOT use `stage-runner.ts` directly from the orchestrator. Instead, the orchestrator calls `build-loop-runner.ts`, which owns the entire build inner loop mechanically. The runner queries the state machine (import), dispatches each unit to the configured executor via `stage-runner.ts` (subprocess), runs backpressure (spawnSync), and writes unit status to disk. It returns a single JSON result when all units are done (or blocked/failed).
 
 ### 2. Validate

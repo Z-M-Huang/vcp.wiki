@@ -252,6 +252,14 @@ Ralph 循环在三个点暂停等待用户批准：
 - **API：** `api-task-runner.ts` 子进程，带 `--stage-type`、`--system-prompt <角色名>`、`--allowed-tools`
 - **CLI：** `one-shot-runner.ts` 子进程，使用 CLI 工具命令
 
+**进度跟踪：** 执行期间，stage runner 将进度文件写入 `.vcp/plan/.state/stage-progress-{stageType}-{pid}.json`。该文件在每个执行器状态转换时原子更新（`pending → running → done | failed`）。可从另一个终端轮询此文件以监控长时间运行的多执行器阶段：
+
+```bash
+cat .vcp/plan/.state/stage-progress-discovery-*.json | jq '{completed, failed, total, executors: [.executors[] | {index, status, duration_s}]}'
+```
+
+文件包含 `finished_at` 和 `outcome` 字段，用于区分活跃运行和已完成运行。Stderr 进度行（`[N/TOTAL] executor IDX ... done (Xs)`）仅在多执行器阶段输出（单执行器构建不产生额外输出）。
+
 ### 4. 阶段门控执行
 
 Pipeline 完整性由 ralph 状态机（`ralph-state-machine.ts`）执行：
