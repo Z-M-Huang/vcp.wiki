@@ -33,23 +33,25 @@ Connects to any Anthropic-compatible or OpenAI-compatible endpoint. Requires an 
 }
 ```
 
-API presets use a per-invocation task runner (`api-task-runner.ts`) that routes to either the Anthropic Claude Agent SDK or the OpenAI Codex SDK based on the `protocol` field, runs one task, outputs JSON to stdout, and exits. Each invocation is independent — multiple instances run in parallel safely.
+API presets use a per-invocation task runner (`api-task-runner.ts`) that uses the Vercel AI SDK with the appropriate provider constructor based on the `protocol` field, runs one task, outputs JSON to stdout, and exits. Each invocation is independent — multiple instances run in parallel safely. Tools (read, write, edit, bash, glob, grep) are provided by the `agentool` library.
 
 **Optional API fields:**
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API protocol — determines which SDK and env vars are used |
+| `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API protocol — determines which Vercel AI SDK provider constructor is used |
 | `reasoning_effort` | string | — | OpenAI only: `'minimal'`, `'low'`, `'medium'`, `'high'`, or `'xhigh'` |
 | `max_output_tokens` | number | 16384 | OpenAI only: maximum output tokens per API call. Must be a positive integer ≤ 1,000,000 |
 | `timeout_ms` | number | 300000 | Per-task wall-clock timeout in milliseconds (default 5 min) |
 
 **Protocol routing:**
 
-| Protocol | SDK | Auth Env Var | Base URL Env Var |
-|----------|-----|-------------|-----------------|
-| `anthropic` (default) | Claude Agent SDK | `ANTHROPIC_API_KEY` | `ANTHROPIC_BASE_URL` |
-| `openai` | OpenAI Codex SDK | `CODEX_API_KEY` | `OPENAI_BASE_URL` |
+| Protocol | Vercel AI SDK Provider | API Style |
+|----------|----------------------|-----------|
+| `anthropic` (default) | `@ai-sdk/anthropic` | Anthropic Messages API |
+| `openai` | `@ai-sdk/openai` (Chat Completions) | OpenAI Chat Completions API |
+
+Credentials (`api_key`, `base_url`) are passed directly to the provider constructor — no environment variable mapping needed.
 
 **Example: OpenAI-compatible API preset:**
 
@@ -191,4 +193,4 @@ Subscription executors (Agent tool) and CLI executors cannot be structurally res
 - **Environment variables** — Prefer providing credentials via environment variables rather than hardcoding
 - **Model validation** — Model identifiers must match `/^[a-zA-Z0-9._-]+$/` to prevent shell metacharacter injection
 - **File permissions** — Preset file (`~/.vcp/ai-presets.json`) is written with `0o600` permissions (owner read/write only)
-- **Environment isolation** — API task runner builds subprocess env from an allowlist of safe host vars, not `...process.env`
+- **Direct API calls** — API task runner calls provider APIs directly via Vercel AI SDK (no subprocess spawning for API presets)

@@ -33,23 +33,25 @@ Dev Buddy 支持三种 preset 类型：
 }
 ```
 
-API preset 使用按需调用的任务运行器（`api-task-runner.ts`），根据 `protocol` 字段路由到 Anthropic Claude Agent SDK 或 OpenAI Codex SDK，执行单个任务，将 JSON 输出到 stdout 后退出。每次调用都是独立的 —— 多个实例可以安全并行运行。
+API preset 使用按需调用的任务运行器（`api-task-runner.ts`），根据 `protocol` 字段使用 Vercel AI SDK 配合相应的 provider 构造器，执行单个任务，将 JSON 输出到 stdout 后退出。每次调用都是独立的 —— 多个实例可以安全并行运行。工具（read、write、edit、bash、glob、grep）由 `agentool` 库提供。
 
 **可选 API 字段：**
 
 | 字段 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API 协议 —— 决定使用哪个 SDK 和环境变量 |
+| `protocol` | `'anthropic'` \| `'openai'` | `'anthropic'` | API 协议 —— 决定使用哪个 Vercel AI SDK provider 构造器 |
 | `reasoning_effort` | string | — | 仅 OpenAI：`'minimal'`、`'low'`、`'medium'`、`'high'` 或 `'xhigh'` |
 | `max_output_tokens` | number | 16384 | 仅 OpenAI：每次 API 调用的最大输出 token 数。必须为正整数且 ≤ 1,000,000 |
 | `timeout_ms` | number | 300000 | 每任务超时时间（毫秒，默认 5 分钟） |
 
 **协议路由：**
 
-| 协议 | SDK | 认证环境变量 | Base URL 环境变量 |
-|------|-----|-------------|-----------------|
-| `anthropic`（默认） | Claude Agent SDK | `ANTHROPIC_API_KEY` | `ANTHROPIC_BASE_URL` |
-| `openai` | OpenAI Codex SDK | `CODEX_API_KEY` | `OPENAI_BASE_URL` |
+| 协议 | Vercel AI SDK Provider | API 风格 |
+|------|----------------------|-----------|
+| `anthropic`（默认） | `@ai-sdk/anthropic` | Anthropic Messages API |
+| `openai` | `@ai-sdk/openai`（Chat Completions） | OpenAI Chat Completions API |
+
+凭据（`api_key`、`base_url`）直接传递给 provider 构造器——无需环境变量映射。
 
 **示例：OpenAI 兼容 API preset：**
 
@@ -181,4 +183,4 @@ AI Presets 标签页提供可视化界面管理所有 preset，具有安全的�
 - **环境变量** —— 优先通过环境变量而非硬编码提供凭据
 - **模型验证** —— 模型标识符必须匹配 `/^[a-zA-Z0-9._-]+$/` 以防止 shell 元字符注入
 - **文件权限** —— Preset 文件（`~/.vcp/ai-presets.json`）以 `0o600` 权限写入（仅所有者可读写）
-- **环境隔离** —— API 任务运行器从安全主机变量白名单构建子进程环境，而非 `...process.env`
+- **直接 API 调用** —— API 任务运行器通过 Vercel AI SDK 直接调用 provider API（API preset 不生成子进程）

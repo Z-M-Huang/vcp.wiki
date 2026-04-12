@@ -223,13 +223,13 @@ Ralph 循环在三个点暂停等待用户批准：
 | `ralph-code-review` | Read, Glob, Grep |
 | `ralph-uat` | Read, Bash, Glob, Grep |
 
-工具注册表在 Anthropic 和 OpenAI 工具名称约定之间映射：
+工具注册表将 PascalCase 名称（用于 `--allowed-tools`）映射到 agentool 键：
 
-| Anthropic | OpenAI |
-|-----------|--------|
-| Read | read_file |
-| Write | write_file |
-| Edit | edit_file |
+| Name | Key |
+|------|-----|
+| Read | read |
+| Write | write |
+| Edit | edit |
 | Bash | bash |
 | Glob | glob |
 | Grep | grep |

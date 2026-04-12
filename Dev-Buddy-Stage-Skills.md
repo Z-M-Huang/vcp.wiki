@@ -226,13 +226,13 @@ API executors dispatched via `api-task-runner.ts` receive `--allowed-tools` base
 | `ralph-code-review` | Read, Glob, Grep |
 | `ralph-uat` | Read, Bash, Glob, Grep |
 
-The tool registry maps between Anthropic and OpenAI tool name conventions:
+The tool registry maps PascalCase names (used in `--allowed-tools`) to agentool keys:
 
-| Anthropic | OpenAI |
-|-----------|--------|
-| Read | read_file |
-| Write | write_file |
-| Edit | edit_file |
+| Name | Key |
+|------|-----|
+| Read | read |
+| Write | write |
+| Edit | edit |
 | Bash | bash |
 | Glob | glob |
 | Grep | grep |
