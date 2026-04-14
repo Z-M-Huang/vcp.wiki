@@ -1,6 +1,6 @@
 # System Prompts Reference
 
-Dev Buddy separates **stage definitions** (what happens at each pipeline phase) from **role prompts** (reusable agent role definitions that power executors). Stage definitions are the 6 Ralph types (discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat). Role prompts define the AI agent's role, capabilities, and output format — they are assigned to executors alongside a preset and model.
+Dev Buddy separates **stage definitions** (what happens at each pipeline phase) from **role prompts** (reusable agent role definitions that power executors). Stage definitions are the 7 Ralph types (6 pipeline + 1 optional: discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat, unit-review). Role prompts define the AI agent's role, capabilities, and output format — they are assigned to executors alongside a preset and model.
 
 ## Built-in Role Prompts
 
@@ -14,6 +14,7 @@ Located in `plugins/dev-buddy/system-prompts/built-in/`. These are read-only —
 | `unit-builder` | Focused unit implementer — reads plan file, implements exactly what it specifies | ralph-build |
 | `ralph-code-reviewer` | Semantic drift detector — AC tracing + intent verification + integration analysis | ralph-code-review |
 | `uat-evaluator` | Pessimistic UAT executor — runs real tests, reports detailed pass/fail results | ralph-uat |
+| `unit-reviewer` | Per-unit AC verifier — traces ACs, verifies contracts, detects tautological tests | unit-review (optional) |
 
 ## Stage Definitions
 
@@ -27,6 +28,7 @@ Located in `plugins/dev-buddy/stages/`. Each stage definition has YAML frontmatt
 | `ralph-build` | `ralph-build.md` | Read, Write, Edit, Bash, Glob, Grep | — |
 | `ralph-code-review` | `ralph-code-review.md` | Read, Glob, Grep | Edit |
 | `ralph-uat` | `ralph-uat.md` | Read, Bash, Glob, Grep | Edit, Write |
+| `unit-review` (optional) | `unit-review.md` | Read, Glob, Grep | Edit, Write, Bash |
 
 The `tools` and `disallowedTools` frontmatter fields are used by `api-task-runner.ts` to structurally enforce `--allowed-tools` for API executors.
 
@@ -88,7 +90,7 @@ At dispatch time, the stage definition (from `stages/*.md`) is composed with the
 
 ## Key Design Principles
 
-1. **Stage definitions define WHAT happens** — the 6 Ralph pipeline phases (discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat)
+1. **Stage definitions define WHAT happens** — the 7 Ralph stage types (6 pipeline + optional unit-review)
 2. **Role prompts define the agent's persona** — role, process, output format
 3. **Executors combine role prompt + preset + model** — defining WHO does it
 4. **Stages assign executors to stage definitions** — defining WHEN they run

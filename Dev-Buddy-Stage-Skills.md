@@ -55,58 +55,61 @@ flowchart TD
     DC_UC -->|Approve| Q1
     DC_UC -->|Reject / Context| DC
 
-    Q1 -->|"invoke_skill: ralph-build"| BUILD_ENTRY
+    Q1 -->|"invoke_skill: ralph-build<br/>(per unit)"| BUILD_ENTRY
 
-    subgraph BUILD_MECHANICAL["build-loop-runner.ts — no orchestrator LLM in control loop"]
-        BUILD_ENTRY["CC → Bash: build-loop-runner.ts<br/>(single call, owns entire build loop)"]
-        B_SM["import: state-machine main ⟶ next unit"]
+    subgraph BUILD_MECHANICAL["build-loop-runner.ts --unit N — retry loop per unit"]
+        BUILD_ENTRY["CC → Bash: build-loop-runner.ts --unit N"]
         B_DISPATCH["subprocess: stage-runner.ts<br/>⟶ configured executor"]
         B_BP{"spawnSync: backpressure<br/>test, typecheck, lint"}
-        B_WRITE_PASS["Write Status: done<br/>+ Attempts to unit file"]
-        B_WRITE_FAIL["Write Status: pending/failed<br/>+ Attempts to unit file"]
-        B_MORE{"More<br/>units?"}
+        B_REVIEW{"unit-review<br/>configured?"}
+        B_WRITE_PASS["Write Status: done"]
+        B_RETRY["Write Status: pending<br/>(retry)"]
+        B_FAILED["Write Status: failed"]
 
-        BUILD_ENTRY --> B_SM
-        B_SM --> B_DISPATCH
+        BUILD_ENTRY --> B_DISPATCH
         B_DISPATCH --> B_BP
-        B_BP -->|fail, attempts left| B_WRITE_FAIL
-        B_WRITE_FAIL --> B_SM
-        B_BP -->|pass| B_WRITE_PASS
-        B_WRITE_PASS --> B_MORE
-        B_MORE -->|yes| B_SM
+        B_BP -->|pass| B_REVIEW
+        B_REVIEW -->|"skip / PASS"| B_WRITE_PASS
+        B_REVIEW -->|"NEEDS_CHANGES,<br/>attempts left"| B_RETRY
+        B_REVIEW -->|"NEEDS_CHANGES,<br/>exhausted"| B_FAILED
+        B_BP -->|fail, attempts left| B_RETRY
+        B_RETRY --> B_DISPATCH
+        B_BP -->|fail, exhausted| B_FAILED
     end
 
-    B_MORE -->|"all done ⟶ JSON: build_loop_complete"| Q1
+    B_WRITE_PASS -->|"JSON: unit_done"| Q1
+    B_FAILED -->|"JSON: unit_failed"| Q1
 
     Q1 -->|"invoke_skill: review"| CR
     CR["CODE REVIEW — multi-AI flow tracing<br/>🔧 CC → Bash: stage-runner.ts"]
     CR -->|approved| Q1
-    CR -->|needs_changes| BUILD_ENTRY
+    CR -->|needs_changes| Q1
     CR -->|rejected| STOP([Escalate to User])
 
     Q1 -->|"invoke_skill: uat"| UAT
     UAT["UAT — Playwright + full backpressure<br/>🔧 CC → Bash: stage-runner.ts"]
     UAT -->|all pass| DONE([Done])
-    UAT -->|any fail| BUILD_ENTRY
+    UAT -->|any fail| Q1
 ```
 
 **Script enforcement boundaries:**
 - **ralph-state-machine.ts** (passive) — Computes next action when queried. CC calls it via Bash before every stage transition. Reads plan + unit files, returns JSON with the next action. Never drives execution.
-- **stage-runner.ts** (dispatch) — Multi-executor dispatcher. CC calls it via Bash for all 6 stages. Loads config, resolves system prompts, spawns executors (subscription/API/CLI), synthesizes outputs.
-- **build-loop-runner.ts** (mechanical loop) — Owns the entire build inner loop. CC calls it once via Bash; it loops internally: queries SM (import), dispatches executor (subprocess to stage-runner), runs backpressure (spawnSync), writes unit status (fs). Returns one JSON blob when done.
-- **CC Main Process** (LLM) — Drives the outer pipeline: queries SM, invokes scripts, validates synthesis, presents user checkpoints, replays task operations. Does NOT execute the build inner loop.
+- **stage-runner.ts** (dispatch) — Multi-executor dispatcher. CC calls it via Bash for all stages. Loads config, resolves system prompts, spawns executors (subscription/API/CLI), synthesizes outputs.
+- **build-loop-runner.ts** (single-unit executor) — Owns single-unit execution with internal retries. CC calls it per unit via Bash with `--unit N`; it retries internally: dispatches executor (subprocess to stage-runner), runs backpressure (spawnSync), optional semantic review (subprocess to stage-runner with unit-review), writes unit status (fs). Returns JSON when the unit is done or failed.
+- **CC Main Process** (LLM) — Drives the pipeline: queries SM, invokes scripts, validates synthesis, presents user checkpoints, updates tasks. Drives unit-to-unit build progression via state machine queries and task management.
 
 ### Inner Loop (BUILD -> CODE REVIEW)
 
-The build inner loop is fully mechanical via `build-loop-runner.ts` — no orchestrator LLM in the control loop:
+Per-unit retry loop is fully mechanical via `build-loop-runner.ts --unit N`. Unit-to-unit progression is driven by the CC orchestrator via state machine queries:
 
-1. CC calls `build-loop-runner.ts` once via Bash
-2. The runner queries the state machine (import) for the next unit
-3. Dispatches the unit to the configured executor via `stage-runner.ts` (subprocess)
+1. CC queries the state machine for the next unit (`--action next`)
+2. CC calls `build-loop-runner.ts --unit N` for that unit
+3. The runner dispatches the unit to the configured executor via `stage-runner.ts` (subprocess)
 4. Runs backpressure mechanically (spawnSync: tests, types, lint)
-5. Writes unit status to disk (`done`, `pending` for retry, or `failed`)
-6. Repeats until all units are done or blocked
-7. Returns a single JSON result to the orchestrator with task operations to replay
+5. Optionally runs per-unit semantic review (if `unit-review` stage has executors)
+6. Writes unit status to disk (`done`, `pending` for retry, or `failed`)
+7. Returns `unit_done` or `unit_failed` JSON to the orchestrator
+8. CC updates the unit task status and re-queries the state machine for the next action
 
 ### Review Gate (CODE REVIEW)
 
@@ -198,15 +201,15 @@ The orchestrator also escalates to the user when:
 - `max_build_attempts` or `max_outer_iterations` is exhausted
 - Code review verdict is **rejected**
 
-## Enforcement Stack
+## Enforcement Stack (9 Layers)
 
 | Layer | Catches | Mechanism |
 |-------|---------|-----------|
 | Unit plan + contracts | Intent drift, incomplete wiring | Data flow traces, interface contracts, authoritative sources |
-| Mechanical backpressure | Compilation, type, lint errors | Orchestrator runs tests/typecheck/lint after each unit |
+| Mechanical backpressure | Compilation, type, lint errors | Runner runs tests/typecheck/lint after each unit |
+| Per-unit semantic review (optional) | AC violations, contract mismatches, tautological tests | Multi-AI review after backpressure pass (`unit-review` stage) |
 | Orchestrator section check | Incomplete decomposition | Mechanical grep for required sections in unit files |
 | Orchestrator verify | Subagent false self-reports | Orchestrator independently confirms backpressure results |
-| Orchestrator source probe | External truth violations | Post-review binding constraint verification |
 | Code review (multi-AI) | Semantic drift, integration gaps, orphan code | Flow tracing (3-level), stub detection, cross-unit integration |
 | UAT (Playwright) | Real user scenario failures | Tests designed in requirements, run in UAT stage |
 | User checkpoint | Everything above missed | User approves after decompose, on exhaustion |
@@ -225,6 +228,7 @@ API executors dispatched via `api-task-runner.ts` receive `--allowed-tools` base
 | `ralph-build` | Read, Write, Edit, Bash, Glob, Grep |
 | `ralph-code-review` | Read, Glob, Grep |
 | `ralph-uat` | Read, Bash, Glob, Grep |
+| `unit-review` (optional) | Read, Glob, Grep |
 
 The tool registry maps PascalCase names (used in `--allowed-tools`) to agentool keys:
 
@@ -271,7 +275,7 @@ cat .vcp/plan/.state/stage-progress-discovery-*.json | jq '{completed, failed, t
 
 The file includes `finished_at` and `outcome` fields to distinguish active runs from completed ones. Stderr progress lines (`[N/TOTAL] executor IDX ... done (Xs)`) are emitted for multi-executor stages only (single-executor builds produce no extra output).
 
-**Build stage exception:** The build stage does NOT use `stage-runner.ts` directly from the orchestrator. Instead, the orchestrator calls `build-loop-runner.ts`, which owns the entire build inner loop mechanically. The runner queries the state machine (import), dispatches each unit to the configured executor via `stage-runner.ts` (subprocess), runs backpressure (spawnSync), and writes unit status to disk. It returns a single JSON result when all units are done (or blocked/failed).
+**Build stage exception:** The build stage does NOT use `stage-runner.ts` directly from the orchestrator. Instead, the orchestrator calls `build-loop-runner.ts --unit N` per unit, which handles single-unit execution with internal retries. The runner dispatches the executor via `stage-runner.ts` (subprocess), runs backpressure (spawnSync), optionally runs per-unit semantic review (if `unit-review` stage is configured), and writes unit status to disk. It returns `unit_done` or `unit_failed` JSON per unit.
 
 ### 2. Validate
 

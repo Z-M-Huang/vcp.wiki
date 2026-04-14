@@ -31,7 +31,8 @@
     },
     "ralph-uat": {
       "executors": [{ "system_prompt": "uat-evaluator", "preset": "anthropic-subscription", "model": "sonnet" }]
-    }
+    },
+    "unit-review": { "executors": [] }
   },
   "pipelines": {
     "ralph": ["discovery", "ralph-requirements", "decomposition", "ralph-build", "ralph-code-review", "ralph-uat"]
@@ -46,7 +47,7 @@
 
 ### Stages
 
-6 fixed stage types for the Ralph loop, each with an ordered list of inline executor definitions:
+7 stage types for the Ralph loop (6 pipeline + 1 optional), each with an ordered list of inline executor definitions:
 
 | Stage Type | Purpose | Default Role Prompt | Default Model |
 |------------|---------|-------------------|---------------|
@@ -56,6 +57,7 @@
 | `ralph-build` | Implement one unit at a time | `unit-builder` | sonnet |
 | `ralph-code-review` | Multi-AI semantic drift detection | `ralph-code-reviewer` | sonnet |
 | `ralph-uat` | Execute UAT + mechanical backpressure | `uat-evaluator` | sonnet |
+| `unit-review` (optional) | Per-unit AC verification after backpressure | `unit-reviewer` | — (empty = disabled) |
 
 ### Executor Format
 
@@ -96,7 +98,7 @@ v5 has a single `ralph` pipeline defining the stage execution order:
 }
 ```
 
-The Ralph orchestrator (`/dev-buddy-ralph`) manages the loop logic (inner build loop + outer UAT loop) — the pipeline array defines the linear stage sequence, and the orchestrator handles branching based on review/UAT verdicts. The build inner loop is fully mechanical via `build-loop-runner.ts` — the orchestrator calls it once, and the runner loops internally: queries the state machine, dispatches each unit to the configured executor via `stage-runner.ts`, runs backpressure, and writes unit status to disk.
+The Ralph orchestrator (`/dev-buddy-ralph`) manages the loop logic (per-unit build retries + outer UAT loop) — the pipeline array defines the linear stage sequence, and the orchestrator handles branching based on review/UAT verdicts. Per-unit retries are fully mechanical via `build-loop-runner.ts --unit N` — the orchestrator calls it once per unit, and the runner handles internal retries: dispatches the executor via `stage-runner.ts`, runs backpressure, optionally runs per-unit semantic review (if `unit-review` is configured), and writes unit status to disk.
 
 ### Settings
 
