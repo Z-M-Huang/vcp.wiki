@@ -112,6 +112,24 @@ The `--allowed-tools` flag is passed to `api-task-runner.ts` which structurally 
 
 **Mitigation:** For maximum enforcement, use API executors for all stages. Subscription and CLI executors rely on prompt-level tool guidance in stage definitions.
 
+### Mechanical failure context: may contain sensitive output
+
+On a non-zero exit from dispatch or backpressure, the build-loop runner captures stdout+stderr head+tail excerpts (≤1000 chars each) and carries them in-memory into the next attempt's dispatch prompt as a `--- PRIOR MECHANICAL FAILURE ---` block. Excerpts are passed **verbatim** — there is no redaction. If a build tool echoes a bearer token, JWT, PEM private key, DSN URI, or environment-variable value to stdout/stderr, that value is interpolated into the next attempt's prompt.
+
+**Mitigation:** configure build tools to avoid echoing secrets. The excerpt is not persisted to disk (lives only inside `runSingleUnit` for the duration of retries), so it is not a long-term sensitive-file concern — but it is sent to whichever executor processes the retry.
+
+### Mechanical failure context: does not survive process restart
+
+The mechanical excerpt flows via an in-memory `previousAttempt` variable inside `runSingleUnit`'s retry loop. If the process is killed mid-unit and restarted, the next invocation's first attempt is effectively "pristine" — there is no `--- PRIOR MECHANICAL FAILURE ---` block even though the prior run failed. Review feedback, which persists via the unit-file `<!-- RUNNER_TAIL_START -->` tail, does survive.
+
+**Mitigation:** documented trade-off. If a process crash interrupts the retry loop, rerun `build-loop-runner.ts --unit N`; the attempt counter in the tail still increments and the max-attempts budget is respected, but the first post-restart attempt lacks diagnostic excerpts until it runs and fails again.
+
+### Mechanical failure context: head+tail may miss middle-of-stream failures
+
+Tools that dump 50KB of setup output before the real error may have the actual failure line fall between the 1000-char head and 1000-char tail slices. The dispatch prompt will include banners and summaries but lose the critical middle.
+
+**Mitigation:** documented trade-off. Workarounds: (a) reduce test runner verbosity so the real error is near either edge, (b) pipe through a filter that extracts `error:` / `FAIL` lines before the runner captures.
+
 ### Claude Code TaskOutput sibling cascade
 
 When multiple `TaskOutput` calls are made in the same message, if one fails (timeout, task not found, etc.), Claude Code cascades the failure to all other `TaskOutput` calls in that message with "Sibling tool call errored". This affects the chatroom and any workflow that polls multiple background tasks.

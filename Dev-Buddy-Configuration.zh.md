@@ -102,6 +102,8 @@
 | `~/.vcp/dev-buddy.json` | 主配置（v5 格式） |
 | `~/.vcp/ai-presets.json` | AI provider preset |
 | `~/.vcp/system-prompts/*.md` | 自定义系统提示词 |
+| `.vcp/plan/ralph-{slug}.md` | 主计划 — 状态、Discovery、Requirements、单元表 |
+| `.vcp/plan/ralph/{slug}/unit-{N}.md` | 每单元计划 — 静态 LLM 撰写的规格 + runner 尾部（状态、尝试次数、审查反馈、最新构建尝试） |
 
 ## 迁移
 

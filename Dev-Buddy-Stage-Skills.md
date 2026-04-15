@@ -104,10 +104,10 @@ Per-unit retry loop is fully mechanical via `build-loop-runner.ts --unit N`. Uni
 
 1. CC queries the state machine for the next unit (`--action next`)
 2. CC calls `build-loop-runner.ts --unit N` for that unit
-3. The runner dispatches the unit to the configured executor via `stage-runner.ts` (subprocess)
+3. The runner dispatches the unit to the configured executor via `stage-runner.ts` (subprocess). The dispatch prompt is assembled in priority order: static plan → `PRIOR MECHANICAL FAILURE` block (if the last attempt failed mechanically, carried in-memory from the previous attempt) → `PRIOR REVIEW FEEDBACK` → instruction.
 4. Runs backpressure mechanically (spawnSync: tests, types, lint)
 5. Optionally runs per-unit semantic review (if `unit-review` stage has executors)
-6. Writes unit status to disk (`done`, `pending` for retry, or `failed`)
+6. Writes unit status (status, attempts, review feedback, latest-attempt summary) into the unit file's runner tail (a fenced region delimited by `<!-- RUNNER_TAIL_START -->`).
 7. Returns `unit_done` or `unit_failed` JSON to the orchestrator
 8. CC updates the unit task status and re-queries the state machine for the next action
 
@@ -134,10 +134,33 @@ State lives in project-local `.vcp/plan/` directory:
 {PROJECT}/.vcp/plan/
   ralph-{slug}.md              <- Master plan (status, discovery, requirements, units table, UAT results)
   ralph/{slug}/
-    unit-1.md                  <- Per-unit implementation spec, attempts, backpressure
+    unit-1.md                  <- Per-unit implementation spec + runner tail (status, attempts, review feedback, latest build attempt)
     unit-2.md
     ...
 ```
+
+### Unit File Runner Tail
+
+Each unit file ends with a fenced runner-tail region that the build-loop-runner overwrites on every write. The LLM-authored spec above the marker is static; the tail below is owned by the runner:
+
+```markdown
+# Unit 1: Implement foo
+**Status:** pending
+**Attempts:** 2
+
+### Entropy / ### Acceptance Criteria / ### Interface Contract / ...
+(LLM-authored static spec)
+
+<!-- RUNNER_TAIL_START -->
+
+## Review Feedback
+AC-1 violated: missing null check at src/foo.ts:42
+
+## Latest Build Attempt
+Attempt 2 backpressure: bun test failed (exit 1)
+```
+
+**Mechanical excerpts are in-memory only.** On a non-zero exit from dispatch or backpressure, stdout+stderr head+tail excerpts (≤1000 chars each, verbatim) are carried forward as a local variable in the `runSingleUnit` retry loop and injected into the next attempt's `--- PRIOR MECHANICAL FAILURE ---` block. They are not persisted — a mid-unit process restart loses the excerpt. Review feedback, which does persist via the unit-file tail, survives.
 
 ### Master Plan Structure
 

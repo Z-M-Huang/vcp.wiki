@@ -102,9 +102,9 @@ flowchart TD
 
 1. CC 通过 Bash 调用 `build-loop-runner.ts` 一次
 2. Runner 查询状态机（import）获取下一个单元
-3. 通过 `stage-runner.ts`（subprocess）将单元分发到已配置的执行器
+3. 通过 `stage-runner.ts`（subprocess）将单元分发到已配置的执行器。分发提示按优先级组装：静态计划 → `PRIOR MECHANICAL FAILURE` 块（若上一次尝试机械失败，通过内存变量从上次尝试传递）→ `PRIOR REVIEW FEEDBACK` → 指令。
 4. 机械运行反压（spawnSync：测试、类型检查、lint）
-5. 将单元状态写入磁盘（`done`、`pending` 重试或 `failed`）
+5. 将单元状态（状态、尝试次数、审查反馈、最新尝试摘要）写入单元文件的 runner 尾部（由 `<!-- RUNNER_TAIL_START -->` 界定的围栏区域）。
 6. 重复直到所有单元完成或被阻塞
 7. 向编排器返回单个 JSON 结果，包含需要回放的任务操作
 
@@ -131,10 +131,33 @@ flowchart TD
 {PROJECT}/.vcp/plan/
   ralph-{slug}.md              <- 主计划（状态、discovery、requirements、单元表、UAT 结果）
   ralph/{slug}/
-    unit-1.md                  <- 逐单元实现规格、尝试次数、反压
+    unit-1.md                  <- 逐单元实现规格 + runner 尾部（状态、尝试次数、审查反馈、最新构建尝试）
     unit-2.md
     ...
 ```
+
+### 单元文件 Runner 尾部
+
+每个单元文件以一段由 build-loop-runner 在每次写入时覆盖的围栏 runner 尾部结尾。标记以上是 LLM 撰写的静态规格；以下由 runner 拥有：
+
+```markdown
+# Unit 1：实现 foo
+**Status:** pending
+**Attempts:** 2
+
+### Entropy / ### Acceptance Criteria / ### Interface Contract / ...
+（LLM 撰写的静态规格）
+
+<!-- RUNNER_TAIL_START -->
+
+## Review Feedback
+AC-1 违规：src/foo.ts:42 缺少空值检查
+
+## Latest Build Attempt
+Attempt 2 反压：bun test 失败（exit 1）
+```
+
+**机械摘录仅存内存。** 当分发或反压以非零退出时，stdout+stderr 头尾摘录（每段 ≤1000 字符，原文）会作为 `runSingleUnit` 重试循环中的局部变量携带，注入到下次尝试的 `--- PRIOR MECHANICAL FAILURE ---` 块中。它们不被持久化——单元中途进程重启会丢失摘录。通过单元文件尾部持久化的审查反馈仍然存活。
 
 ### 主计划结构
 

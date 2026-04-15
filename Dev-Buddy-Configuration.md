@@ -116,7 +116,7 @@ The Ralph orchestrator (`/dev-buddy-ralph`) manages the loop logic (per-unit bui
 | `~/.vcp/system-prompts/*.md` | Custom system prompts |
 | `~/.vcp/dev-buddy-chatroom.json` | Chatroom participant config |
 | `.vcp/plan/ralph-{slug}.md` | Master plan — status, discovery, requirements, units table |
-| `.vcp/plan/ralph/{slug}/unit-{N}.md` | Per-unit plan — implementation spec, attempts, backpressure |
+| `.vcp/plan/ralph/{slug}/unit-{N}.md` | Per-unit plan — static LLM-authored spec + runner tail (status, attempts, review feedback, latest build attempt) |
 
 ## Migration
 
