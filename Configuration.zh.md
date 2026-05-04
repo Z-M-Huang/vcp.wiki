@@ -30,12 +30,12 @@ VCP 标准清单的 URL，指向根 `manifest.json` 文件。
 "standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json"
 ```
 
-#### `pluginRoot`（必填）
+#### `pluginRoot`（legacy launcher 路径需要）
 
 VCP 插件安装目录的绝对路径。
 
 ```json
-"pluginRoot": "/home/user/.claude/plugins/vcp"
+"pluginRoot": "/home/user/.codex/plugins/vcp/plugins/vcp"
 ```
 
 #### `debug`（可选）
@@ -71,7 +71,7 @@ VCP 插件安装目录的绝对路径。
 {
   "$schema": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/schemas/vcp-global.schema.json",
   "standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json",
-  "pluginRoot": "/home/user/.claude/plugins/vcp",
+  "pluginRoot": "/absolute/path/to/plugins/vcp",
   "debug": false,
   "defaults": {
     "severity": "high",
@@ -237,7 +237,7 @@ VCP 标准清单的 URL。指定后会覆盖全局配置中的 `standards_url`�
 VCP 插件安装目录的绝对路径。由 `/vcp-init` 自动设置 —— 不应手动编辑。
 
 ```json
-"pluginRoot": "/home/user/.claude/plugins/vcp"
+"pluginRoot": "/absolute/path/to/plugins/vcp"
 ```
 
 此路径在使用前由所有 skill 验证：
@@ -270,7 +270,7 @@ VCP 插件安装目录的绝对路径。由 `/vcp-init` 自动设置 —— 不�
   "ignore": [
     "core-architecture/rule-5"
   ],
-  "pluginRoot": "/home/user/.claude/plugins/vcp"
+  "pluginRoot": "/absolute/path/to/plugins/vcp"
 }
 ```
 
@@ -288,4 +288,4 @@ VCP 插件安装目录的绝对路径。由 `/vcp-init` 自动设置 —— 不�
 
 ## 版本控制
 
-`.vcp/config.json` 应提交到仓库，以确保所有团队成员使用相同的配置。`pluginRoot` 字段因机器而异，但会在运行 `/vcp-init` 时解析。
+`.vcp/config.json` 应提交到仓库，以确保所有团队成员使用相同的作用域、严重性、合规、排除项和忽略项。`pluginRoot` 字段因宿主和机器而异；用 `/vcp-init` 或 `$vcp-init` 刷新。

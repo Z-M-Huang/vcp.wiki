@@ -85,22 +85,22 @@ vcp/
 │   ├── core-security.md # Flat: all .md files in root with {scope}-{topic}.md naming
 │   ├── core-architecture.md
 │   └── ...              # (41 total standard files)
-├── plugins/             # Claude Code plugins
+├── plugins/             # Host-aware plugins (Claude Code + Codex CLI)
 │   ├── vcp/             # VCP plugin — standards enforcement
 │   │   ├── agents/      # 1 agent (migration-planner)
 │   │   ├── hooks/       # 4 hooks (security-gate, security-context, test-quality-warning, stop-reminder)
 │   │   ├── lib/         # Shared TypeScript modules
 │   │   └── skills/      # 10 skills
 │   └── dev-buddy/       # Dev Buddy plugin — multi-AI pipeline orchestration
-│       ├── stages/       # 6 stage definitions (discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat)
-│       ├── system-prompts/built-in/  # 6 role prompts (discoverer, ralph-requirements-analyst, decomposer, unit-builder, ralph-code-reviewer, uat-evaluator)
+│       ├── stages/       # 8 stage definitions (6 Ralph stages + plan-lint + unit-review)
+│       ├── system-prompts/built-in/  # 7 role prompts
 │       ├── docs/        # Review guidelines, schemas, and documentation
 │       ├── scripts/     # Pipeline utilities, config server, task runners, system-prompts module
-│       ├── skills/      # 9 skills
+│       ├── skills/      # 11 skills
 │       ├── types/       # Stage definitions and type utilities
 │       └── web/         # Configuration portal (Alpine.js SPA)
 ├── schemas/             # JSON schemas (vcp.schema.json, dev-buddy.schema.json)
-└── .claude-plugin/      # Marketplace manifest
+└── .claude-plugin/      # Claude Code marketplace manifest
 ```
 
 ## Code of Conduct

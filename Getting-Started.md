@@ -2,79 +2,63 @@
 
 ## Prerequisites
 
-- **[Claude Code](https://code.claude.com/)** — Anthropic's CLI for Claude
-- **[Bun](https://bun.sh/)** — Required for VCP plugin hooks specifically (TypeScript files run directly via `bun`). Dev Buddy does not require Bun — as of v0.3.2, Dev Buddy no longer uses hooks, relying instead on the executor-based architecture.
+- **Bun** — required for VCP hooks, workflow scripts, and plugin MCP servers.
+- **Claude Code** or **OpenAI Codex CLI v0.124.0+**.
+- Optional: Docker image `zhironghuang/vcp:latest` with Claude Code, Codex CLI, Gemini CLI, Bun, and common dev tools.
 
-**Or use Docker:** Skip manual installation entirely — see [Docker Setup](#docker-setup) below.
+## Claude Code Install
 
-## Choose Your Plugin
-
-VCP provides three plugins. Install any combination depending on your needs:
-
-| Plugin | Install Command | Best For |
-|--------|----------------|----------|
-| **VCP** | `/plugin install vcp@vcp` | Standards enforcement — scanning, security gate, quality rules |
-| **Dev Buddy** | `/plugin install vcp@dev-buddy` | Multi-AI pipeline orchestration — feature development and bug fixing |
-| **MCP Doc** | `/plugin install vcp@mcp-doc` | Documentation manifest generator for git-doc-mcp |
-
-## Installing VCP
-
-### From Marketplace
-
-```bash
-# 1. Add the VCP marketplace
+```text
 /plugin marketplace add Z-M-Huang/vcp
-
-# 2. Install the plugin
 /plugin install vcp@vcp
+/plugin install vcp@dev-buddy
+/plugin install vcp@mcp-doc
 ```
 
-### From Source
+Initialize a project:
 
-Clone the repository and add the plugin source directly:
+```text
+/vcp-init
+/vcp-audit src/
+```
+
+## Codex CLI Install
 
 ```bash
-git clone https://github.com/Z-M-Huang/vcp.git
-# Then add plugins/vcp as a plugin source in your Claude Code configuration
+git clone https://github.com/Z-M-Huang/vcp ~/.codex/plugins/vcp
+cd ~/.codex/plugins/vcp
+bun install
+
+cd /path/to/your/project
+codex
 ```
 
-### Initialize Your Project
+Inside Codex:
 
-Run the initialization skill in your project directory:
-
+```text
+$skills
+/mcp
+$vcp-init
+$vcp-audit src/
 ```
-/vcp-init
-```
 
-This will:
+Codex reads `.codex-plugin/plugin.json` and plugin-local `.mcp.json` files. If MCP servers do not appear, follow [`docs/codex-install.md`](https://github.com/Z-M-Huang/vcp/blob/main/docs/codex-install.md) and add absolute `mcp_servers` entries to `~/.codex/config.toml`.
 
-1. **Create global config** (first time only) — Creates `~/.vcp/config.json` with the standards URL and plugin path. Asks if you want to use the default VCP public standards or a custom repository URL.
-2. **Scan your project** — Detect frameworks, languages, and tools from dependency manifests (`package.json`, `requirements.txt`, `pyproject.toml`, etc.)
-3. **Determine scopes** — Identify which VCP scopes apply:
-   - `web-frontend` — Client-side web code
-   - `web-backend` — Server-side web code
-   - `database` — Database interactions
-   - `mobile` — Mobile platforms (React Native, Flutter, Swift, Kotlin)
-   - `desktop` — Desktop apps (Electron, Tauri)
-   - `cli` — Command-line tools
-   - `devops` — Containers, CI/CD, IaC, Kubernetes
-4. **Ask for confirmation** — Present the proposed configuration and let you adjust scopes, frameworks, compliance, exclude patterns, and severity threshold. Shows the standards URL from global config.
-5. **Discover plugin path** — Locate the VCP plugin installation directory
-6. **Write `.vcp/config.json`** — Save the configuration to your project root
+## What `/vcp-init` Creates
 
-### Example `~/.vcp/config.json`
+Global config:
 
 ```json
 {
   "$schema": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/schemas/vcp-global.schema.json",
   "standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json",
-  "pluginRoot": "/home/user/.claude/plugins/vcp",
+  "pluginRoot": "/absolute/path/to/plugins/vcp",
   "debug": false,
   "defaults": {}
 }
 ```
 
-### Example `.vcp/config.json`
+Project config:
 
 ```json
 {
@@ -86,157 +70,59 @@ This will:
     "database": false
   },
   "compliance": [],
-  "frameworks": ["react", "express", "postgresql"],
-  "exclude": [
-    "node_modules/**",
-    "dist/**",
-    "build/**"
-  ],
+  "frameworks": ["react", "express"],
+  "exclude": ["node_modules/**", "dist/**"],
   "severity": "medium",
   "ignore": [],
-  "pluginRoot": "/home/user/.claude/plugins/vcp"
+  "pluginRoot": "/absolute/path/to/plugins/vcp"
 }
 ```
 
-**Note:** When initializing a second project, `/vcp-init` detects the existing global config and reuses the standards URL and plugin path — only asking about project-specific settings.
+`pluginRoot` is retained for legacy launcher paths; the MCP servers also expose `detect_installation`, `validate_plugin_root`, and `resolve_config` for host-aware workflows.
 
-See [[Configuration]] for full schema documentation.
+## First VCP Checks
 
-### What Activates Automatically
-
-Once the plugin is installed:
-
-| Feature | When | What It Does |
-|---------|------|--------------|
-| **Standards injection** | Session start | Injects VCP rule summaries into the AI's context so it writes better code from the start |
-| **Security gate** | Every Write/Edit/Bash | Blocks hardcoded secrets, SQL injection, eval injection, and other dangerous patterns in real time |
-| **Stop reminder** | When Claude finishes a task | Reminds you to run VCP checks before committing |
-
-### Run Your First Scan
-
-#### Full Audit
-
-Scan a directory against all applicable standards (security, architecture, quality):
-
-```
-/vcp-audit src/
+```text
+/vcp-context              # or $vcp-context
+/vcp-dependency-check     # or $vcp-dependency-check
+/vcp-pre-commit-review    # or $vcp-pre-commit-review
 ```
 
-#### Dependency Check
+## Dev Buddy First Run
 
-Verify lockfile hygiene, version ranges, and suspicious packages:
+Claude production path:
 
-```
-/vcp-dependency-check
-```
-
-#### Pre-Commit Review
-
-Review all staged and changed files before committing:
-
-```
-/vcp-pre-commit-review
-```
-
-This produces a **PASS** or **BLOCK** verdict.
-
-### Re-Inject Standards Context
-
-If you're in a long session and want to refresh the AI's awareness of VCP rules (e.g., after context compaction):
-
-```
-/vcp-context
-```
-
-### Updating an Existing Config
-
-If you already have a `.vcp/config.json` but it's missing the `pluginRoot` field (needed for the shared TypeScript modules), run `/vcp-init` again. It will detect the missing field and patch it in without changing your other settings. Running `/vcp-init` also creates the global config (`~/.vcp/config.json`) if missing.
-
-## Installing Dev Buddy
-
-### From Marketplace
-
-```bash
-# 1. Add the VCP marketplace (if not already added)
-/plugin marketplace add Z-M-Huang/vcp
-
-# 2. Install the Dev Buddy plugin
+```text
 /plugin install vcp@dev-buddy
+/dev-buddy-config
+/dev-buddy-ralph Add user authentication with JWT
 ```
 
-### Your First Pipeline Run
+Codex path:
 
-Start a feature development pipeline:
-
-```
-/dev-buddy-requirements Add a login page with email and password
-```
-
-Or start a bug-fix pipeline:
-
-```
-/dev-buddy-rca Users get a 500 error when submitting the contact form
+```text
+$dev-buddy-config
+$dev-buddy-ralph Add user authentication with JWT
 ```
 
-Dev Buddy auto-creates its config files (`~/.vcp/dev-buddy.json` and `~/.vcp/ai-presets.json`) on first run with sensible defaults.
-
-> **Team-based requirements:** To enable 5 specialist agents exploring your codebase in parallel during requirements gathering, set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in your environment. Without this, requirements gathering falls back to a single-agent mode.
-
-See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for a detailed walkthrough.
+In v0.6.0 the Dev Buddy MCP tools (`ralph_start`, `ralph_next`, `ralph_list`, `ralph_health`) persist and advance skeleton run state under `.vcp/ralph/<run-id>/`; the LLM-driven production Ralph workflow remains the legacy Claude stage-skill path until MCP step handlers are ported.
 
 ## Docker Setup
 
-VCP provides a ready-to-use Docker image ([`zhironghuang/vcp:latest`](https://hub.docker.com/r/zhironghuang/vcp)) with Claude Code, Codex CLI, Gemini CLI, Bun, and all dependencies pre-installed.
-
-### Prerequisites
-
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose
-
-### Quick Start
-
 ```bash
-# Clone the repo (for docker-compose.yml and .env.example)
 git clone https://github.com/Z-M-Huang/vcp.git
 cd vcp/docker
-
-# Configure environment
 cp .env.example .env
-# Edit .env — set HOST_PROJECTS_DIR to your code directory, add API keys
-
-# Start the container
 docker compose up -d
-
-# Attach
 docker exec -it vcp-docker bash
 ```
 
-### Volume Mounts
-
-| Host Variable | Container Path | Purpose |
-|---------------|---------------|---------|
-| `HOST_PROJECTS_DIR` | `/app` | Your project code |
-| `HOST_SSH_DIR` | `/home/devuser/.ssh` | SSH keys for git (read-only) |
-| `HOST_CLAUDE_DATA_DIR` | `/home/devuser/.claude` | Claude Code plugins, settings, memories |
-| `HOST_TMP_DIR` | `/home/devuser/tmp` | Temporary files |
-
-The Claude data directory persists installed plugins and settings across container restarts. Once inside the container, install VCP plugins the same way as a native installation:
-
-```
-/plugin marketplace add Z-M-Huang/vcp
-/plugin install vcp@vcp
-/vcp-init
-```
-
-See [`docker/README.md`](https://github.com/Z-M-Huang/vcp/blob/main/docker/README.md) for full documentation including platform-specific configuration, tmux usage, and building from source.
+The default compose file persists Claude data under `HOST_CLAUDE_DATA_DIR`. Codex uses `/home/devuser/.codex`; add a separate mount for that path if you need Codex plugin data to survive container deletion.
 
 ## Next Steps
 
-### VCP
-- **[[Configuration]]** — Customize scopes, compliance, severity, and ignore rules
-- **[[Skills Reference]]** — Detailed documentation for all 10 skills
-- **[[Three‐Layer Enforcement Model]]** — Understand how the layers work together
-
-### Dev Buddy
-- **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation and first pipeline
-- **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Configure pipeline stages and providers
-- **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Set up Claude, API, and CLI providers
+- [[Configuration]]
+- [[Skills Reference]]
+- [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]
+- [[Dev Buddy Configuration|Dev-Buddy-Configuration]]
+- [[MCP Doc Quick Start|MCP-Doc-Quick-Start]]

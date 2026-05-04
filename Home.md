@@ -2,126 +2,102 @@
 
 **Multi-AI development pipelines with built-in security enforcement.**
 
-VCP is a protocol with **three Claude Code plugins** that orchestrate multiple AI models through structured development stages and enforce 41 security and quality standards with real-time blocking.
+VCP v0.6.0 ships three host-aware plugins for Claude Code and OpenAI Codex CLI. Claude Code installs from the marketplace; Codex installs from `~/.codex/plugins` and reads each plugin's `.codex-plugin/plugin.json` plus `.mcp.json`.
 
 ## Plugins
 
 | Plugin | Purpose | Components |
 |--------|---------|------------|
-| **Dev Buddy** | Multi-AI stage orchestration with Ralph loop architecture | 10 skills, 6 stage definitions, 6 role prompts |
-| **VCP** | Standards enforcement — security, architecture, quality scanning | 10 skills, 1 agent, 4 hooks |
+| **VCP** | Standards enforcement, context injection, real-time security gate, code scanning | 10 skills, 1 agent, 4 hooks |
+| **Dev Buddy** | Ralph loop multi-AI feature workflow | 11 skills, 8 stage definitions, 7 role prompts, 0 hooks |
 | **MCP Doc** | Documentation manifest generator for git-doc-mcp | 5 skills |
 
 ## Quick Start
 
-```bash
-# 1. Add the VCP marketplace
-/plugin marketplace add Z-M-Huang/vcp
+### Claude Code
 
-# 2. Install plugins
+```text
+/plugin marketplace add Z-M-Huang/vcp
 /plugin install vcp@vcp
 /plugin install vcp@dev-buddy
 /plugin install vcp@mcp-doc
-
-# 3. Initialize your project (VCP)
 /vcp-init
-
-# 4. Run your first audit
 /vcp-audit src/
-
-# 5. Build a feature with the Ralph loop
 /dev-buddy-ralph Add user authentication
 ```
 
-See [[Getting Started]] for the full setup guide.
+### Codex CLI
 
-## What Dev Buddy Does
+```bash
+git clone https://github.com/Z-M-Huang/vcp ~/.codex/plugins/vcp
+cd ~/.codex/plugins/vcp
+bun install
 
-Dev Buddy uses the **Ralph loop architecture** — 6 stages with two nested loops:
-
+cd /path/to/project
+codex
 ```
-Stage Definition + Role Prompt + AI Preset + Model = Executor
-Executors are assigned to Stages (discovery, requirements, decomposition, build, code review, UAT)
-Stage Skills dispatch executors with structural enforcement
+
+Inside Codex:
+
+```text
+$vcp-init
+$vcp-audit src/
+$dev-buddy-ralph Add user authentication
 ```
 
-| Skill | Command | Purpose |
-|-------|---------|---------|
-| Ralph | `/dev-buddy-ralph` | Full feature development — chains all 6 stages with loop logic |
-| Discover | `/dev-buddy-discover` | Explore codebase and running app |
-| Requirements | `/dev-buddy-requirements` | Define ACs + design UAT scenarios |
-| Decompose | `/dev-buddy-decompose` | Break feature into small testable units |
-| Build | `/dev-buddy-build` | Implement units with fresh context and backpressure |
-| Code Review | `/dev-buddy-code-review` | Multi-AI semantic drift detection with AC tracing |
-| UAT | `/dev-buddy-uat` | Execute UAT tests and full backpressure |
-| Once | `/dev-buddy-once` | Single task with any AI provider |
-| Chatroom | `/dev-buddy-chatroom` | Multi-AI competitive debate |
-| Config | `/dev-buddy-config` | Web configuration portal |
+See [[Getting Started]] and [`docs/codex-install.md`](https://github.com/Z-M-Huang/vcp/blob/main/docs/codex-install.md).
 
-**Anti-drift enforcement:** Unit plan prompt, mechanical backpressure, orchestrator verify, multi-AI code review, UAT, user checkpoint, TaskManagement, plan files on disk.
+## Dev Buddy at a Glance
 
-See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]] for details.
+Dev Buddy's production Ralph path in v0.6.0 is the legacy Claude stage-skill workflow:
 
-## What VCP Does
+```text
+Discovery -> Requirements+UAT -> Decomposition -> Plan-lint -> Build -> Code Review -> UAT
+```
 
-VCP enforces standards through three complementary layers:
+The build inner loop uses immutable `unit-N.md` specs plus persisted JSON state in `.vcp/plan/.state/ralph-{slug}/units/unit-N.json`. `build-loop-runner.ts` owns dispatch/backpressure I/O; `ralph/build-actions.ts` owns state transitions.
 
-| Layer | Mechanism | When |
-|-------|-----------|------|
-| **Proactive Context** | `SessionStart` hook + `/vcp-context` skill | At session start and on demand |
-| **On-Demand Scanning** | 10 skills | When you run them |
-| **Real-Time Blocking** | `security-gate.ts` hook | Every Write/Edit/Bash call |
+The cross-host MCP Ralph path is available through `ralph_start`, `ralph_next`, `ralph_list`, and `ralph_health`, with state under `.vcp/ralph/<run-id>/`. In v0.6.0 those six MCP step handlers are skeletons; use the stage-skill path for production Ralph feature work.
 
-See [[Three‐Layer Enforcement Model]] for details.
+See [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]], [[Dev Buddy Configuration|Dev-Buddy-Configuration]], and [[Stage Skills Guide|Dev-Buddy-Stage-Skills]].
 
-## At a Glance
+## VCP at a Glance
 
-### Dev Buddy Plugin
-- **10 skills** — ralph, discover, requirements, decompose, build, code-review, uat, once, chatroom, config
-- **6 stage definitions** — discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat
-- **6 role prompts** — discoverer, ralph-requirements-analyst, decomposer, unit-builder, ralph-code-reviewer, uat-evaluator
-- **Ralph loop architecture** — 2 nested loops (build inner, UAT outer) with unit-based decomposition
-- **Multi-provider support** — Anthropic subscription, API (Anthropic/OpenAI compatible), CLI tools (Codex)
-- **Structural enforcement** — `--allowed-tools` for API executors, stage gate hook, TaskManagement
+VCP enforces standards through three layers:
 
-### VCP Plugin
-- **41 standards** across 12 scopes
-- **10 skills** — audit, dependency-check, pre-commit-review, review-tests, coverage-gaps, test-plan, root-cause-check, config, context, init
-- **1 agent** — `migration-planner` (phased remediation planning)
-- **4 hooks** — security-context, security-gate (21 regex patterns, 9 CWEs), test-quality-warning, stop-reminder
+| Layer | Mechanism |
+|-------|-----------|
+| **Proactive context** | `security-context.ts` and `/vcp-context` / `$vcp-context` |
+| **On-demand scanning** | 10 skills including audit, dependency check, pre-commit review, test review |
+| **Real-time blocking** | `security-gate.ts` on Write/Edit/Bash, 21 patterns across 9 CWEs |
+
+See [[Three‐Layer Enforcement Model]], [[Skills Reference]], [[Hooks Reference]], and [[Security Gate Patterns]].
 
 ## Wiki Contents
 
 ### Guides
-- **[[First-Time Setup Guide]]** — Step-by-step from install to first run
-- **[[How Configuration Works]]** — What each setting does, decision guidance
-- **[[Configuration Recipes]]** — Ready-to-use configs for solo dev, team, compliance
-- **[[Web Portal Guide]]** — Tab-by-tab walk-through of the config portal
-- **[[Daily VCP Workflow]]** — When to use which skill, recommended daily flow
-- **[[Troubleshooting]]** — Common errors, debug mode, recovery
+- [[Getting Started]]
+- [[First-Time Setup Guide]]
+- [[Configuration]]
+- [[Configuration Recipes]]
+- [[Web Portal Guide]]
+- [[Daily VCP Workflow]]
+- [[Troubleshooting]]
 
-### Dev Buddy Plugin
-- **[[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]** — Installation, first Ralph loop run
-- **[[Dev Buddy Configuration|Dev-Buddy-Configuration]]** — Stages, executors, settings (v5 config)
-- **[[Stage Skills Guide|Dev-Buddy-Stage-Skills]]** — Ralph loop architecture and how each stage works
-- **[[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]** — Subscription, API, and CLI presets
-- **[[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]]** — Stage definitions + role prompts
-- **[[Chatroom|Dev-Buddy-Chatroom]]** — Multi-model deliberation
+### Dev Buddy
+- [[Dev Buddy Quick Start|Dev-Buddy-Quick-Start]]
+- [[Dev Buddy Configuration|Dev-Buddy-Configuration]]
+- [[Stage Skills Guide|Dev-Buddy-Stage-Skills]]
+- [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]
+- [[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]]
+- [[Chatroom|Dev-Buddy-Chatroom]]
 
-### VCP Plugin
-- **[[Configuration]]** — `.vcp/config.json` schema, scopes, compliance
-- **[[Skills Reference]]** — All 10 skills with usage and output formats
-- **[[Three‐Layer Enforcement Model]]** — How proactive context, scanning, and blocking work
-- **[[Hooks Reference]]** — VCP hooks (4) and Dev Buddy hooks (3)
-- **[[Security Gate Patterns]]** — All 21 regex patterns across 9 CWEs
-- **[[Shared Modules]]** — Context generation, config resolution
-
-### Standards
-- **[[Standards Overview]]** — All 41 standards organized by scope
-- **[[Standards Format Specification]]** — How to write VCP-compliant standards
+### MCP Doc
+- [[MCP Doc Quick Start|MCP-Doc-Quick-Start]]
+- [[MCP Doc Skills Reference|MCP-Doc-Skills-Reference]]
 
 ### Project
-- **[[Roadmap]]** — Current status and planned features
-- **[[FAQ]]** — Common questions
-- **[[Contributing]]** — How to report problems and submit PRs
-- **[[Known Limitations]]** — What VCP can and cannot do today
+- [[Roadmap]]
+- [[Known Limitations]]
+- [[FAQ]]
+- [[Contributing]]

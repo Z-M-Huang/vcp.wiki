@@ -55,6 +55,11 @@ flowchart TD
     DC_UC -->|Approve| Q1
     DC_UC -->|Reject / Context| DC
 
+    Q1 -->|"invoke_skill: plan-lint"| PL
+    PL["PLAN-LINT — sandbox test validation<br/>🔧 CC → Bash: plan-lint.ts"]
+    PL -->|pass| Q1
+    PL -->|"reject (feature exists<br/>or test won't compile)"| DC
+
     Q1 -->|"invoke_skill: ralph-build<br/>(per unit)"| BUILD_ENTRY
 
     subgraph BUILD_MECHANICAL["build-loop-runner.ts --unit N — retry loop per unit"]
@@ -62,9 +67,9 @@ flowchart TD
         B_DISPATCH["subprocess: stage-runner.ts<br/>⟶ configured executor"]
         B_BP{"spawnSync: backpressure<br/>test, typecheck, lint"}
         B_REVIEW{"unit-review<br/>configured?"}
-        B_WRITE_PASS["Write Status: done"]
-        B_RETRY["Write Status: pending<br/>(retry)"]
-        B_FAILED["Write Status: failed"]
+        B_WRITE_PASS["recordAttemptResultAction<br/>(build-actions.ts)"]
+        B_RETRY["recordAttemptResultAction<br/>(build-actions.ts)"]
+        B_FAILED["recordAttemptResultAction →<br/>markUnitFailed (build-actions.ts)"]
 
         BUILD_ENTRY --> B_DISPATCH
         B_DISPATCH --> B_BP
@@ -95,7 +100,7 @@ flowchart TD
 **Script enforcement boundaries:**
 - **ralph-state-machine.ts** (passive) — Computes next action when queried. CC calls it via Bash before every stage transition. Reads plan + unit files, returns JSON with the next action. Never drives execution.
 - **stage-runner.ts** (dispatch) — Multi-executor dispatcher. CC calls it via Bash for all stages. Loads config, resolves system prompts, spawns executors (subscription/API/CLI), synthesizes outputs.
-- **build-loop-runner.ts** (single-unit executor) — Owns single-unit execution with internal retries. CC calls it per unit via Bash with `--unit N`; it retries internally: dispatches executor (subprocess to stage-runner), runs backpressure (spawnSync), optional semantic review (subprocess to stage-runner with unit-review), writes unit status (fs). Returns JSON when the unit is done or failed.
+- **build-loop-runner.ts** (per-unit driver) — Runs one unit's full loop by calling `build-actions.ts`'s three action functions in-process: `composeBuildDispatch` → subprocess dispatch → backpressure + contract-verify → `recordAttemptResultAction` → (optional) unit-review dispatch → `recordReviewResultAction`. Owns subprocess dispatch, I/O, and event streaming only. Zero state-transition policy; zero direct writes to `unit-N.json` or `unit-N.md`. Streams `attempt_start`/`review_start`/`review_verdict`/`complete` JSON events; terminal line carries `status: done|failed|stuck`.
 - **CC Main Process** (LLM) — Drives the pipeline: queries SM, invokes scripts, validates synthesis, presents user checkpoints, updates tasks. Drives unit-to-unit build progression via state machine queries and task management.
 
 ### Inner Loop (BUILD -> CODE REVIEW)
@@ -104,12 +109,12 @@ Per-unit retry loop is fully mechanical via `build-loop-runner.ts --unit N`. Uni
 
 1. CC queries the state machine for the next unit (`--action next`)
 2. CC calls `build-loop-runner.ts --unit N` for that unit
-3. The runner dispatches the unit to the configured executor via `stage-runner.ts` (subprocess). The dispatch prompt is assembled in priority order: static plan → `PRIOR MECHANICAL FAILURE` block (if the last attempt failed mechanically, carried in-memory from the previous attempt) → `PRIOR REVIEW FEEDBACK` → instruction.
-4. Runs backpressure mechanically (spawnSync: tests, types, lint)
-5. Optionally runs per-unit semantic review (if `unit-review` stage has executors)
-6. Writes unit status (status, attempts, review feedback, latest-attempt summary) into the unit file's runner tail (a fenced region delimited by `<!-- RUNNER_TAIL_START -->`).
-7. Returns `unit_done` or `unit_failed` JSON to the orchestrator
-8. CC updates the unit task status and re-queries the state machine for the next action
+3. BLR calls `composeBuildDispatch` (in `ralph/build-actions.ts`), which reserves an attempt and returns the assembled prompt — priority order: static plan → `PRIOR MECHANICAL FAILURE` block (if the prior attempt failed mechanically; carried via disk-backed `unit-N.json`) → `PRIOR REVIEW FEEDBACK` (hash-guarded against stale feedback) → instruction.
+4. BLR dispatches the prompt to `stage-runner.ts` as a subprocess; runs backpressure (spawnSync: tests, types, lint) and contract-verify.
+5. BLR calls `recordAttemptResultAction`. On mechanical pass without unit-review → unit_done. On fail with budget → retry_unit (lease auto-closed). On budget exhaustion → unit_failed. On identical-failure threshold → escalate_stuck (non-terminal).
+6. If `dispatch_unit_review`: BLR subprocesses `stage-runner.ts --stage-type unit-review --plan --cwd --unit N` (stage-runner composes the review task itself from the unit file + files-touched). BLR parses verdict via `parseReviewVerdict`, then calls `recordReviewResultAction` (PASS → unit_done; NEEDS_CHANGES + budget → retry_unit; NEEDS_CHANGES + exhausted → unit_failed).
+7. BLR streams JSON events (`attempt_start`/`review_start`/`review_verdict`/`complete`) to stdout; the final `complete` line carries `status: done|failed|stuck`.
+8. CC updates the unit task status (TaskUpdate → `completed` with outcome text as note; `stuck` is NOT marked completed) and re-queries the state machine for the next action
 
 ### Review Gate (CODE REVIEW)
 
@@ -134,33 +139,32 @@ State lives in project-local `.vcp/plan/` directory:
 {PROJECT}/.vcp/plan/
   ralph-{slug}.md              <- Master plan (status, discovery, requirements, units table, UAT results)
   ralph/{slug}/
-    unit-1.md                  <- Per-unit implementation spec + runner tail (status, attempts, review feedback, latest build attempt)
+    unit-1.md                  <- Per-unit implementation spec (immutable after decompose)
     unit-2.md
     ...
+  .state/ralph-{slug}/
+    plan.json
+    units/unit-N.json
+    progress/stage-progress-*.json
 ```
 
-### Unit File Runner Tail
+### Per-unit state layout
 
-Each unit file ends with a fenced runner-tail region that the build-loop-runner overwrites on every write. The LLM-authored spec above the marker is static; the tail below is owned by the runner:
+Unit plan files (`unit-N.md`) are immutable after decompose — all dynamic state lives in `.vcp/plan/.state/ralph-{slug}/units/unit-N.json`:
 
-```markdown
-# Unit 1: Implement foo
-**Status:** pending
-**Attempts:** 2
-
-### Entropy / ### Acceptance Criteria / ### Interface Contract / ...
-(LLM-authored static spec)
-
-<!-- RUNNER_TAIL_START -->
-
-## Review Feedback
-AC-1 violated: missing null check at src/foo.ts:42
-
-## Latest Build Attempt
-Attempt 2 backpressure: bun test failed (exit 1)
+```
+.state/ralph-{slug}/
+├── plan.json              # plan-level: DAG, status, iterations, completedAt
+├── units/
+│   ├── unit-1.json        # per-unit: status, attempts, reviewFeedback, mechanicalContext
+│   └── unit-N.json
+└── progress/
+    └── stage-progress-*.json
 ```
 
-**Mechanical excerpts are in-memory only.** On a non-zero exit from dispatch or backpressure, stdout+stderr head+tail excerpts (≤1000 chars each, verbatim) are carried forward as a local variable in the `runSingleUnit` retry loop and injected into the next attempt's `--- PRIOR MECHANICAL FAILURE ---` block. They are not persisted — a mid-unit process restart loses the excerpt. Review feedback, which does persist via the unit-file tail, survives.
+All writes to `unit-N.json` go through `ralph/build-actions.ts` action functions (`composeBuildDispatch`, `recordAttemptResultAction`, `recordReviewResultAction`) — which internally call `ralph/unit-state.ts` with invariant guards. BLR and SM CLI both drive those same three functions so policy lives in one place.
+
+**Mechanical excerpts persist across process restarts.** On a non-zero exit from dispatch or backpressure, stdout+stderr head+tail excerpts (≤1000 chars each, verbatim) are persisted to `unit-N.json` via `recordAttemptResultAction`; the next attempt's `composeBuildDispatch` folds them into the retry prompt as a `--- PRIOR MECHANICAL FAILURE ---` block. Review feedback is hash-guarded — stale feedback (feedback whose `reviewFeedbackHashAtReview` no longer matches the current unit-file SHA) is silently dropped from the next build prompt.
 
 ### Master Plan Structure
 
@@ -224,20 +228,20 @@ The orchestrator also escalates to the user when:
 - `max_build_attempts` or `max_outer_iterations` is exhausted
 - Code review verdict is **rejected**
 
-## Enforcement Stack (9 Layers)
+## Enforcement Stack (10 Layers)
 
 | Layer | Catches | Mechanism |
 |-------|---------|-----------|
 | Unit plan + contracts | Intent drift, incomplete wiring | Data flow traces, interface contracts, authoritative sources |
+| Plan-lint | Already-satisfied tests, uncompilable tests, invalid unit shape | `plan-lint.ts` gate before build |
 | Mechanical backpressure | Compilation, type, lint errors | Runner runs tests/typecheck/lint after each unit |
 | Per-unit semantic review (optional) | AC violations, contract mismatches, tautological tests | Multi-AI review after backpressure pass (`unit-review` stage) |
-| Orchestrator section check | Incomplete decomposition | Mechanical grep for required sections in unit files |
-| Orchestrator verify | Subagent false self-reports | Orchestrator independently confirms backpressure results |
+| Orchestrator verify | Subagent false self-reports, missing sections | Orchestrator independently confirms required artifacts |
 | Code review (multi-AI) | Semantic drift, integration gaps, orphan code | Flow tracing (3-level), stub detection, cross-unit integration |
 | UAT (Playwright) | Real user scenario failures | Tests designed in requirements, run in UAT stage |
-| User checkpoint | Everything above missed | User approves after decompose, on exhaustion |
+| User checkpoint | Everything above missed | User approves after discovery, requirements, decompose, and exhaustion |
 | TaskManagement | Process compliance (no skipping) | Task dependency chain prevents stage regression |
-| Plan files on disk | State survival after compaction | Master plan + unit plans persist across context windows |
+| Disk-backed JSON state | State survival after compaction and process restart | `.vcp/plan/.state/ralph-{slug}/` |
 
 ### `--allowed-tools` Structural Enforcement
 
@@ -298,7 +302,7 @@ cat .vcp/plan/.state/stage-progress-discovery-*.json | jq '{completed, failed, t
 
 The file includes `finished_at` and `outcome` fields to distinguish active runs from completed ones. Stderr progress lines (`[N/TOTAL] executor IDX ... done (Xs)`) are emitted for multi-executor stages only (single-executor builds produce no extra output).
 
-**Build stage exception:** The build stage does NOT use `stage-runner.ts` directly from the orchestrator. Instead, the orchestrator calls `build-loop-runner.ts --unit N` per unit, which handles single-unit execution with internal retries. The runner dispatches the executor via `stage-runner.ts` (subprocess), runs backpressure (spawnSync), optionally runs per-unit semantic review (if `unit-review` stage is configured), and writes unit status to disk. It returns `unit_done` or `unit_failed` JSON per unit.
+**Build stage exception:** The build stage does NOT use `stage-runner.ts` directly from the orchestrator. Instead, the orchestrator calls `build-loop-runner.ts --unit N` per unit. BLR dispatches via `stage-runner.ts`, runs backpressure and contract verification, optionally runs per-unit semantic review, and records all state through `ralph/build-actions.ts`. It streams JSON events and returns a terminal `done`, `failed`, or `stuck` status.
 
 ### 2. Validate
 
@@ -317,7 +321,7 @@ Pipeline integrity is enforced by the ralph state machine (`ralph-state-machine.
 - **Precondition checks** — `checkPreconditions()` verifies prior stage artifacts exist before allowing progression (e.g., `## Discovery` must exist before requirements, unit files must exist before build).
 - **Post-invocation verification** — The orchestrator (`dev-buddy-ralph`) verifies the stage skill wrote the correct `*-review` status and corrects it if needed.
 
-> **Note:** The three enforcement hooks (`ralph-stage-gate.ts`, `dispatch-gate.ts`, `uat-completion-gate.ts`) were removed in v0.5.0. See [[Hooks Reference]] for migration details.
+> **Note:** Dev Buddy enforcement hooks were removed in v0.5.0. See [[Hooks Reference]] for the current no-hook model.
 
 ### 5. Append to Plan File
 

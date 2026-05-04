@@ -1,54 +1,85 @@
 # Dev Buddy Quick Start
 
-## What is Dev Buddy?
+Dev Buddy is VCP's multi-AI Ralph workflow plugin. It ships 11 skills, 8 stage definitions, 7 role prompts, and no hooks.
 
-Dev Buddy is a Claude Code plugin for **multi-AI stage orchestration** using the Ralph loop architecture. It breaks development workflows into 6 stages (discovery, requirements, decomposition, build, code review, UAT) with two nested loops, unit-based implementation with fresh context per attempt, and multi-AI diversity at each stage.
+## Install
 
-## Installation
+Claude:
 
-```bash
+```text
 /plugin marketplace add Z-M-Huang/vcp
 /plugin install vcp@dev-buddy
 ```
 
-## Core Concepts
-
-```
-Stage Definition + Role Prompt + AI Preset + Model = Executor
-Executors are assigned to Stages (6 Ralph types)
-Stage Skills dispatch executors with structural enforcement
-```
-
-- **Stage Definitions** — 6 types: discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat
-- **Role Prompts** — Reusable agent role definitions (built-in or custom)
-
-## 10 Skills
-
-| Category | Skills |
-|----------|--------|
-| **Orchestrator** | `/dev-buddy-ralph <description>` |
-| **Stage Skills** | `/dev-buddy-discover`, `/dev-buddy-requirements`, `/dev-buddy-decompose`, `/dev-buddy-build`, `/dev-buddy-code-review`, `/dev-buddy-uat` |
-| **Utilities** | `/dev-buddy-once`, `/dev-buddy-chatroom`, `/dev-buddy-config` |
-
-## Your First Feature
+Codex:
 
 ```bash
+git clone https://github.com/Z-M-Huang/vcp ~/.codex/plugins/vcp
+cd ~/.codex/plugins/vcp
+bun install
+codex
+```
+
+## Configure
+
+```text
+/dev-buddy-config
+```
+
+Codex uses `$dev-buddy-config`.
+
+The portal manages:
+- `~/.vcp/dev-buddy.json` v5
+- `~/.vcp/ai-presets.json` v2
+- built-in and custom system prompts
+
+## Run Ralph
+
+Claude production path:
+
+```text
 /dev-buddy-ralph Add user authentication with JWT
 ```
 
-This runs the full Ralph loop: discovery -> requirements + UAT design -> decomposition -> build (inner loop) -> code review -> UAT (outer loop). The orchestrator pauses for user approval after discovery, requirements, and decomposition, and escalates on max attempts.
+Codex skill invocation:
 
-## Configuration
-
-```bash
-/dev-buddy-config  # Opens web portal
+```text
+$dev-buddy-ralph Add user authentication with JWT
 ```
 
-Config file: `~/.vcp/dev-buddy.json` (v5 format, auto-migrated from v4/v3/v2).
+In v0.6.0, the LLM-driven production Ralph path is still the Claude stage-skill workflow. The Dev Buddy MCP server exposes a cross-host skeleton path (`ralph_start`, `ralph_next`, `ralph_list`, `ralph_health`) that persists state under `.vcp/ralph/<run-id>/` but does not yet run LLM step work.
 
-## Next Steps
+## Workflow Shape
 
-- [[Dev Buddy Configuration|Dev-Buddy-Configuration]] — Full config schema
-- [[Stage Skills Guide|Dev-Buddy-Stage-Skills]] — Ralph loop architecture and how each stage works
-- [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]] — Setting up providers
-- [[System Prompts Reference|Dev-Buddy-System-Prompts-Reference]] — Built-in + custom prompts
+```text
+Discovery -> Requirements+UAT -> Decomposition -> Plan-lint -> Build -> Code Review -> UAT
+```
+
+- User checkpoints after Discovery, Requirements, and Decomposition.
+- Plan-lint validates red tests and backpressure commands before build attempts are consumed.
+- Build runs one unit at a time through `build-loop-runner.ts`.
+- Optional `unit-review` runs after a unit passes mechanical backpressure.
+- Code Review and UAT can send work back to Build.
+
+## Skill List
+
+| Skill | Purpose |
+|-------|---------|
+| `/dev-buddy-ralph` | Full Ralph orchestrator |
+| `/dev-buddy-discover` | Codebase and running-app discovery |
+| `/dev-buddy-requirements` | Acceptance criteria and UAT design |
+| `/dev-buddy-decompose` | Unit plan decomposition |
+| `/dev-buddy-plan-lint` | Decomposition validation |
+| `/dev-buddy-build` | Per-unit implementation |
+| `/dev-buddy-code-review` | Multi-AI semantic review |
+| `/dev-buddy-uat` | UAT execution |
+| `/dev-buddy-once` | One task through one preset |
+| `/dev-buddy-chatroom` | Multi-AI debate |
+| `/dev-buddy-config` | Web portal |
+
+## Next
+
+- [[Dev Buddy Configuration|Dev-Buddy-Configuration]]
+- [[Stage Skills Guide|Dev-Buddy-Stage-Skills]]
+- [[AI Provider Presets|Dev-Buddy-AI-Provider-Presets]]
+- [[Web Portal Guide]]

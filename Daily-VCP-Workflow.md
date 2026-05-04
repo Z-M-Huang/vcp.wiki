@@ -20,7 +20,7 @@ New dependencies  →  /vcp-dependency-check
 
 ## Session Start: Automatic Context Injection
 
-When you start a new Claude Code session in a project with VCP installed, the `SessionStart` hook (`security-context.ts`) automatically injects VCP rule summaries into the AI's context. This makes the AI aware of security, architecture, and quality rules **while it writes code** — not just during scanning.
+When you start a new host session in a project with VCP installed, the `SessionStart` hook (`security-context.ts`) attempts to inject VCP rule summaries into the AI's context. This makes the AI aware of security, architecture, and quality rules **while it writes code** — not just during scanning.
 
 **You don't need to do anything.** The injection is automatic. Note: if VCP is installed but not yet initialized (no `.vcp/config.json`), the hook outputs a reminder to run `/vcp-init` instead of full project rules.
 
@@ -64,7 +64,7 @@ The `test-quality-warning.ts` hook (`PostToolUse`) fires after Write/Edit calls 
 
 ## During a Long Session: Refresh Context
 
-After working for a while, Claude Code may compact earlier conversation context. When this happens, the VCP rules injected at session start may be lost.
+After working for a while, the host may compact earlier conversation context. When this happens, the VCP rules injected at session start may be lost.
 
 **Signs the context was compacted:**
 - The AI starts writing code that ignores VCP patterns you saw it following earlier

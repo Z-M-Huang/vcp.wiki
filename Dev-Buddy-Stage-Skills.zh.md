@@ -1,12 +1,12 @@
 # Stage Skills 指南
 
-Dev Buddy 使用 **Ralph 循环架构**——6 个阶段，两个嵌套循环（build 内循环、UAT 外循环），从 discovery 到验收测试。状态保存在**磁盘上的计划文件**中：一个主计划加逐单元计划。
+Dev Buddy 使用 **Ralph 循环架构**——6-stage pipeline 加上 plan-lint 与可选 unit-review，两个嵌套循环（build 内循环、UAT 外循环），从 discovery 到验收测试。状态保存在**磁盘上的计划文件**和逐单元 JSON 中。
 
 ## 可用 Skills
 
 | Skill | 命令 | 用途 |
 |-------|------|------|
-| **Ralph 编排器** | `/dev-buddy-ralph <描述>` | 完整功能开发——串联全部 6 个阶段，包含循环逻辑 |
+| **Ralph 编排器** | `/dev-buddy-ralph <描述>` | 完整功能开发——串联 Ralph pipeline、plan-lint、build/review/UAT 循环 |
 | **Discover** | `/dev-buddy-discover` | 在修改前探索代码库和运行中的应用 |
 | **Requirements** | `/dev-buddy-requirements` | 定义验收标准 + 设计 UAT 场景 |
 | **Decompose** | `/dev-buddy-decompose` | 将功能分解为小的、可独立测试的单元 |
@@ -55,6 +55,11 @@ flowchart TD
     DC_UC -->|批准| Q1
     DC_UC -->|拒绝 / 补充上下文| DC
 
+    Q1 -->|"invoke_skill: plan-lint"| PL
+    PL["PLAN-LINT — 沙箱测试验证<br/>🔧 CC → Bash: plan-lint.ts"]
+    PL -->|通过| Q1
+    PL -->|"拒绝（功能已存在<br/>或测试无法编译）"| DC
+
     Q1 -->|"invoke_skill: ralph-build"| BUILD_ENTRY
 
     subgraph BUILD_MECHANICAL["build-loop-runner.ts — 控制循环中无编排器 LLM"]
@@ -92,7 +97,7 @@ flowchart TD
 
 **脚本执行边界：**
 - **ralph-state-machine.ts**（被动）— 被查询时计算下一步动作。CC 在每次阶段转换前通过 Bash 调用它。读取计划 + 单元文件，返回 JSON 格式的下一步动作。从不主动驱动执行。
-- **stage-runner.ts**（分发）— 多执行器分发器。CC 通过 Bash 为全部 6 个阶段调用它。加载配置，解析系统提示词，生成执行器（subscription/API/CLI），合成输出。
+- **stage-runner.ts**（分发）— 多执行器分发器。CC 通过 Bash 为 Ralph 阶段和 unit-review 调用它。加载配置，解析系统提示词，生成执行器（subscription/API/CLI），合成输出。
 - **build-loop-runner.ts**（机械循环）— 拥有整个构建内循环。CC 通过 Bash 调用一次；它在内部循环：查询 SM（import），分发执行器（subprocess 到 stage-runner），运行反压（spawnSync），写入单元状态（fs）。完成时返回一个 JSON 数据包。
 - **CC 主进程**（LLM）— 驱动外层 pipeline：查询 SM，调用脚本，验证合成结果，展示用户检查点，回放任务操作。不执行构建内循环。
 
@@ -102,11 +107,11 @@ flowchart TD
 
 1. CC 通过 Bash 调用 `build-loop-runner.ts` 一次
 2. Runner 查询状态机（import）获取下一个单元
-3. 通过 `stage-runner.ts`（subprocess）将单元分发到已配置的执行器。分发提示按优先级组装：静态计划 → `PRIOR MECHANICAL FAILURE` 块（若上一次尝试机械失败，通过内存变量从上次尝试传递）→ `PRIOR REVIEW FEEDBACK` → 指令。
-4. 机械运行反压（spawnSync：测试、类型检查、lint）
-5. 将单元状态（状态、尝试次数、审查反馈、最新尝试摘要）写入单元文件的 runner 尾部（由 `<!-- RUNNER_TAIL_START -->` 界定的围栏区域）。
-6. 重复直到所有单元完成或被阻塞
-7. 向编排器返回单个 JSON 结果，包含需要回放的任务操作
+3. 调用 `ralph/build-actions.ts` 中的 `composeBuildDispatch`，预留尝试并组装提示词：静态计划 → `PRIOR MECHANICAL FAILURE`（来自磁盘 JSON 状态）→ `PRIOR REVIEW FEEDBACK` → 指令。
+4. 通过 `stage-runner.ts`（subprocess）分发到已配置 executor，然后运行反压和 contract verification。
+5. 调用 `recordAttemptResultAction`。机械通过且未配置 unit-review 时直接 `unit_done`；失败且仍有预算时 `retry_unit`；预算耗尽时 `unit_failed`；重复相同失败时 `escalate_stuck`。
+6. 如果配置了 `unit-review`，BLR 调用 `stage-runner.ts --stage-type unit-review --unit N`，解析 PASS/NEEDS_CHANGES，并通过 `recordReviewResultAction` 写入结果。
+7. BLR 输出 `attempt_start`、`review_start`、`review_verdict`、`complete` JSON 事件；最终状态为 `done|failed|stuck`。
 
 ### 评审门控（CODE REVIEW）
 
@@ -131,33 +136,30 @@ flowchart TD
 {PROJECT}/.vcp/plan/
   ralph-{slug}.md              <- 主计划（状态、discovery、requirements、单元表、UAT 结果）
   ralph/{slug}/
-    unit-1.md                  <- 逐单元实现规格 + runner 尾部（状态、尝试次数、审查反馈、最新构建尝试）
+    unit-1.md                  <- 逐单元实现规格（decompose 后不可变）
     unit-2.md
     ...
+  .state/ralph-{slug}/
+    plan.json
+    units/unit-N.json
+    progress/stage-progress-*.json
 ```
 
-### 单元文件 Runner 尾部
+### 逐单元状态布局
 
-每个单元文件以一段由 build-loop-runner 在每次写入时覆盖的围栏 runner 尾部结尾。标记以上是 LLM 撰写的静态规格；以下由 runner 拥有：
+`unit-N.md` 在 decompose 后不可变；动态状态存储在 `.vcp/plan/.state/ralph-{slug}/units/unit-N.json`：
 
-```markdown
-# Unit 1：实现 foo
-**Status:** pending
-**Attempts:** 2
-
-### Entropy / ### Acceptance Criteria / ### Interface Contract / ...
-（LLM 撰写的静态规格）
-
-<!-- RUNNER_TAIL_START -->
-
-## Review Feedback
-AC-1 违规：src/foo.ts:42 缺少空值检查
-
-## Latest Build Attempt
-Attempt 2 反压：bun test 失败（exit 1）
+```text
+.state/ralph-{slug}/
+├── plan.json
+├── units/
+│   ├── unit-1.json
+│   └── unit-N.json
+└── progress/
+    └── stage-progress-*.json
 ```
 
-**机械摘录仅存内存。** 当分发或反压以非零退出时，stdout+stderr 头尾摘录（每段 ≤1000 字符，原文）会作为 `runSingleUnit` 重试循环中的局部变量携带，注入到下次尝试的 `--- PRIOR MECHANICAL FAILURE ---` 块中。它们不被持久化——单元中途进程重启会丢失摘录。通过单元文件尾部持久化的审查反馈仍然存活。
+所有对 `unit-N.json` 的写入都通过 `ralph/build-actions.ts` 中的 action 函数执行。机械摘录通过 `recordAttemptResultAction` 持久化，进程重启后仍能进入下一次尝试的 `--- PRIOR MECHANICAL FAILURE ---` 块。Review feedback 带 hash guard，避免旧反馈污染新单元文件。
 
 ### 主计划结构
 
@@ -218,20 +220,20 @@ Ralph 循环在三个点暂停等待用户批准：
 - `max_build_attempts` 或 `max_outer_iterations` 耗尽
 - Code review 裁定为 **rejected**
 
-## 执行栈
+## 执行栈（10 层）
 
 | 层 | 捕获 | 机制 |
 |----|------|------|
 | 单元计划 + 合约 | 意图漂移、不完整接线 | 数据流追踪、接口合约、权威来源 |
+| Plan-lint | 已满足测试、无法编译测试、无效单元形状 | build 前的 `plan-lint.ts` gate |
 | 机械反压 | 编译、类型、lint 错误 | 编排器在每个单元后运行测试/类型检查/lint |
-| 编排器节检查 | 不完整分解 | 机械 grep 检查单元文件中的必需节 |
-| 编排器验证 | 子 agent 虚假自我报告 | 编排器独立确认反压结果 |
-| 编排器来源探测 | 外部真相违反 | 审后绑定约束验证 |
+| 逐单元语义审查（可选） | AC 违规、合约不匹配、同义反复测试 | 反压通过后运行 `unit-review` stage |
+| 编排器验证 | 子 agent 虚假自我报告、缺失章节 | 编排器独立确认必需产物 |
 | 代码评审（多 AI） | 语义漂移、集成空白、孤立代码 | 流追踪（三级）、桩检测、跨单元集成 |
 | UAT（Playwright） | 真实用户场景失败 | 需求阶段设计的测试，UAT 阶段运行 |
-| 用户检查点 | 以上全部遗漏的 | 用户在 decompose 后、耗尽时批准 |
+| 用户检查点 | 以上全部遗漏的 | 用户在 discovery、requirements、decompose 和耗尽时批准 |
 | TaskManagement | 流程合规（不跳步） | 任务依赖链防止阶段回退 |
-| 磁盘上的计划文件 | 上下文压缩后状态存活 | 主计划 + 单元计划跨上下文窗口持久化 |
+| 磁盘 JSON 状态 | 上下文压缩和进程重启后状态存活 | `.vcp/plan/.state/ralph-{slug}/` |
 
 ### `--allowed-tools` 结构性执行
 
@@ -290,9 +292,9 @@ Pipeline 完整性由 ralph 状态机（`ralph-state-machine.ts`）执行：
 - **前置条件检查** — `checkPreconditions()` 在允许进入下一阶段前验证上一阶段的产物是否存在（例如，requirements 之前必须有 `## Discovery`，build 之前必须有单元文件）。
 - **调用后验证** — 编排器（`dev-buddy-ralph`）验证阶段 skill 写入了正确的 `*-review` 状态，如有需要则修正。
 
-**构建阶段特例：** 编排器调用 `build-loop-runner.ts`，它通过导入状态机、子进程调用 `stage-runner.ts`、spawnSync 运行反压、写入单元状态来机械化拥有整个构建内循环。
+**构建阶段特例：** 编排器逐单元调用 `build-loop-runner.ts --unit N`。BLR 通过 `stage-runner.ts` 分发，运行反压和 contract verification，可选运行 unit-review，并通过 `ralph/build-actions.ts` 记录所有状态。它流式输出 JSON 事件，最终返回 `done`、`failed` 或 `stuck`。
 
-> **注意：** 三个执行 hooks（`ralph-stage-gate.ts`、`dispatch-gate.ts`、`uat-completion-gate.ts`）已在 v0.5.0 中移除。详见 [[Hooks 参考|Hooks-Reference.zh]]。
+> **注意：** Dev Buddy 执行 hooks 已在 v0.5.0 中移除。当前模型见 [[Hooks 参考|Hooks-Reference.zh]]。
 
 ### 5. 追加到计划文件
 

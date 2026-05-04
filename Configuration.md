@@ -30,12 +30,12 @@ URL to the VCP standards manifest. Points to the root `manifest.json` file.
 "standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json"
 ```
 
-#### `pluginRoot` (required)
+#### `pluginRoot` (required for legacy launcher paths)
 
 Absolute path to the VCP plugin installation directory.
 
 ```json
-"pluginRoot": "/home/user/.claude/plugins/vcp"
+"pluginRoot": "/home/user/.codex/plugins/vcp/plugins/vcp"
 ```
 
 #### `debug` (optional)
@@ -71,7 +71,7 @@ Machine-wide defaults. At runtime, only `severity` and `ignore` are applied — 
 {
   "$schema": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/schemas/vcp-global.schema.json",
   "standards_url": "https://raw.githubusercontent.com/Z-M-Huang/vcp/main/standards/manifest.json",
-  "pluginRoot": "/home/user/.claude/plugins/vcp",
+  "pluginRoot": "/absolute/path/to/plugins/vcp",
   "debug": false,
   "defaults": {
     "severity": "high",
@@ -237,7 +237,7 @@ Most projects should start with an empty ignore list. Add entries only when you 
 Absolute path to the VCP plugin installation directory. Set automatically by `/vcp-init` — you should not edit this manually.
 
 ```json
-"pluginRoot": "/home/user/.claude/plugins/vcp"
+"pluginRoot": "/absolute/path/to/plugins/vcp"
 ```
 
 This path is validated by all skills before use:
@@ -270,7 +270,7 @@ This path is validated by all skills before use:
   "ignore": [
     "core-architecture/rule-5"
   ],
-  "pluginRoot": "/home/user/.claude/plugins/vcp"
+  "pluginRoot": "/absolute/path/to/plugins/vcp"
 }
 ```
 
@@ -288,4 +288,4 @@ Ignore entries are then processed at three levels:
 
 ## Version Control
 
-`.vcp/config.json` should be committed to your repository so all team members use the same configuration. The `pluginRoot` field will differ per machine but is resolved at runtime by `/vcp-init`.
+`.vcp/config.json` should be committed to your repository so all team members use the same scopes, severity, compliance, excludes, and ignores. The `pluginRoot` field differs per host and machine; refresh it with `/vcp-init` or `$vcp-init`.

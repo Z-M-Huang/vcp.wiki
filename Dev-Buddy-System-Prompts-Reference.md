@@ -1,6 +1,6 @@
 # System Prompts Reference
 
-Dev Buddy separates **stage definitions** (what happens at each pipeline phase) from **role prompts** (reusable agent role definitions that power executors). Stage definitions are the 7 Ralph types (6 pipeline + 1 optional: discovery, ralph-requirements, decomposition, ralph-build, ralph-code-review, ralph-uat, unit-review). Role prompts define the AI agent's role, capabilities, and output format — they are assigned to executors alongside a preset and model.
+Dev Buddy separates **stage definitions** (what happens at each pipeline phase) from **role prompts** (reusable agent role definitions that power executors). v0.6.0 has 8 stage definition files: the 6 Ralph pipeline stages, `plan-lint`, and optional `unit-review`. It has 7 built-in role prompts. Role prompts define the AI agent's role, capabilities, and output format — they are assigned to executors alongside a preset and model.
 
 ## Built-in Role Prompts
 
@@ -25,6 +25,7 @@ Located in `plugins/dev-buddy/stages/`. Each stage definition has YAML frontmatt
 | `discovery` | `discovery.md` | Read, Glob, Grep | — |
 | `ralph-requirements` | `ralph-requirements.md` | Read, Glob, Grep | — |
 | `decomposition` | `decomposition.md` | Read, Glob, Grep | — |
+| `plan-lint` | `plan-lint.md` | Read, Bash, Glob, Grep | Write/Edit |
 | `ralph-build` | `ralph-build.md` | Read, Write, Edit, Bash, Glob, Grep | — |
 | `ralph-code-review` | `ralph-code-review.md` | Read, Glob, Grep | Edit |
 | `ralph-uat` | `ralph-uat.md` | Read, Bash, Glob, Grep | Edit, Write |
@@ -90,7 +91,7 @@ At dispatch time, the stage definition (from `stages/*.md`) is composed with the
 
 ## Key Design Principles
 
-1. **Stage definitions define WHAT happens** — the 7 Ralph stage types (6 pipeline + optional unit-review)
+1. **Stage definitions define WHAT happens** — the Ralph pipeline stages plus plan-lint and optional unit-review
 2. **Role prompts define the agent's persona** — role, process, output format
 3. **Executors combine role prompt + preset + model** — defining WHO does it
 4. **Stages assign executors to stage definitions** — defining WHEN they run

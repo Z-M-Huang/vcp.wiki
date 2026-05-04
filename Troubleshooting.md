@@ -1,307 +1,101 @@
 # Troubleshooting
 
-Common errors and how to fix them.
+## VCP
 
-## VCP Issues
+### Skill cannot find config
 
-### "Run /vcp-init first"
+Run from the project root:
 
-**Symptoms:** A VCP skill says to run `/vcp-init` and stops.
-
-**Cause:** The skill requires `.vcp/config.json` with a valid `pluginRoot` field.
-
-**Fix:**
-```
+```text
 /vcp-init
 ```
 
-If you already have `.vcp/config.json` but it's missing `pluginRoot`, running `/vcp-init` again patches it in without changing your other settings.
+Codex uses `$vcp-init`.
 
-### Security Gate Blocks Legitimate Code
+### Hooks do not seem to run
 
-**Symptoms:** The security gate blocks a Write/Edit/Bash call with a CWE warning, but the code is safe.
+Confirm Bun is installed and enable debug logging:
 
-**Cause:** The security gate uses regex pattern matching. It can produce false positives — for example, a variable named `password` in a test file might trigger CWE-798 (hardcoded secret).
-
-**Fix options:**
-1. **Restructure the code** to avoid the pattern (preferred)
-2. **Add a CWE ignore** if the pattern is genuinely not applicable:
-   ```
-   /vcp-config ignore CWE-798
-   ```
-3. **Report the false positive** as a [GitHub issue](https://github.com/Z-M-Huang/vcp/issues) to improve the pattern
-
-### Context Not Injected at Session Start
-
-**Symptoms:** The AI writes code that ignores VCP rules despite the plugin being installed.
-
-**Cause:** Known upstream Claude Code bugs can prevent the SessionStart hook output from reaching the model context (see [[Known Limitations]]).
-
-**Fix:**
-```
-/vcp-context
-```
-
-This manually injects the rules. It works reliably because skills use a different execution path than hooks.
-
-### "pluginRoot" Validation Fails
-
-**Symptoms:** Skills report that `pluginRoot` is invalid.
-
-**Cause:** The `pluginRoot` path must:
-- Be an absolute path
-- Contain `/.claude/` (or `\.claude\` on Windows)
-- Not contain shell metacharacters
-- Contain the marker file `lib/vcp-context-core.ts`
-
-**Fix:** Run `/vcp-init` to re-detect and set the correct path. The path changes if the plugin is reinstalled or updated.
-
-### Audit Shows No Standards
-
-**Symptoms:** `/vcp-audit` reports 0 standards loaded.
-
-**Cause:** The standards manifest fetch failed (no internet, custom URL unreachable). Note that core standards with `applies: "always"` still load even with all scopes disabled — zero standards typically means a fetch failure.
-
-**Fix:**
-1. Check your internet connection
-2. Verify the `standards_url` in `~/.vcp/config.json` is accessible:
-   ```
-   /vcp-config global show
-   ```
-3. Verify at least one scope is enabled:
-   ```
-   /vcp-config show
-   ```
-
----
-
-## Dev Buddy Issues
-
-### Pipeline Stuck — No Progress
-
-**Symptoms:** The pipeline doesn't advance to the next stage.
-
-**Diagnosis:**
-1. Check task state:
-   ```
-   Read .vcp/task/pipeline-tasks.json to see task IDs and current state
-   ```
-2. Look for the most recent artifact file — it tells you which stage completed last
-3. Check if a review returned `needs_changes` and the fix cycle is running
-
-**Fix options:**
-- **Wait** — Fix cycles run automatically
-- **Delete and restart:**
-  ```bash
-  rm -rf .vcp/task/
-  ```
-  Then start a fresh pipeline run.
-
-### "Team not found" or TaskList Fails
-
-**Symptoms:** Errors about missing team or task tools not available.
-
-**Cause:** The pipeline team was cleaned up or never created successfully.
-
-**Fix:** Start a fresh pipeline run. The stage skill creates the team automatically on first run. If it persists, delete `.vcp/task/` first.
-
-### Monitoring Stage Progress During Long Runs
-
-**Symptoms:** A multi-executor stage (discovery, requirements, etc.) is running for a long time with no visible output.
-
-**Solution:** Poll the progress file from another terminal:
-
-```bash
-cat .vcp/plan/.state/stage-progress-discovery-*.json | jq '{completed, failed, total, executors: [.executors[] | {index, status, duration_s}]}'
-```
-
-The file updates atomically as each executor completes. A file with `finished_at: null` means the stage is still running. Fields `completed` and `failed` show how many executors have finished.
-
-### API Preset Timeout
-
-**Symptoms:** An API stage fails with a timeout error.
-
-**Cause:** The task exceeded `timeout_ms` (default 5 minutes for API, 20 minutes for CLI).
-
-**Fix options:**
-1. **Increase the timeout** — In the web portal, edit the preset and set a longer Task Timeout
-2. **Use a faster model** — Switch to a smaller/faster model for that stage
-3. **Simplify the task** — Break a large feature into smaller pieces
-
-### CLI Preset "Command Not Found"
-
-**Symptoms:** A CLI stage fails because the command binary isn't found.
-
-**Cause:** The CLI tool isn't installed or isn't on `$PATH`.
-
-**Fix:**
-1. Verify the tool is installed: `which codex`
-2. If using Docker, ensure the tool is installed inside the container
-3. In the web portal, click **Test Command** on the CLI preset to verify
-4. Check that your shell profile exports the tool's path
-
-### API Preset "Model Not Found" or Authentication Error
-
-**Symptoms:** API test or stage fails with a 401/404 error.
-
-**Cause:** Wrong API key, wrong model name, or wrong base URL.
-
-**Fix:**
-1. **Verify the API key** — In the web portal, click Reveal on the preset to check the full key
-2. **Check model names** — Model names are case-sensitive and must match the provider's API exactly (e.g., `MiniMax-M2.5`, not `minimax-m2.5`)
-3. **Check the base URL** — The portal strips trailing `/v1` when saving (the runner adds it back automatically). If a saved URL looks wrong, this is expected behavior
-4. **Test connectivity** — In the web portal, click Test on the preset to see per-model results
-
-### RCA Analysts Disagree
-
-**Symptoms:** The bug-fix pipeline asks you to choose between conflicting diagnoses.
-
-This is normal. When RCA agents identify different root causes, the stage skill asks you to decide:
-- **Select one diagnosis** — If you know which is correct
-- **"All may be contributing factors"** — If both might be valid
-
-Your choice determines the fix plan.
-
-### Pipeline Config Changed Between Runs
-
-**Symptoms:** The stage skill warns about config drift when resuming.
-
-**Cause:** You edited `~/.vcp/dev-buddy.json` between pipeline runs. The stage skill compares the current config hash against the hash stored in `pipeline-tasks.json`.
-
-**Options:**
-- **Continue with old config** — Resume using the config that started the pipeline
-- **Restart fresh** — Start over with the new config (loses progress)
-
----
-
-## Debug Mode
-
-Turn on verbose logging:
-
-```
+```text
 /vcp-config global set debug true
 ```
 
-VCP hooks write to `.vcp/vcp.log` and Dev Buddy writes to `.vcp/dev-buddy.log` in your project root. VCP hook logs record:
-- What files they checked
-- What patterns matched
-- What decisions they made (allow/block)
+Then inspect `.vcp/vcp.log`.
 
-For API task runner debugging (in `.vcp/dev-buddy.log`), entries include:
-- Session environment (with masked API keys)
-- Protocol and model configuration
-- Full system prompt
-- Full task text
+### Security gate false positive
 
-Turn it off when done:
-```
-/vcp-config global set debug false
-```
-
----
-
-## Reading Diagnostic Files
-
-### `.vcp/task/pipeline-tasks.json`
-
-The pipeline state file. Key fields:
+Prefer fixing the code. If the pattern is genuinely not applicable, add the CWE to project `ignore`:
 
 ```json
-{
-  "team_name": "pipeline-myproject-a1b2c3",    // Active team name
-  "pipeline_type": "feature",         // Pipeline type
-  "config_hash": "sha256...",                   // For resume drift detection
-  "resolved_config": { ... },                   // Full config snapshot
-  "stages": [
-    {
-      "type": "plan-review",
-      "task_id": "task-abc-123",                // Claude Code task ID
-      "current_version": 2,                     // v2 = after one fix cycle
-      "output_file": "plan-review-...-v2.json"  // Current artifact file
-    }
-  ]
-}
+{ "ignore": ["CWE-798"] }
 ```
 
-### Review Artifacts (`*-v{V}.json`)
+## Codex
 
-**Plan review** files contain:
+### Skills are missing
 
-```json
-{
-  "status": "needs_changes",
-  "summary": "Missing error handling in...",
-  "issues": [{ "severity": "high", ... }],
-  "requirements_coverage": {
-    "mapping": [{ "ac_id": "AC-1", "steps": ["step-1", "step-3"] }],
-    "missing": ["AC-4"]
-  }
-}
+Confirm the repo is installed at:
+
+```text
+~/.codex/plugins/vcp
 ```
 
-**Code review** files contain:
+Run `bun install` in that directory and restart Codex.
 
-```json
-{
-  "status": "approved",
-  "summary": "All acceptance criteria verified.",
-  "issues": [],
-  "acceptance_criteria_verification": {
-    "details": [{ "ac_id": "AC-1", "status": "IMPLEMENTED", "evidence": "..." }]
-  }
-}
+### MCP server is missing
+
+Run `/mcp`. If a server is absent, add manual `mcp_servers` entries to `~/.codex/config.toml` using absolute paths. See [`docs/codex-install.md`](https://github.com/Z-M-Huang/vcp/blob/main/docs/codex-install.md).
+
+### MCP resources are not visible
+
+Use paired tools:
+
+- VCP: `get_prompt`, `resolve_config`
+- Dev Buddy: `get_run_state`, `get_stage_definition`, `list_presets`
+- MCP Doc: `get_prompt`, `get_host_instructions`
+
+## Dev Buddy
+
+### Config validation fails
+
+```bash
+bun plugins/dev-buddy/scripts/pipeline-config.ts validate --cwd /path/to/project
 ```
 
-Version numbers (`v1`, `v2`, ...) show the review history. All versions are preserved.
+Common causes:
+- missing preset in `~/.vcp/ai-presets.json`
+- unknown `system_prompt`
+- active pipeline stage has no executor
+- multi-executor stage ends with `parallel: true`
 
-### RCA Artifacts (`rca-*-v{V}.json`)
+### Legacy Ralph run is stale
 
-```json
-{
-  "root_cause": {
-    "summary": "The email regex rejects plus signs...",
-    "root_file": "src/validators/email.ts",
-    "confidence": "high",
-    "category": "missing_validation"
-  },
-  "impact_analysis": { ... },
-  "recommended_approach": "..."
-}
+Legacy stage-skill state lives under `.vcp/plan/`. Archive or remove the matching plan slug:
+
+```text
+.vcp/plan/ralph-{slug}.md
+.vcp/plan/ralph/{slug}/
+.vcp/plan/.state/ralph-{slug}/
 ```
 
----
+Do not delete unrelated active runs.
 
-## Emergency Recovery
+### MCP Ralph run is stale
 
-If everything is broken:
+MCP skeleton state lives under `.vcp/ralph/<run-id>/`. Use `ralph_list` and `get_run_state` to identify the run before removing it.
 
-1. **Delete pipeline state:**
-   ```bash
-   rm -rf .vcp/task/
-   ```
+### Build unit gets stuck
 
-2. **Verify VCP config:**
-   ```
-   /vcp-config show
-   ```
+Inspect:
 
-3. **Verify Dev Buddy config:**
-   ```
-   /dev-buddy-config list
-   ```
+```text
+.vcp/plan/.state/ralph-{slug}/units/unit-N.json
+```
 
-4. **Re-run from scratch:**
-   ```
-   /dev-buddy-requirements <your description>
-   ```
+Look for repeated mechanical context, review feedback, and attempt count. The unit may need manual intervention when identical failures repeat.
 
-The pipeline creates fresh state on every new run. Deleting `.vcp/task/` is always safe — it only contains ephemeral pipeline artifacts.
+## MCP Doc
 
----
+### Generated server is not found
 
-## See Also
-
-- [[FAQ]] — Common questions and answers
-- [[Known Limitations]] — What VCP and Dev Buddy can't do
-- [[Running Your First Pipeline]] — Normal pipeline flow
-- [[How Configuration Works]] — Understanding config effects
+Run `/mcp-doc-init` or `$mcp-doc-init` again. It should create `.mcp/manifest.yml`, `.mcp/actions/`, and `.mcp.json`.

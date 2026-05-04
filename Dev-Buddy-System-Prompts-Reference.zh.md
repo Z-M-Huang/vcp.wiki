@@ -1,6 +1,6 @@
 # 系统提示词参考
 
-Dev Buddy 将**阶段定义**（每个 pipeline 阶段发生什么）与**角色提示词**（驱动执行器的可重用代理角色定义）分离。阶段定义是 6 种 Ralph 类型（discovery、ralph-requirements、decomposition、ralph-build、ralph-code-review、ralph-uat）。角色提示词定义 AI agent 的角色、能力和输出格式——它们与 preset 和模型一起分配给执行器。
+Dev Buddy 将**阶段定义**（每个 pipeline 阶段发生什么）与**角色提示词**（驱动执行器的可重用代理角色定义）分离。v0.6.0 有 8 个 stage definition 文件：6 个 Ralph pipeline 阶段、`plan-lint`、可选 `unit-review`；并有 7 个内置 role prompt。角色提示词定义 AI agent 的角色、能力和输出格式——它们与 preset 和模型一起分配给执行器。
 
 ## 内置角色提示词
 
@@ -12,6 +12,7 @@ Dev Buddy 将**阶段定义**（每个 pipeline 阶段发生什么）与**角色
 | `ralph-requirements-analyst` | 需求和 UAT 分析师——AC 设计 + 可执行测试场景编写 | ralph-requirements |
 | `decomposer` | 任务分解专家——将功能分解为小的可独立测试单元 | decomposition |
 | `unit-builder` | 专注的单元实现者——读取计划文件，精确实现其指定内容 | ralph-build |
+| `unit-reviewer` | 逐单元 AC 验证器——追踪 AC、验证合约、检测同义反复测试 | unit-review（可选） |
 | `ralph-code-reviewer` | 语义漂移检测器——AC 追踪 + 意图验证 + 集成分析 | ralph-code-review |
 | `uat-evaluator` | 悲观主义 UAT 执行者——运行真实测试，报告详细通过/失败结果 | ralph-uat |
 
@@ -24,9 +25,11 @@ Dev Buddy 将**阶段定义**（每个 pipeline 阶段发生什么）与**角色
 | `discovery` | `discovery.md` | Read, Glob, Grep | — |
 | `ralph-requirements` | `ralph-requirements.md` | Read, Glob, Grep | — |
 | `decomposition` | `decomposition.md` | Read, Glob, Grep | — |
+| `plan-lint` | `plan-lint.md` | Read, Bash, Glob, Grep | Write/Edit |
 | `ralph-build` | `ralph-build.md` | Read, Write, Edit, Bash, Glob, Grep | — |
 | `ralph-code-review` | `ralph-code-review.md` | Read, Glob, Grep | Edit |
 | `ralph-uat` | `ralph-uat.md` | Read, Bash, Glob, Grep | Edit, Write |
+| `unit-review`（可选） | `unit-review.md` | Read, Glob, Grep | Edit, Write, Bash |
 
 `tools` 和 `disallowedTools` 前置元数据字段由 `api-task-runner.ts` 用于为 API 执行器结构性执行 `--allowed-tools`。
 
@@ -88,7 +91,7 @@ bun system-prompts.ts discover # 完整详情
 
 ## 关键设计原则
 
-1. **阶段定义定义发生什么** — 6 个 Ralph pipeline 阶段（discovery、ralph-requirements、decomposition、ralph-build、ralph-code-review、ralph-uat）
+1. **阶段定义定义发生什么** — Ralph pipeline 阶段，加上 plan-lint 和可选 unit-review
 2. **角色提示词定义 agent 的身份** — 角色、流程、输出格式
 3. **执行器组合角色提示词 + preset + 模型** — 定义谁来做
 4. **阶段将执行器分配给阶段定义** — 定义何时运行
